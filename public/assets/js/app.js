@@ -1,0 +1,203 @@
+import { SocketClient } from './socket.js';
+import { errorMessage, qs, setBusy, showAlert, showToast } from './ui.js';
+import { initLobby } from './lobby.js';
+import { initGame } from './game.js';
+import { initPages } from './pages.js';
+
+const state = {
+  config: {},
+  registered: null,
+  socket: null
+};
+
+async function jsonRequest(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
+  });
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error('The server returned an invalid response.');
+  }
+  if (!response.ok || body.ok === false) throw { ...body, status: response.status };
+  return body;
+}
+
+async function initialiseSession() {
+  const configResponse = await jsonRequest('/api/config.php').catch(() => ({}));
+  state.config = configResponse.config ?? configResponse;
+  await jsonRequest('/api/session.php', { method: 'POST' });
+}
+
+function applyConfig() {
+  const customEnabled = state.config.customDecksEnabled ?? state.config.customDecks ?? true;
+  for (const node of document.querySelectorAll('[data-feature="custom-decks"]')) node.hidden = !customEnabled;
+  for (const node of document.querySelectorAll('[data-feature="custom-deck-url"]')) node.hidden = state.config.customDecksShowUrl === false;
+  for (const node of document.querySelectorAll('[data-feature="custom-deck-json"]')) node.hidden = state.config.customDecksShowJson === false;
+  for (const node of document.querySelectorAll('[data-feature="global-chat"]')) node.hidden = state.config.globalChatEnabled === false;
+  for (const node of document.querySelectorAll('[data-feature="game-chat"]')) node.hidden = state.config.gameChatEnabled === false;
+  for (const node of document.querySelectorAll('[data-feature="blank-cards"]')) node.hidden = state.config.allowBlankCards === false;
+  const presetDecks = Array.isArray(state.config.presetDecks)
+    ? state.config.presetDecks.filter((preset) => typeof preset?.name === 'string' && typeof preset?.url === 'string')
+    : [];
+  for (const container of document.querySelectorAll('[data-feature="preset-decks"]')) {
+    const select = container.querySelector('[data-preset-deck-select]');
+    if (!select) continue;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Select a preset card set';
+    select.replaceChildren(placeholder);
+    for (const preset of presetDecks) {
+      const option = document.createElement('option');
+      option.value = preset.url;
+      option.textContent = preset.name;
+      select.append(option);
+    }
+    container.hidden = presetDecks.length === 0;
+  }
+  const limits = state.config.limits ?? {};
+  for (const [field, values] of Object.entries(limits)) {
+    const name = { players: 'playerLimit', spectators: 'spectatorLimit', score: 'scoreGoal', blanks: 'blanksInDeck' }[field];
+    if (!name || !values) continue;
+    document.querySelectorAll(`[name="${name}"]`).forEach((input) => {
+      if ('min' in values) input.min = values.min;
+      if ('max' in values) input.max = values.max;
+      if ('default' in values && !input.value) input.value = values.default;
+    });
+  }
+  if (Array.isArray(state.config.timerMultipliers)) {
+    document.querySelectorAll('[name="timerMultiplier"]').forEach((select) => {
+      const current = select.value;
+      select.replaceChildren(...state.config.timerMultipliers.map((value) => {
+        const option = document.createElement('option');
+        option.value = String(value);
+        option.textContent = String(value);
+        return option;
+      }));
+      select.value = state.config.timerMultipliers.includes(current) ? current : '1x';
+    });
+  }
+}
+
+function registrationForm(socket) {
+  const forms = document.querySelectorAll('[data-register-form]');
+  for (const form of forms) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const nickname = form.elements.nickname.value.trim();
+      const idCode = form.elements.idCode?.value.trim() || undefined;
+      const persistentId = localStorage.getItem('pyxPersistentId') || undefined;
+      const payload = { nickname, idCode, persistentId };
+      const alert = form.querySelector('[data-register-alert]');
+      setBusy(form, true);
+      try {
+        socket.updateRegistration(payload);
+        const result = await socket.request('register', payload);
+        localStorage.setItem('pyxNickname', nickname);
+        if (result?.persistentId) localStorage.setItem('pyxPersistentId', result.persistentId);
+        state.registered = result;
+        socket.emit('registered', result);
+        const modalElement = form.closest('.modal');
+        if (modalElement && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+      } catch (error) {
+        showAlert(alert, errorMessage(error));
+      } finally {
+        setBusy(form, false);
+      }
+    });
+  }
+}
+
+function showRegistration(socket) {
+  const inline = qs('#registration-panel');
+  const modal = qs('#registration-modal');
+  if (inline) inline.hidden = false;
+  else if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal, { backdrop: 'static', keyboard: true }).show();
+}
+
+function bindRegisteredView(socket) {
+  socket.on('registered', (result) => {
+    state.registered = result;
+    document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = `${result?.sigil ?? ''}${result?.nickname ?? ''}`; });
+    document.querySelectorAll('[data-requires-registration]').forEach((node) => { node.hidden = false; });
+    qs('#registration-panel')?.setAttribute('hidden', '');
+    qs('#registered-nav')?.removeAttribute('hidden');
+    const next = result?.next;
+    if (next === 'game' && result?.gameId && location.pathname === '/') {
+      location.assign(`/game/${encodeURIComponent(result.gameId)}`);
+    }
+  });
+  socket.on('registrationError', (error) => {
+    if (error?.error === 'niu') localStorage.removeItem('pyxNickname');
+    showRegistration(socket);
+  });
+  socket.on('kicked', (data) => {
+    localStorage.removeItem('pyxNickname');
+    showToast(`You were disconnected: ${data?.reason ?? 'unknown reason'}.`, 'danger');
+    showRegistration(socket);
+  });
+  socket.on('banned', (data) => {
+    showToast(`You have been banned: ${data?.reason ?? ''}`, 'danger');
+    socket.close();
+  });
+  socket.on('protocolError', (message) => showToast(message, 'danger'));
+}
+
+function bindLogout(socket) {
+  for (const button of document.querySelectorAll('[data-logout]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await socket.request('logout');
+      } catch {
+        // A session may already be gone; local cleanup must still happen.
+      } finally {
+        localStorage.removeItem('pyxPersistentId');
+        localStorage.removeItem('pyxNickname');
+        socket.close();
+        location.assign('/');
+      }
+    });
+  }
+}
+
+async function boot() {
+  const rootError = qs('#app-error');
+  try {
+    await initialiseSession();
+    applyConfig();
+    const wsUrl = state.config.wsUrl || undefined;
+    const socket = new SocketClient({ url: wsUrl });
+    state.socket = socket;
+    bindRegisteredView(socket);
+    registrationForm(socket);
+    bindLogout(socket);
+    socket.on('status', (status) => {
+      document.querySelectorAll('[data-realtime-control]').forEach((node) => { node.disabled = status !== 'connected'; });
+    });
+
+    const nickname = localStorage.getItem('pyxNickname');
+    const persistentId = localStorage.getItem('pyxPersistentId') || undefined;
+    if (nickname) {
+      await socket.start({ nickname, persistentId });
+    } else {
+      await socket.connect();
+      showRegistration(socket);
+    }
+
+    const route = document.body.dataset.page;
+    if (route === 'lobby') await initLobby({ socket, config: state.config, state });
+    else if (route === 'game') await initGame({ socket, config: state.config, state });
+    else await initPages({ socket, config: state.config, state, page: route });
+    if (socket.registerResult) socket.emit('registered', socket.registerResult);
+  } catch (error) {
+    showAlert(rootError, errorMessage(error));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+
+export { jsonRequest, state };

@@ -1,0 +1,28 @@
+{
+  "name": "denvercoder1/pretend-youre-xyzzy-php",
+  "description": "Real-time multiplayer Cards Against Humanity server in PHP",
+  "type": "project",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "php": ">=8.4",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-pcntl": "*",
+    "ext-pdo_mysql": "*",
+    "ext-posix": "*",
+    "vlucas/phpdotenv": "^5.6",
+    "workerman/workerman": "^5.2"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Pyx\\": "src/"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

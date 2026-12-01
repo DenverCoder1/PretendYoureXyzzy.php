@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Pretend You're Xyzzy</title>
+  <link href="/assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet"><link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body data-page="admin">
+  <a class="skip-link btn btn-light" href="#main">Skip to content</a>
+  <nav class="navbar navbar-expand-lg bg-dark navbar-dark" aria-label="Primary"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/">Pretend You're Xyzzy</a><div class="navbar-nav flex-row gap-3"><a class="nav-link" href="/">Lobby</a><a class="nav-link" href="/cardsets">Card Sets</a><a class="nav-link" href="/stats">Stats</a><a class="nav-link active" href="/admin" aria-current="page">Admin</a></div><span class="d-flex align-items-center gap-2 text-light small"><span class="connection-indicator" data-connection-indicator></span><span data-connection-label>Connecting…</span><span data-nickname></span></span></div></nav>
+  <main class="container py-4" id="main">
+    <div id="app-error"></div><div id="admin-alert"></div>
+    <h1 class="h2 page-heading">Administration</h1><p class="text-body-secondary">Every action is re-authorized by the server connection IP.</p>
+    <div class="row g-4">
+      <section class="col-lg-7"><div class="app-panel p-4"><h2 class="h4">User and server controls</h2>
+        <form id="admin-form" class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="admin-action">Action</label><select class="form-select" id="admin-action" name="action"><option value="admin:kick">Kick user</option><option value="admin:ban">Ban user</option><option value="admin:whois">User details</option><option value="admin:verboseLog">Toggle verbose logging</option><option value="admin:reloadCards">Reload cards</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="admin-nickname">Nickname</label><input class="form-control" id="admin-nickname" name="nickname" maxlength="30"></div>
+          <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" id="admin-enabled" name="enabled" type="checkbox"><label class="form-check-label" for="admin-enabled">Verbose logging enabled</label></div></div>
+          <div class="col-12"><button class="btn btn-primary" type="submit">Run action</button></div>
+        </form>
+        <div class="mt-4" id="admin-output" aria-live="polite"></div>
+      </div></section>
+      <section class="col-lg-5"><div class="app-panel p-4"><h2 class="h4">Server announcement</h2><form id="wall-form"><label class="form-label" for="wall-message">Message</label><textarea class="form-control mb-3" id="wall-message" name="message" maxlength="200" rows="4" required></textarea><button class="btn btn-warning" type="submit">Broadcast to everyone</button></form></div></section>
+    </div>
+  </main>
+  <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" data-register-form><div class="modal-header"><h2 class="modal-title fs-5" id="registration-title">Register</h2></div><div class="modal-body"><div data-register-alert></div><label class="form-label" for="nickname">Nickname</label><input class="form-control mb-3" id="nickname" name="nickname" required minlength="3" maxlength="30" pattern="[A-Za-z_][A-Za-z0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="id-code">Identification code (optional)</label><input class="form-control" id="id-code" name="idCode" minlength="8" maxlength="100"></div><div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control>Continue</button></div></form></div></div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-host"></div><div class="visually-hidden" id="live-region" aria-live="polite"></div>
+  <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script><script type="module" src="/assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,8 @@
+/vendor/
+/.env.local
+/.env.admin
+/storage/decks/*.json
+/storage/logs/*
+/storage/run/*
+!storage/**/.gitkeep
+/.phpunit.cache/

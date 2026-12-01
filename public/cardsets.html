@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Sets · Pretend You're Xyzzy</title>
+  <link href="/assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet"><link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body data-page="cardsets">
+  <a class="skip-link btn btn-light" href="#main">Skip to content</a>
+  <nav class="navbar navbar-expand-lg bg-dark navbar-dark" aria-label="Primary"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/">Pretend You're Xyzzy</a><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="nav"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="/">Lobby</a></li><li class="nav-item"><a class="nav-link active" href="/cardsets" aria-current="page">Card Sets</a></li><li class="nav-item"><a class="nav-link" href="/stats">Stats</a></li><li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li></ul><span class="d-flex align-items-center gap-2 text-light small ms-auto"><span class="connection-indicator" data-connection-indicator></span><span data-connection-label>Connecting…</span><span data-nickname></span></span></div></div></nav>
+  <main class="container py-4" id="main">
+    <div id="app-error"></div><div id="page-alert"></div>
+    <div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><div><h1 class="h2 page-heading">Card sets</h1><p class="text-body-secondary mb-0">Browse available built-in cards and deck sizes.</p></div><a class="btn btn-outline-primary align-self-start" href="/">Open lobby</a></div>
+    <label class="visually-hidden" for="cardset-search">Search card sets</label><input class="form-control mb-4" id="cardset-search" type="search" placeholder="Search card sets" autocomplete="off">
+    <section class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="cardset-list" aria-label="Available card sets"></section>
+  </main>
+  <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" data-register-form><div class="modal-header"><h2 class="modal-title fs-5" id="registration-title">Register</h2></div><div class="modal-body"><div data-register-alert></div><label class="form-label" for="nickname">Nickname</label><input class="form-control mb-3" id="nickname" name="nickname" required minlength="3" maxlength="30" pattern="[A-Za-z_][A-Za-z0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="id-code">Identification code (optional)</label><input class="form-control" id="id-code" name="idCode" minlength="8" maxlength="100"></div><div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control>Continue</button></div></form></div></div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-host"></div><div class="visually-hidden" id="live-region" aria-live="polite"></div>
+  <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script><script type="module" src="/assets/js/app.js"></script>
+</body></html>

@@ -1,0 +1,500 @@
+import { bindPresetDeck, createChat, element, errorMessage, formatState, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
+
+const STATUS_LABELS = {
+  sh: 'Host',
+  si: 'Waiting',
+  sj: 'Judge',
+  sjj: 'Judging',
+  sp: 'Playing',
+  sw: 'Winner',
+  sv: 'Spectator'
+};
+
+export async function initGame({ socket, state: appState }) {
+  const gameId = getGameId();
+  if (!gameId) {
+    showAlert(qs('#game-alert'), 'Invalid game URL.');
+    return;
+  }
+
+  let info = {};
+  let cards = {};
+  let scores = [];
+  let selected = [];
+  let submitting = false;
+  let timerInterval = null;
+  let timerEndsAt = 0;
+  let blankQueue = [];
+  let blankTexts = {};
+  const host = qs('#game-host');
+  const deckList = qs('#game-decks');
+
+  createChat(socket, {
+    formId: '#game-chat-form',
+    logId: '#game-chat-log',
+    event: 'game:chat',
+    payload: () => ({ gameId })
+  });
+
+  function nickname() {
+    return appState.registered?.nickname ?? localStorage.getItem('pyxNickname') ?? '';
+  }
+
+  function spectator() {
+    return info.V?.includes(nickname()) || (info.spectators ?? []).some((item) => item === nickname() || item?.N === nickname());
+  }
+
+  function isHost() {
+    return (info.H ?? info.host) === nickname();
+  }
+
+  function currentPlayer() {
+    return scores.find((player) => player.N === nickname());
+  }
+
+  function isJudge() {
+    const status = currentPlayer()?.st;
+    return status === 'sj' || status === 'sjj';
+  }
+
+  function renderHeader() {
+    qs('#game-id').textContent = String(gameId);
+    qs('#game-host').textContent = info.H ?? info.host ?? '—';
+    qs('#game-state').textContent = formatState(info.S ?? info.state);
+    qs('#round-label').textContent = info.round ? `Round ${info.round}` : '';
+    const lobby = (info.S ?? info.state) === 'l';
+    qs('#host-controls').hidden = !(isHost() && !spectator());
+    qs('#start-game').hidden = !lobby;
+    qs('#stop-game').hidden = lobby;
+    qs('#game-options-section').hidden = !(lobby && isHost());
+    qs('#deck-management').hidden = !(lobby && isHost());
+  }
+
+  function renderScores() {
+    const body = qs('#score-body');
+    body.replaceChildren();
+    const players = scores.length
+      ? scores.filter((player) => player.st !== 'sv')
+      : (info.P ?? []).map((name) => ({ N: name, sc: 0, st: 'si' }));
+    for (const player of players) {
+      const row = element('tr');
+      if (player.N === nickname()) row.classList.add('table-active');
+      row.append(element('th', { attributes: { scope: 'row' }, text: player.N }));
+      row.append(element('td', { className: 'text-center', text: player.sc ?? 0 }));
+      const status = element('td');
+      status.append(element('span', { className: `badge text-bg-secondary status-badge-${player.st}`, text: STATUS_LABELS[player.st] ?? player.st ?? 'Waiting' }));
+      row.append(status);
+      body.append(row);
+    }
+    const spectatorNames = info.V ?? info.spectators ?? [];
+    qs('#spectator-list').replaceChildren(...spectatorNames.map((name) => element('li', { className: 'list-inline-item badge text-bg-light', text: typeof name === 'string' ? name : name.N })));
+    qs('#spectator-count').textContent = String(spectatorNames.length);
+  }
+
+  function renderBlackCard() {
+    const target = qs('#black-card-area');
+    target.replaceChildren();
+    const black = cards.blackCard ?? cards.black;
+    if (!black) {
+      target.append(element('p', { className: 'text-body-secondary', text: 'Waiting for a round to begin…' }));
+      return;
+    }
+    target.append(renderCard(black, { black: true }));
+  }
+
+  function playedSets() {
+    const state = info.S ?? info.state;
+    let raw = state === 'j' || state === 'ro'
+      ? (cards.revealedCardSets ?? cards.playedCards ?? cards.whiteCards ?? [])
+      : (cards.playedCards ?? cards.whiteCards ?? []);
+    if (raw && !Array.isArray(raw) && typeof raw === 'object') raw = Object.values(raw);
+    return (raw ?? []).map((item) => Array.isArray(item) ? item : item?.cards ?? [item]);
+  }
+
+  function ownSubmissionIs(card) {
+    const own = cards.myPlayedCards ?? cards.playedCards?.[nickname()] ?? [];
+    return own.some((item) => (item?.cid ?? item?.id) === (card?.cid ?? card?.id));
+  }
+
+  function renderPlayed() {
+    const target = qs('#played-area');
+    target.replaceChildren();
+    const sets = playedSets();
+    if (!sets.length) {
+      target.append(element('p', { className: 'text-body-secondary', text: 'No answers submitted yet.' }));
+      return;
+    }
+    const state = info.S ?? info.state;
+    for (const cardSet of sets) {
+      const wrapper = element('div', { className: 'answer-set' });
+      const revealed = state === 'j' || state === 'ro' || ownSubmissionIs(cardSet[0]);
+      for (const card of cardSet) {
+        const interactive = isJudge() && state === 'j' && revealed;
+        const node = renderCard(card, { back: !revealed, interactive, backText: nickname() || undefined });
+        if (interactive) node.addEventListener('click', () => judge(card.cid ?? card.id));
+        wrapper.append(node);
+      }
+      target.append(wrapper);
+    }
+  }
+
+  function requiredPick() {
+    return Math.max(1, Number(cards.blackCard?.PK ?? cards.black?.PK ?? 1));
+  }
+
+  function hasPlayed() {
+    const own = cards.myPlayedCards ?? cards.playedCards?.[nickname()] ?? [];
+    return own.length >= requiredPick();
+  }
+
+  function renderHand() {
+    const target = qs('#hand-area');
+    const section = qs('#hand-section');
+    section.hidden = spectator() || isJudge() || (info.S ?? info.state) !== 'p';
+    target.replaceChildren();
+    const played = hasPlayed();
+    if (played) selected = [];
+    selected = selected.filter((card) => (cards.hand ?? []).some((item) => (item.cid ?? item.id) === (card.cid ?? card.id)));
+    for (const [index, card] of (cards.hand ?? []).entries()) {
+      const button = renderCard(card, { interactive: !played });
+      const id = card.cid ?? card.id;
+      button.dataset.cardId = id;
+      const selectionIndex = selected.findIndex((item) => (item.cid ?? item.id) === id);
+      if (selectionIndex >= 0) {
+        button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
+        button.append(element('span', { className: 'badge text-bg-primary', text: requiredPick() === 1 ? 'Selected' : `#${selectionIndex + 1}` }));
+      } else if (!played) {
+        button.setAttribute('aria-pressed', 'false');
+      }
+      if (!played) button.addEventListener('click', () => toggleCard(card));
+      target.append(button);
+    }
+    qs('#play-selected').disabled = submitting || played || selected.length !== requiredPick();
+    qs('#pick-instruction').textContent = played
+      ? 'You have played your cards. Waiting for the other players…'
+      : requiredPick() === 1
+        ? 'Choose a card to play.'
+        : `Choose ${requiredPick()} cards in the order you want them played.`;
+  }
+
+  function toggleCard(card) {
+    if (submitting || hasPlayed()) return;
+    const id = card.cid ?? card.id;
+    const index = selected.findIndex((item) => (item.cid ?? item.id) === id);
+    if (index >= 0) selected.splice(index, 1);
+    else if (requiredPick() === 1) selected = [card];
+    else if (selected.length < requiredPick()) selected.push(card);
+    else showToast(`You can only select ${requiredPick()} cards.`, 'warning');
+    renderHand();
+  }
+
+  function playSelected() {
+    if (submitting || hasPlayed() || selected.length !== requiredPick()) return;
+    blankQueue = selected.filter((card) => card.wi);
+    blankTexts = {};
+    askForNextBlank();
+  }
+
+  function askForNextBlank() {
+    const card = blankQueue[0];
+    if (!card) {
+      submitCards(blankTexts);
+      return;
+    }
+    qs('#blank-card-id').value = card.cid ?? card.id;
+    qs('#blank-card-text').value = '';
+    const modal = bootstrap.Modal.getOrCreateInstance(qs('#blank-card-modal'));
+    modal.show();
+    window.setTimeout(() => qs('#blank-card-text').focus(), 0);
+  }
+
+  async function submitCards(blankTexts) {
+    if (submitting) return;
+    submitting = true;
+    const button = qs('#play-selected');
+    button.disabled = true;
+    try {
+      for (const card of [...selected]) {
+        await socket.request('game:play', {
+          gameId,
+          cardId: card.cid ?? card.id,
+          ...(card.wi ? { cardText: blankTexts[card.cid ?? card.id] } : {})
+        });
+        // Drop each accepted card so a mid-submit failure never resubmits it.
+        selected = selected.filter((item) => (item.cid ?? item.id) !== (card.cid ?? card.id));
+      }
+      await refreshCards();
+    } catch (error) {
+      showToast(errorMessage(error), 'danger');
+      await refreshCards();
+    } finally {
+      submitting = false;
+      renderHand();
+    }
+  }
+
+  async function judge(cardId) {
+    try {
+      await socket.request('game:judge', { gameId, cardId });
+      await refresh();
+    } catch (error) {
+      showToast(errorMessage(error), 'danger');
+    }
+  }
+
+  function renderOptions() {
+    const form = qs('#game-options-form');
+    if (!form) return;
+    const options = info.go ?? info.options ?? {};
+    form.elements.playerLimit.value = options.pL ?? options.playerLimit ?? 10;
+    form.elements.spectatorLimit.value = options.vL ?? options.spectatorLimit ?? 10;
+    form.elements.scoreGoal.value = options.sl ?? options.scoreGoal ?? 8;
+    form.elements.blanksInDeck.value = options.bl ?? options.blanksInDeck ?? 0;
+    form.elements.timerMultiplier.value = options.tm ?? options.timerMultiplier ?? '1x';
+    form.elements.password.value = options.pw ?? options.password ?? '';
+  }
+
+  function renderDecks() {
+    deckList.replaceChildren();
+    const names = info.cardSets ?? info.ccs ?? [];
+    if (!names.length) {
+      deckList.append(element('li', { className: 'list-group-item text-body-secondary', text: 'No card sets selected.' }));
+      return;
+    }
+    for (const deck of names) {
+      const item = element('li', { className: 'list-group-item d-flex justify-content-between align-items-center gap-2' });
+      item.append(element('span', { text: deck.name ?? String(deck) }));
+      const id = deck.id ?? deck;
+      if (isHost() && (info.S ?? info.state) === 'l' && Number.isFinite(Number(id))) {
+        const remove = element('button', { className: 'btn btn-sm btn-outline-danger', text: 'Remove', attributes: { type: 'button' } });
+        remove.addEventListener('click', async () => {
+          try {
+            await socket.request('deck:remove', { gameId, deckId: Number(id) });
+            await refreshInfo();
+          } catch (error) {
+            showToast(errorMessage(error), 'danger');
+          }
+        });
+        item.append(remove);
+      }
+      deckList.append(item);
+    }
+  }
+
+  function startTimer(milliseconds) {
+    window.clearInterval(timerInterval);
+    const display = qs('#round-timer');
+    if (!milliseconds) {
+      display.textContent = '';
+      return;
+    }
+    timerEndsAt = Date.now() + Number(milliseconds);
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      display.textContent = remaining ? `${remaining}s` : '';
+      if (!remaining) window.clearInterval(timerInterval);
+    };
+    update();
+    timerInterval = window.setInterval(update, 250);
+  }
+
+  async function refreshInfo() {
+    const result = await socket.request('game:info', { gameId });
+    info = result?.gameInfo ?? result?.game ?? result ?? {};
+    renderHeader();
+    renderOptions();
+    renderDecks();
+  }
+
+  async function refreshCards() {
+    cards = await socket.request('game:cards', { gameId });
+    renderBlackCard();
+    renderHand();
+    renderPlayed();
+  }
+
+  async function refreshScores() {
+    const result = await socket.request('game:scores', { gameId });
+    scores = Array.isArray(result) ? result : result?.scores ?? result?.players ?? [];
+    renderScores();
+    renderHeader();
+    renderHand();
+    renderPlayed();
+  }
+
+  async function refresh() {
+    try {
+      await Promise.all([refreshInfo(), refreshCards(), refreshScores()]);
+      renderHeader();
+      renderScores();
+      renderBlackCard();
+      renderHand();
+      renderPlayed();
+    } catch (error) {
+      if (error?.error === 'nitg' || error?.error === 'ig') location.assign('/');
+      else showAlert(qs('#game-alert'), errorMessage(error));
+    }
+  }
+
+  qs('#play-selected')?.addEventListener('click', playSelected);
+  qs('#leave-game')?.addEventListener('click', async () => {
+    try {
+      await socket.request('game:leave', { gameId });
+    } finally {
+      location.assign('/');
+    }
+  });
+  qs('#start-game')?.addEventListener('click', async () => {
+    try {
+      await socket.request('game:start', { gameId });
+      await refresh();
+    } catch (error) {
+      showToast(errorMessage(error), 'danger');
+    }
+  });
+  qs('#stop-game')?.addEventListener('click', async () => {
+    try {
+      await socket.request('game:stop', { gameId });
+      await refresh();
+    } catch (error) {
+      showToast(errorMessage(error), 'danger');
+    }
+  });
+
+  qs('#game-options-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const options = {
+        playerLimit: Number(form.elements.playerLimit.value),
+        spectatorLimit: Number(form.elements.spectatorLimit.value),
+        scoreGoal: Number(form.elements.scoreGoal.value),
+        blanksInDeck: Number(form.elements.blanksInDeck.value),
+        timerMultiplier: form.elements.timerMultiplier.value,
+        password: form.elements.password.value
+      };
+      await socket.request('game:options', { gameId, options });
+      await refresh();
+      showToast('Game options updated.', 'success');
+    } catch (error) {
+      showAlert(qs('#game-options-alert'), errorMessage(error));
+    } finally {
+      setBusy(form, false);
+    }
+  });
+
+  qs('#add-deck-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      await socket.request('deck:add', { gameId, deckId: Number(form.elements.deckId.value) });
+      await refreshInfo();
+      form.reset();
+    } catch (error) {
+      showAlert(qs('#deck-alert'), errorMessage(error));
+    } finally {
+      setBusy(form, false);
+    }
+  });
+
+  qs('#add-custom-deck-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const url = form.elements.url.value.trim();
+    const json = form.elements.json.value.trim();
+    if (!url && !json) {
+      showAlert(qs('#deck-alert'), 'Enter a URL or paste deck JSON.', 'warning');
+      return;
+    }
+    setBusy(form, true);
+    try {
+      const response = await fetch('/api/decks.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(url ? { url } : { json })
+      });
+      const body = await response.json();
+      if (!response.ok || body.ok === false) throw body;
+      await socket.request('deck:add', { gameId, deckToken: body.deckToken });
+      await refreshInfo();
+      form.reset();
+      showAlert(qs('#deck-alert'), `${body.deckInfo?.name ?? 'Custom deck'} added.`, 'success');
+    } catch (error) {
+      showAlert(qs('#deck-alert'), errorMessage(error));
+    } finally {
+      setBusy(form, false);
+    }
+  });
+
+  bindPresetDeck(qs('#add-custom-deck-form'), qs('#deck-alert'));
+  qs('#blank-card-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = event.currentTarget.elements.cardText.value.trim();
+    const id = event.currentTarget.elements.cardId.value;
+    if (!text) return;
+    blankTexts[id] = text;
+    blankQueue.shift();
+    bootstrap.Modal.getOrCreateInstance(qs('#blank-card-modal')).hide();
+    window.setTimeout(askForNextBlank, 150);
+  });
+
+  socket.on('registered', refresh);
+  socket.on('game:stateChange', (data) => {
+    if (data?.gameId !== gameId) return;
+    info.S = data.state;
+    startTimer(data.playTimer);
+    refresh();
+  });
+  for (const event of ['game:playerJoin', 'game:playerLeave', 'game:spectatorJoin', 'game:spectatorLeave', 'game:playerInfoChange']) {
+    socket.on(event, (data) => { if (data?.gameId === gameId) refresh(); });
+  }
+  socket.on('game:optionsChanged', (data) => {
+    if (data?.gameId === gameId) {
+      info = data.gameInfo ?? info;
+      refreshInfo();
+    }
+  });
+  socket.on('game:cardDealt', (data) => {
+    if (data?.gameId !== gameId) return;
+    if (Array.isArray(data.hand)) cards.hand = [...(cards.hand ?? []), ...data.hand];
+    else refreshCards();
+    renderHand();
+  });
+  socket.on('game:playerPlayed', (data) => {
+    if (data?.gameId === gameId) refreshCards();
+  });
+  socket.on('game:roundComplete', (data) => {
+    if (data?.gameId !== gameId) return;
+    qs('#round-result').hidden = false;
+    qs('#round-winner').textContent = `${data.roundWinner} won the round!`;
+    window.setTimeout(() => { qs('#round-result').hidden = true; }, Number(data.intermission) || 8_000);
+    refresh();
+  });
+  for (const event of ['deck:added', 'deck:removed']) socket.on(event, (data) => { if (data?.gameId === gameId) refreshInfo(); });
+  socket.on('hurryUp', (data) => { if (data?.gameId === gameId) showToast('Hurry up—your turn is ending soon!', 'warning'); });
+  socket.on('kickedFromGame', (data) => {
+    if (data?.gameId === gameId) {
+      showToast('You were removed from the game due to inactivity.', 'danger');
+      window.setTimeout(() => location.assign('/'), 1200);
+    }
+  });
+  for (const event of ['game:judgeLeft', 'game:judgeSkipped', 'game:playerSkipped', 'game:playerKickedIdle', 'game:whiteReshuffle', 'game:blackReshuffle']) {
+    socket.on(event, (data) => {
+      if (data?.gameId === gameId) {
+        showToast({
+          'game:judgeLeft': 'The judge left; this round was cancelled.',
+          'game:judgeSkipped': 'The idle judge was skipped.',
+          'game:playerSkipped': `${data.nickname ?? 'A player'} was skipped.`,
+          'game:playerKickedIdle': `${data.nickname ?? 'A player'} was removed for idling.`,
+          'game:whiteReshuffle': 'The white card deck was reshuffled.',
+          'game:blackReshuffle': 'The black card deck was reshuffled.'
+        }[event], 'info');
+        refresh();
+      }
+    });
+  }
+}

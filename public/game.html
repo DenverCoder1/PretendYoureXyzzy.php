@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game · Pretend You're Xyzzy</title>
+  <link href="/assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body data-page="game">
+  <a class="skip-link btn btn-light" href="#main">Skip to content</a>
+  <nav class="navbar navbar-expand-lg bg-dark navbar-dark" aria-label="Primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="/">Pretend You're Xyzzy</a>
+      <div class="d-flex align-items-center gap-2 text-light small ms-auto">
+        <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span><span data-connection-label>Connecting…</span>
+        <span data-nickname class="fw-semibold"></span>
+      </div>
+    </div>
+  </nav>
+  <main id="main" class="container-fluid app-shell py-4">
+    <div id="app-error"></div><div id="game-alert"></div>
+    <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+      <div><p class="text-body-secondary mb-1">Game #<span id="game-id"></span> · Hosted by <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span> <span class="badge text-bg-primary align-middle" id="game-state">Loading</span></h1></div>
+      <div class="d-flex align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button">Stop game</button></div><button class="btn btn-outline-secondary" id="leave-game" type="button">Leave game</button></div>
+    </header>
+
+    <div class="alert alert-success" id="round-result" role="status" hidden><strong id="round-winner"></strong></div>
+    <div class="row g-4">
+      <section class="col-xl-9">
+        <div class="row g-4">
+          <div class="col-lg-4"><div class="app-panel p-3"><h2 class="h5">Prompt</h2><div id="black-card-area"></div></div></div>
+          <div class="col-lg-8">
+            <section class="app-panel p-3 mb-4" aria-labelledby="played-title"><h2 class="h5" id="played-title">Played answers</h2><div class="answer-grid" id="played-area"></div></section>
+            <section class="app-panel p-3" id="hand-section" aria-labelledby="hand-title">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h2 class="h5 mb-0" id="hand-title">Your hand</h2><small id="pick-instruction" class="text-body-secondary"></small></div>
+              <div class="hand-grid" id="hand-area"></div>
+              <div class="sticky-action pt-3 text-end"><button class="btn btn-lg btn-success" id="play-selected" type="button" disabled>Play selected</button></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="app-panel mt-4 p-3" id="game-options-section" hidden aria-labelledby="options-title">
+          <h2 class="h5" id="options-title">Game options</h2><div id="game-options-alert"></div>
+          <form id="game-options-form" class="row g-3">
+            <div class="col-sm-4"><label class="form-label" for="edit-player-limit">Player limit</label><input class="form-control" id="edit-player-limit" name="playerLimit" type="number" min="3" max="20" required></div>
+            <div class="col-sm-4"><label class="form-label" for="edit-spectator-limit">Spectator limit</label><input class="form-control" id="edit-spectator-limit" name="spectatorLimit" type="number" min="0" max="20" required></div>
+            <div class="col-sm-4"><label class="form-label" for="edit-score-goal">Score goal</label><input class="form-control" id="edit-score-goal" name="scoreGoal" type="number" min="1" max="69" required></div>
+            <div class="col-sm-4" data-feature="blank-cards"><label class="form-label" for="edit-blanks">Blank cards</label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
+            <div class="col-sm-4"><label class="form-label" for="edit-timer">Timer multiplier</label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option>Unlimited</option></select></div>
+            <div class="col-sm-4"><label class="form-label" for="edit-password">Password</label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Save options</button></div>
+          </form>
+        </section>
+
+        <section class="app-panel mt-4 p-3" id="deck-management" hidden aria-labelledby="decks-title">
+          <h2 class="h5" id="decks-title">Game card sets</h2><div id="deck-alert"></div>
+          <ul class="list-group mb-3" id="game-decks"></ul>
+          <form class="input-group" id="add-deck-form">
+            <label class="visually-hidden" for="add-deck-id">Built-in deck ID</label><input class="form-control" id="add-deck-id" name="deckId" type="number" min="1" placeholder="Card set ID" required><button class="btn btn-outline-primary" type="submit">Add set</button>
+          </form>
+          <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold">Add custom card set</summary>
+            <form class="mt-3" id="add-custom-deck-form">
+              <div class="mb-3" data-feature="preset-decks" hidden><label class="form-label" for="game-deck-preset">Preset card set</label><div class="input-group"><select class="form-select" id="game-deck-preset" name="presetDeck" data-preset-deck-select><option value="">Select a preset card set</option></select><button class="btn btn-outline-primary" type="button" data-preset-deck-load>Load preset</button></div></div>
+              <div class="mb-3" data-feature="custom-deck-url"><label class="form-label" for="game-deck-url">Deck JSON URL</label><input class="form-control" id="game-deck-url" name="url" type="url" placeholder="https://…"></div>
+              <div class="mb-3" data-feature="custom-deck-json"><label class="form-label" for="game-deck-json">Or paste deck JSON</label><textarea class="form-control font-monospace" id="game-deck-json" name="json" rows="4"></textarea></div>
+              <button class="btn btn-outline-primary" type="submit">Validate and add</button>
+            </form>
+          </details>
+        </section>
+      </section>
+
+      <aside class="col-xl-3">
+        <section class="app-panel mb-4" aria-labelledby="scores-title">
+          <h2 class="h5 p-3 mb-0 border-bottom" id="scores-title">Scoreboard</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Player scores table"><table class="table table-sm align-middle mb-0"><caption class="visually-hidden">Players and scores</caption><thead><tr><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Status</th></tr></thead><tbody id="score-body"></tbody></table></div>
+          <details class="p-3 border-top"><summary>Spectators (<span id="spectator-count">0</span>)</summary><ul class="list-inline mt-2 mb-0" id="spectator-list"></ul></details>
+        </section>
+        <section class="app-panel" aria-labelledby="game-chat-title" data-feature="game-chat">
+          <h2 class="h5 p-3 mb-0 border-bottom" id="game-chat-title">Game chat</h2>
+          <div class="chat-log" id="game-chat-log" role="log" aria-live="polite"></div>
+          <form class="p-3 border-top" id="game-chat-form"><label class="visually-hidden" for="game-message">Message</label><div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary" type="submit">Send</button></div><div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="game-emote" name="emote"><label class="form-check-label small" for="game-emote">Emote (/me)</label></div></form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal fade" id="blank-card-modal" tabindex="-1" aria-labelledby="blank-card-title" aria-hidden="true">
+    <div class="modal-dialog"><form class="modal-content" id="blank-card-form">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="blank-card-title">Write your answer</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><input type="hidden" id="blank-card-id" name="cardId"><label class="form-label" for="blank-card-text">Card text</label><input class="form-control" id="blank-card-text" name="cardText" minlength="1" maxlength="200" required autocomplete="off"></div>
+      <div class="modal-footer"><button class="btn btn-primary" type="submit">Play</button></div>
+    </form></div>
+  </div>
+
+  <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true">
+    <div class="modal-dialog"><form class="modal-content" data-register-form>
+      <div class="modal-header"><h2 class="modal-title fs-5" id="registration-title">Register to continue</h2></div>
+      <div class="modal-body"><div data-register-alert></div><label class="form-label" for="game-nickname">Nickname</label><input class="form-control mb-3" id="game-nickname" name="nickname" required minlength="3" maxlength="30" pattern="[A-Za-z_][A-Za-z0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="game-id-code">Identification code (optional)</label><input class="form-control" id="game-id-code" name="idCode" minlength="8" maxlength="100" autocomplete="off"></div>
+      <div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control>Continue</button></div>
+    </form></div>
+  </div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-host"></div>
+  <div class="visually-hidden" id="live-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Pretend You're Xyzzy — PHP
+
+An in-memory, single-process multiplayer CAH-compatible game server with a native WebSocket protocol, PHP-FPM HTTP endpoints, a vanilla JavaScript client, and MySQL card storage.
+
+## Requirements
+
+- PHP 8.5 (8.4 minimum) with curl, mbstring, pcntl, PDO MySQL, and posix
+- Composer
+- MySQL 8.4
+- Apache 2.4 for production
+
+## Local development
+
+```bash
+composer install
+cp .env.example .env.local
+cp .env.admin.example .env.admin
+# Edit database credentials, set APP_ENV=development, APP_URL=http://localhost:8000,
+# WS_URL=ws://localhost:8080/ws, and generate a long APP_SECRET.
+php bin/migrate.php
+php bin/import-deck.php /path/to/deck.json --base
+php bin/server.php start
+php -S localhost:8000 -t public public/router.php
+```
+
+Run tests with:
+
+```bash
+vendor/bin/phpunit
+```
+
+The daemon intentionally owns all live state in one process. Restarting it ends every session and game. See [the production deployment guide](docs/DEPLOYMENT.md).
+
+## Security boundary
+
+Only `public/` is web-accessible. Apache proxies `/ws` to the loopback-only Workerman daemon, PHP-FPM serves the HTTP APIs, and the application database account is read-only. Secrets and administrative credentials stay outside `public/`.
+
+## License
+
+See [LICENSE](LICENSE).
