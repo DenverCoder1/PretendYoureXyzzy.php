@@ -3,7 +3,7 @@ import { errorMessage, qs, setBusy, showAlert, showToast } from './ui.js';
 import { initLobby } from './lobby.js';
 import { initGame } from './game.js';
 import { initPages } from './pages.js';
-import { initI18n, t } from './i18n.js';
+import { initI18n, localizedUrl, t } from './i18n.js';
 
 const state = {
   config: {},
@@ -153,7 +153,7 @@ function bindRegisteredView(socket) {
     qs('#registered-nav')?.removeAttribute('hidden');
     const next = result?.next;
     if (next === 'game' && result?.gameId && location.pathname === '/') {
-      location.assign(`/game/${encodeURIComponent(result.gameId)}`);
+      location.assign(localizedUrl(`/game/${encodeURIComponent(result.gameId)}`));
     }
   });
   socket.on('registrationError', (error) => {
@@ -193,7 +193,7 @@ function bindLogout(socket) {
         localStorage.removeItem('pyxPersistentId');
         localStorage.removeItem('pyxNickname');
         socket.close();
-        location.assign('/');
+        location.assign(localizedUrl('/'));
       }
     });
   }

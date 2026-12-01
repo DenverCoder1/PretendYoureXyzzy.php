@@ -2,7 +2,7 @@
 
 This guide assumes a new Ubuntu 26.04 LTS server and no existing deployment. Replace these placeholders everywhere; list them here once:
 
-- `<domain>`: public DNS name, for example `cards.example.com`
+- `<domain>`: public DNS name, for example `play.bitultorah.com`
 - `<droplet-ip>`: public IPv4 address of the Droplet
 - `<user>`: the non-root deployment user
 - `<your-public-ip>`: the administrator's public IP

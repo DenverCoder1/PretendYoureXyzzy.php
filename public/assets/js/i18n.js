@@ -540,6 +540,14 @@ function normalizeLocale(locale) {
   return SUPPORTED_LOCALES.has(language) ? language : 'en';
 }
 
+export function localizedUrl(value, targetLocale = currentLocale) {
+  if (typeof window === 'undefined') return value;
+  const url = new URL(value, window.location.href);
+  if (url.origin !== window.location.origin) return String(value);
+  url.searchParams.set('lang', normalizeLocale(targetLocale));
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 function cookieLocale() {
   if (typeof document === 'undefined') return null;
   const prefix = `${COOKIE_KEY}=`;
@@ -604,6 +612,11 @@ export function applyDocumentTranslations(root = document) {
   for (const node of root.querySelectorAll('[data-i18n-dynamic]')) {
     node.textContent = t(node.dataset.i18nDynamic);
   }
+  for (const node of root.querySelectorAll('a[href]')) {
+    const href = node.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) continue;
+    node.setAttribute('href', localizedUrl(node.href));
+  }
 }
 
 function persistLocale() {
@@ -627,6 +640,9 @@ export function setLocale(nextLocale, { persist = true } = {}) {
   }
   if (persist) persistLocale();
   if (typeof window !== 'undefined') {
+    const nextUrl = localizedUrl(window.location.href);
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) window.history.replaceState(window.history.state, '', nextUrl);
     window.dispatchEvent(new CustomEvent('localechange', { detail: { locale: currentLocale } }));
   }
   return currentLocale;
@@ -639,7 +655,14 @@ export function toggleLocale() {
 export function initI18n(root = document) {
   setLocale(detectedLocale());
   root.addEventListener('click', (event) => {
-    if (event.target.closest('[data-locale-toggle]')) toggleLocale();
+    if (event.target.closest('[data-locale-toggle]')) {
+      toggleLocale();
+      return;
+    }
+    const link = event.target.closest('a[href]');
+    if (link && !link.getAttribute('href').startsWith('#')) {
+      link.setAttribute('href', localizedUrl(link.href));
+    }
   });
   return currentLocale;
 }

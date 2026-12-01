@@ -1,5 +1,5 @@
 import { element, errorMessage, formatNumber, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
-import { t } from './i18n.js';
+import { localizedUrl, t } from './i18n.js';
 
 async function loadCardSets() {
   const response = await fetch('/api/cardsets.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
@@ -26,7 +26,7 @@ function initCardsets() {
         element('p', { className: 'card-text text-body-secondary flex-grow-1', text: set.description || t('noDescription') }),
         element('p', { className: 'small mb-3', text: `${formatNumber(set.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(set.whiteCardsInDeck)} ${t('whiteCards')} · ${set.watermark ?? ''}` })
       );
-      const link = element('a', { className: 'btn btn-sm btn-outline-primary', text: t('browseCards'), attributes: { href: `/viewcards?cardSetId=${encodeURIComponent(set.id)}` } });
+      const link = element('a', { className: 'btn btn-sm btn-outline-primary', text: t('browseCards'), attributes: { href: localizedUrl(`/viewcards?cardSetId=${encodeURIComponent(set.id)}`) } });
       content.append(link);
       body.append(content);
       card.append(body);

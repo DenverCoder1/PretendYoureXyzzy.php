@@ -1,5 +1,5 @@
 import { bindPresetDeck, createChat, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
-import { t } from './i18n.js';
+import { localizedUrl, t } from './i18n.js';
 
 const STATUS_LABELS = {
   sh: 'host',
@@ -458,7 +458,7 @@ export async function initGame({ socket, state: appState }) {
       renderPlayed();
       renderActivity();
     } catch (error) {
-      if (error?.error === 'nitg' || error?.error === 'ig') location.assign('/');
+      if (error?.error === 'nitg' || error?.error === 'ig') location.assign(localizedUrl('/'));
       else showAlert(qs('#game-alert'), errorMessage(error));
     }
   }
@@ -468,7 +468,7 @@ export async function initGame({ socket, state: appState }) {
     try {
       await socket.request('game:leave', { gameId });
     } finally {
-      location.assign('/');
+      location.assign(localizedUrl('/'));
     }
   });
   qs('#start-game')?.addEventListener('click', async () => {
@@ -602,7 +602,7 @@ export async function initGame({ socket, state: appState }) {
   socket.on('kickedFromGame', (data) => {
     if (data?.gameId === gameId) {
       showToast(t('removedForInactivity'), 'danger');
-      window.setTimeout(() => location.assign('/'), 1200);
+      window.setTimeout(() => location.assign(localizedUrl('/')), 1200);
     }
   });
   for (const event of ['game:judgeLeft', 'game:judgeSkipped', 'game:playerSkipped', 'game:playerKickedIdle', 'game:whiteReshuffle', 'game:blackReshuffle']) {

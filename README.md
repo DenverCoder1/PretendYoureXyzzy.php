@@ -31,6 +31,10 @@ vendor/bin/phpunit
 
 The daemon intentionally owns all live state in one process. Restarting it ends every session and game. See [the production deployment guide](docs/DEPLOYMENT.md).
 
+## Language URLs
+
+Use `?lang=en` for English or `?lang=he` for Hebrew on any page, for example `http://localhost:8000/?lang=he`. The language toggle updates the URL, and subsequent in-site navigation keeps the selected language.
+
 ## Security boundary
 
 Only `public/` is web-accessible. Apache proxies `/ws` to the loopback-only Workerman daemon, PHP-FPM serves the HTTP APIs, and the application database account is read-only. Secrets and administrative credentials stay outside `public/`.

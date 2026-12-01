@@ -1,5 +1,5 @@
 import { bindPresetDeck, createChat, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from './ui.js';
-import { t } from './i18n.js';
+import { localizedUrl, t } from './i18n.js';
 
 function gameStateLabel(state) {
   return state === 'l' ? t('notStarted') : t('inProgress');
@@ -80,7 +80,7 @@ export async function initLobby({ socket }) {
   async function joinGame(gameId, password = '', spectator = false) {
     try {
       await socket.request(spectator ? 'game:spectate' : 'game:join', { gameId, password });
-      location.assign(`/game/${encodeURIComponent(gameId)}`);
+      location.assign(localizedUrl(`/game/${encodeURIComponent(gameId)}`));
     } catch (error) {
       if (error?.error === 'wp') {
         pendingJoin = { gameId, spectator };
@@ -102,7 +102,7 @@ export async function initLobby({ socket }) {
         gameId: pendingJoin.gameId,
         password: form.elements.password.value
       });
-      location.assign(`/game/${encodeURIComponent(pendingJoin.gameId)}`);
+      location.assign(localizedUrl(`/game/${encodeURIComponent(pendingJoin.gameId)}`));
     } catch (error) {
       showAlert(qs('#join-password-alert'), errorMessage(error));
     } finally {
@@ -177,7 +177,7 @@ export async function initLobby({ socket }) {
       for (const deckToken of customDeckTokens) {
         await socket.request('deck:add', { gameId, deckToken });
       }
-      location.assign(`/game/${encodeURIComponent(gameId)}`);
+      location.assign(localizedUrl(`/game/${encodeURIComponent(gameId)}`));
     } catch (error) {
       showAlert(qs('#create-game-alert'), errorMessage(error));
     } finally {

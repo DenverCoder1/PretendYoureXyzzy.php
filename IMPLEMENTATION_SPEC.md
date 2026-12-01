@@ -1004,7 +1004,7 @@ Commit only `.env.example` and `.env.admin.example`. Restart the daemon after ch
 | Setting | Default | Description |
 |---|---|---|
 | `APP_ENV` | `production` | `production` or `development` |
-| `APP_URL` | — | Public base URL, e.g. `https://cards.example.com` |
+| `APP_URL` | — | Public base URL, e.g. `https://play.bitultorah.com` |
 | `APP_SECRET` | — | At least 32 random bytes; signs session cookies. Required. |
 | `WS_LISTEN` | `127.0.0.1:8080` | Daemon bind address. Never bind publicly in production. |
 | `WS_URL` | `/ws` | WebSocket URL given to clients (`ws://localhost:8080/ws` in development) |
@@ -1495,7 +1495,7 @@ WantedBy=multi-user.target
 
 ```apache
 <VirtualHost *:80>
-    ServerName cards.example.com
+    ServerName play.bitultorah.com
     DocumentRoot /var/www/pyx/public
 
     <Directory /var/www/pyx/public>
