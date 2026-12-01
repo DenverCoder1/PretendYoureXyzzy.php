@@ -129,11 +129,6 @@ final class GameServer
             if ($message['event'] === 'pong') {
                 return;
             }
-            if ($message['event'] === 'client:ip') {
-                $connectionMeta = $this->connections[(int) $connection->id] ?? throw new PyxException(ErrorCode::AccessDenied);
-                $this->reply($connection, $requestId, true, ['clientIp' => $connectionMeta['ip']]);
-                return;
-            }
             if ($session === null) {
                 throw new PyxException(ErrorCode::NotRegistered);
             }
@@ -685,7 +680,7 @@ final class GameServer
         return [
             'nickname' => $session->nickname, 'persistentId' => $session->persistentId,
             'sessionId' => $session->sessionId, 'sigil' => $session->sigil(),
-            'isAdmin' => $session->isAdmin, 'clientIp' => $session->ip,
+            'isAdmin' => $session->isAdmin,
             'maxGames' => $this->config->int('MAX_GAMES', 25),
             'inProgress' => $session->currentGameId !== null,
             ...($session->currentGameId !== null ? ['next' => 'game', 'gameId' => $session->currentGameId] : []),

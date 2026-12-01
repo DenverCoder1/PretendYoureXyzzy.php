@@ -6,6 +6,7 @@ namespace Pyx\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pyx\Deck\CardSet;
+use Pyx\Server\ClientIp;
 use Pyx\Server\GameServer;
 use Pyx\Server\UserSession;
 use Pyx\Support\Config;
@@ -15,6 +16,18 @@ use Pyx\Support\PyxException;
 
 final class SupportTest extends TestCase
 {
+    public function testClientIpUsesOnlyTheUntrustedEndOfForwardedChain(): void
+    {
+        self::assertSame(
+            '203.0.113.7',
+            ClientIp::fromHeaders('127.0.0.1', '198.51.100.2, 203.0.113.7, 127.0.0.1', ['127.0.0.1', '::1'])
+        );
+        self::assertSame(
+            '127.0.0.1',
+            ClientIp::fromHeaders('127.0.0.1', 'invalid', ['127.0.0.1', '::1'])
+        );
+    }
+
     public function testCallTextRendersBlanksAndSuppressesPunctuationTrailingBlank(): void
     {
         self::assertSame('Why is ________ better than ________?', DeckLoader::callText(['Why is ', ' better than ', '?']));
@@ -170,7 +183,6 @@ final class SupportTest extends TestCase
             ]);
             self::assertTrue($session->isAdmin);
             self::assertTrue($result['isAdmin']);
-            self::assertSame('127.0.0.1', $result['clientIp']);
             self::assertArrayHasKey('memory', $dispatch->invoke($server, $session, 'server:stats', []));
         } finally {
             foreach ($previous as $key => [$hadValue, $value]) {

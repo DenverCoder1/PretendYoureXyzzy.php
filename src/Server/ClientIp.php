@@ -10,11 +10,17 @@ final class ClientIp
     /** @param list<string> $trustedProxies */
     public static function from(string $socketIp, Request $request, array $trustedProxies): string
     {
+        return self::fromHeaders($socketIp, (string) $request->header('x-forwarded-for', ''), $trustedProxies);
+    }
+
+    /** @param list<string> $trustedProxies */
+    public static function fromHeaders(string $socketIp, string $forwardedFor, array $trustedProxies): string
+    {
         $socketIp = self::normalize($socketIp);
         if (!in_array($socketIp, $trustedProxies, true)) {
             return $socketIp;
         }
-        $entries = array_reverse(array_map('trim', explode(',', (string) $request->header('x-forwarded-for', ''))));
+        $entries = array_reverse(array_map('trim', explode(',', $forwardedFor)));
         foreach ($entries as $entry) {
             $candidate = self::normalize($entry);
             if ($candidate !== '' && !in_array($candidate, $trustedProxies, true)) {

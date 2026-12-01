@@ -120,29 +120,14 @@ function initAdmin(socket, state) {
   const login = qs('#admin-login');
   const content = qs('#admin-content');
   const output = qs('#admin-output');
-  const clientIp = qs('#admin-client-ip');
   const refreshStats = initStats(socket, qs('#admin-alert'));
   const showAdmin = (result) => {
     const isAdmin = result?.isAdmin === true;
     login.hidden = isAdmin;
     content.hidden = !isAdmin;
-    if (clientIp) clientIp.textContent = result?.clientIp || '—';
     if (isAdmin) void refreshStats();
   };
-  const refreshClientIp = async () => {
-    if (!clientIp) return;
-    try {
-      const result = await socket.request('client:ip');
-      clientIp.textContent = result?.clientIp || '—';
-    } catch {
-      clientIp.textContent = t('clientIpUnavailable');
-    }
-  };
   socket.on('registered', showAdmin);
-  socket.on('status', (status) => {
-    if (status === 'connected') void refreshClientIp();
-  });
-  void refreshClientIp();
   qs('#admin-login-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
