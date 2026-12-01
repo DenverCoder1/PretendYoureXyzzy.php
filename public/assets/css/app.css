@@ -13,6 +13,10 @@ body {
   color: var(--pyx-ink);
 }
 
+body.game-panel-modal-open {
+  overflow: hidden;
+}
+
 .skip-link {
   position: fixed;
   inset: .5rem auto auto .5rem;
@@ -49,6 +53,74 @@ body {
   border-radius: .35rem;
   background: color-mix(in srgb, var(--activity-accent) 9%, white);
   box-shadow: 0 .1rem .35rem rgb(0 0 0 / .08);
+}
+
+.game-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.game-stage {
+  min-inline-size: 0;
+}
+
+.game-play-area {
+  min-inline-size: 0;
+}
+
+.game-side-panel {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-block-size: calc(100dvh - 1rem);
+  border: 1px solid var(--pyx-border);
+  border-radius: .5rem;
+  background: var(--pyx-paper);
+  box-shadow: 0 .25rem 1rem rgb(0 0 0 / .12);
+  overflow: hidden;
+}
+
+.game-side-panel[hidden] {
+  display: none;
+}
+
+.game-side-panel-header {
+  flex: none;
+  padding: 1rem;
+  border-block-end: 1px solid var(--pyx-border);
+  background: #fff;
+}
+
+.game-side-panel-body {
+  min-block-size: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.game-side-panel .table-scroll {
+  padding-inline: .25rem;
+}
+
+.game-side-panel .table th,
+.game-side-panel .table td {
+  padding: .75rem 1rem;
+}
+
+.game-side-panel-body .app-panel:last-child {
+  margin-block-end: 0;
+}
+
+.game-panel-activity {
+  display: none;
+}
+
+.game-side-panel .chat-log {
+  min-height: 12rem;
+  max-height: min(34dvh, 24rem);
 }
 
 .game-activity-banner[data-tone="action"] {
@@ -132,6 +204,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .connection-indicator[data-status="reconnecting"] {
     animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .game-shell.game-panel-open {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
+  }
+
+  .game-side-panel {
+    position: sticky;
+    top: .5rem;
   }
 }
 
@@ -248,6 +331,44 @@ button.playing-card {
 @media (max-width: 767.98px) {
   .container-fluid.app-shell {
     padding-inline: .75rem;
+  }
+
+  .game-header-actions {
+    inline-size: 100%;
+  }
+
+  .game-header-actions > * {
+    flex: 1 1 auto;
+  }
+
+  .game-side-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .game-side-panel-header {
+    padding-block: max(.75rem, env(safe-area-inset-top)) .75rem;
+  }
+
+  .game-panel-activity {
+    position: static;
+    display: block;
+    margin-block-start: .75rem;
+  }
+
+  .game-side-panel-body {
+    padding-block-end: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .game-side-panel .chat-log {
+    max-height: 40dvh;
   }
 
   .navbar .nav-link {

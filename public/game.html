@@ -19,18 +19,18 @@
       </div>
     </div>
   </nav>
-  <main id="main" class="container-fluid app-shell py-4">
-    <div id="app-error"></div><div id="game-alert"></div>
-    <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-      <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span></h1></div>
-      <div class="d-flex align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button" data-i18n="startGame">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button" data-i18n="stopGame">Stop game</button></div><button class="btn btn-outline-secondary" id="leave-game" type="button" data-i18n="leaveGame">Leave game</button></div>
-    </header>
+  <main id="main" class="container-fluid app-shell game-shell py-4">
+    <div class="game-stage" id="game-stage">
+      <div id="app-error"></div><div id="game-alert"></div>
+      <header class="game-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span></h1></div>
+        <div class="game-header-actions d-flex flex-wrap align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><button class="btn btn-outline-primary" id="game-panel-toggle" type="button" aria-controls="game-side-panel" aria-expanded="false" data-i18n="chatAndScores">Chat &amp; scores</button><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button" data-i18n="startGame">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button" data-i18n="stopGame">Stop game</button></div><button class="btn btn-outline-secondary" id="leave-game" type="button" data-i18n="leaveGame">Leave game</button></div>
+      </header>
 
-    <div class="game-activity-banner mb-3" id="game-activity-banner" data-tone="waiting" role="status" aria-live="polite" aria-atomic="true">
-      <strong id="game-activity" data-i18n="loadingGameStatus">Loading the game status…</strong>
-    </div>
-    <div class="row g-4">
-      <section class="col-xl-9">
+      <div class="game-activity-banner mb-3" id="game-activity-banner" data-tone="waiting" role="status" aria-live="polite" aria-atomic="true">
+        <strong id="game-activity" data-i18n="loadingGameStatus">Loading the game status…</strong>
+      </div>
+      <section class="game-play-area">
         <div class="row g-4">
           <div class="col-lg-4"><div class="app-panel p-3"><h2 class="h5" data-i18n="prompt">Prompt</h2><div id="black-card-area"></div></div></div>
           <div class="col-lg-8">
@@ -72,8 +72,19 @@
           </details>
         </section>
       </section>
+    </div>
 
-      <aside class="col-xl-3">
+    <aside class="game-side-panel" id="game-side-panel" aria-labelledby="game-panel-title" hidden>
+      <header class="game-side-panel-header">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <h2 class="h5 mb-0" id="game-panel-title" data-i18n="gamePanel">Game panel</h2>
+          <button class="btn btn-sm btn-outline-secondary" id="game-panel-close" type="button" data-i18n="close">Close</button>
+        </div>
+        <div class="game-activity-banner game-panel-activity" id="game-panel-activity-banner" data-tone="waiting" role="status" aria-atomic="true">
+          <strong id="game-panel-activity" data-i18n="loadingGameStatus">Loading the game status…</strong>
+        </div>
+      </header>
+      <div class="game-side-panel-body">
         <section class="app-panel mb-4" aria-labelledby="scores-title">
           <h2 class="h5 p-3 mb-0 border-bottom" id="scores-title" data-i18n="scoreboard">Scoreboard</h2>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Player scores table" data-i18n-aria="playerScoresTable"><table class="table table-sm align-middle mb-0"><caption class="visually-hidden" data-i18n="playersAndScores">Players and scores</caption><thead><tr><th scope="col" data-i18n="player">Player</th><th scope="col" data-i18n="score">Score</th><th scope="col" data-i18n="status">Status</th></tr></thead><tbody id="score-body"></tbody></table></div>
@@ -93,12 +104,11 @@
               <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😮" data-i18n-aria="reactionShocked" data-i18n-title="reactionShocked" aria-label="Shocked" title="Shocked">😮</button>
               <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😢" data-i18n-aria="reactionSad" data-i18n-title="reactionSad" aria-label="Crying" title="Crying">😢</button>
               <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="🥰" data-i18n-aria="reactionLoved" data-i18n-title="reactionLoved" aria-label="Feeling loved" title="Feeling loved">🥰</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👍" data-i18n-aria="reactionThumbsUp" data-i18n-title="reactionThumbsUp" aria-label="Thumbs up" title="Thumbs up">👍</button>
             </div>
           </form>
         </section>
-      </aside>
-    </div>
+      </div>
+    </aside>
   </main>
 
   <div class="modal fade" id="blank-card-modal" tabindex="-1" aria-labelledby="blank-card-title" aria-hidden="true">

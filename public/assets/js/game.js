@@ -28,12 +28,77 @@ export async function initGame({ socket, state: appState }) {
   let blankQueue = [];
   let blankTexts = {};
   const deckList = qs('#game-decks');
+  const gameShell = qs('.game-shell');
+  const gameStage = qs('#game-stage');
+  const sidePanel = qs('#game-side-panel');
+  const sidePanelToggle = qs('#game-panel-toggle');
+  const sidePanelClose = qs('#game-panel-close');
+  const mobilePanel = window.matchMedia('(max-width: 767.98px)');
+  const modalBackground = [qs('.skip-link'), qs('nav.navbar'), gameStage];
 
   createChat(socket, {
     formId: '#game-chat-form',
     logId: '#game-chat-log',
     event: 'game:chat',
     payload: () => ({ gameId })
+  });
+
+  function syncSidePanelMode() {
+    const isModal = !sidePanel.hidden && mobilePanel.matches;
+    modalBackground.forEach((node) => { node.inert = isModal; });
+    document.body.classList.toggle('game-panel-modal-open', isModal);
+    if (isModal) {
+      sidePanel.setAttribute('role', 'dialog');
+      sidePanel.setAttribute('aria-modal', 'true');
+      if (!sidePanel.contains(document.activeElement)) sidePanelClose.focus({ preventScroll: true });
+    } else {
+      sidePanel.removeAttribute('role');
+      sidePanel.removeAttribute('aria-modal');
+    }
+  }
+
+  function openSidePanel({ restoreFocus = true } = {}) {
+    sidePanel.hidden = false;
+    gameShell.classList.add('game-panel-open');
+    sidePanelToggle.setAttribute('aria-expanded', 'true');
+    syncSidePanelMode();
+    if (restoreFocus) sidePanelClose.focus({ preventScroll: true });
+  }
+
+  function closeSidePanel({ restoreFocus = true } = {}) {
+    sidePanel.hidden = true;
+    gameShell.classList.remove('game-panel-open');
+    sidePanelToggle.setAttribute('aria-expanded', 'false');
+    syncSidePanelMode();
+    if (restoreFocus) sidePanelToggle.focus({ preventScroll: true });
+  }
+
+  sidePanelToggle.addEventListener('click', () => {
+    if (sidePanel.hidden) openSidePanel();
+    else closeSidePanel();
+  });
+  if (window.matchMedia('(min-width: 1400px)').matches) openSidePanel({ restoreFocus: false });
+  sidePanelClose.addEventListener('click', () => closeSidePanel());
+  mobilePanel.addEventListener('change', syncSidePanelMode);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobilePanel.matches && !sidePanel.hidden) {
+      event.preventDefault();
+      closeSidePanel();
+      return;
+    }
+    if (event.key === 'Tab' && mobilePanel.matches && !sidePanel.hidden) {
+      const focusable = [...sidePanel.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex]:not([tabindex="-1"])')]
+        .filter((node) => !node.disabled && !node.hidden && node.getClientRects().length);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
   });
 
   function nickname() {
@@ -113,6 +178,8 @@ export async function initGame({ socket, state: appState }) {
 
     target.textContent = message;
     banner.dataset.tone = tone;
+    qs('#game-panel-activity').textContent = message;
+    qs('#game-panel-activity-banner').dataset.tone = tone;
   }
 
   function renderHeader() {
