@@ -7,7 +7,8 @@ use Workerman\Connection\TcpConnection;
 
 final class UserSession
 {
-    public ?TcpConnection $connection = null;
+    /** @var array<string,TcpConnection> */
+    private array $connections = [];
     public ?int $currentGameId = null;
     public int $lastSeen;
     public int $lastAction;
@@ -37,5 +38,37 @@ final class UserSession
     public function sigil(): string
     {
         return $this->isAdmin ? '@' : ($this->idCode !== '' ? '+' : '');
+    }
+
+    public function connect(string $clientId, TcpConnection $connection): ?TcpConnection
+    {
+        $previous = $this->connections[$clientId] ?? null;
+        $this->connections[$clientId] = $connection;
+        return $previous !== $connection ? $previous : null;
+    }
+
+    public function disconnect(TcpConnection $connection): void
+    {
+        foreach ($this->connections as $clientId => $candidate) {
+            if ($candidate === $connection) {
+                unset($this->connections[$clientId]);
+            }
+        }
+    }
+
+    public function hasConnection(): bool
+    {
+        return $this->connections !== [];
+    }
+
+    public function connectionFor(string $clientId): ?TcpConnection
+    {
+        return $this->connections[$clientId] ?? null;
+    }
+
+    /** @return list<TcpConnection> */
+    public function connections(): array
+    {
+        return array_values($this->connections);
     }
 }

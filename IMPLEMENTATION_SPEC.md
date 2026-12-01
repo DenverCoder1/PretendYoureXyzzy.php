@@ -166,7 +166,7 @@ When a user reconnects (page refresh, brief disconnect):
 4. If no session is found, treat as a new registration.
 
 - A closed socket does **not** immediately destroy the session. The session and its game seat are held until `PING_TIMEOUT_SECONDS` passes with no reconnect.
-- If a second connection claims a live session (for example, a second tab), the newest connection wins and the older one receives `kicked` with reason `SESSION_REPLACED`.
+- Connections include a per-tab client ID. Multiple tabs may share a remembered session and all receive its events. A replacement socket for the same tab replaces only that tab's previous connection.
 - After reconnecting, the client re-requests `game:info`, `game:cards`, and `game:scores`.
 
 ### Ping / Idle Timeout

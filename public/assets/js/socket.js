@@ -7,6 +7,7 @@ export class SocketClient extends EventTarget {
   constructor({ url, requestTimeout = DEFAULT_TIMEOUT } = {}) {
     super();
     this.url = url ? this.absoluteUrl(url) : this.defaultUrl();
+    this.clientId = crypto.randomUUID();
     this.requestTimeout = requestTimeout;
     this.socket = null;
     this.nextId = 1;
@@ -74,7 +75,8 @@ export class SocketClient extends EventTarget {
         try {
           if (this.registerPayload) {
             this.registerResult = await this.request('register', {
-              ...this.registerPayload
+              ...this.registerPayload,
+              clientId: this.clientId
             });
             if (this.registerResult?.persistentId) {
               saveSession(this.registerResult);

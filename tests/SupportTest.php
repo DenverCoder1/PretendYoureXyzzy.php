@@ -290,6 +290,35 @@ final class SupportTest extends TestCase
 
         self::assertSame($session->nickname, $result['nickname']);
         self::assertSame($session->persistentId, $result['persistentId']);
-        self::assertSame($connection, $session->connection);
+        self::assertSame([$connection], $session->connections());
+    }
+
+    public function testRegisterAllowsTheSameSessionFromDifferentTabs(): void
+    {
+        $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+        $first = $this->createStub(TcpConnection::class);
+        $first->id = 42;
+        $second = $this->createStub(TcpConnection::class);
+        $second->id = 43;
+        $session = new UserSession('Remembered', 'session-id', 'cookie-hash', 'persistent-id', '', false, '127.0.0.1', time());
+        $session->connect('tab-one', $first);
+
+        $cardsLoaded = new \ReflectionProperty($server, 'cardsLoaded');
+        $cardsLoaded->setValue($server, true);
+        $sessions = new \ReflectionProperty($server, 'sessions');
+        $sessions->setValue($server, [$session->sessionId => $session]);
+        $connections = new \ReflectionProperty($server, 'connections');
+        $connections->setValue($server, [
+            $second->id => ['cookieHash' => $session->cookieHash, 'ip' => $session->ip],
+        ]);
+
+        $register = new \ReflectionMethod($server, 'register');
+        $register->invoke($server, $second, [
+            'nickname' => $session->nickname,
+            'persistentId' => $session->persistentId,
+            'clientId' => 'tab-two-ok',
+        ]);
+
+        self::assertSame([$first, $second], $session->connections());
     }
 }

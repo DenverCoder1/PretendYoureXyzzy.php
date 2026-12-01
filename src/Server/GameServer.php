@@ -86,7 +86,7 @@ final class GameServer
             }
             $socketIp = (string) $connection->getRemoteIp();
             $ip = ClientIp::from($socketIp, $request, $this->config->list('TRUSTED_PROXIES', '127.0.0.1,::1'));
-            if (isset($this->bans[$ip]) || $ip === '' || count(array_filter($this->sessions, fn (UserSession $s) => $s->connection !== null)) >= $this->config->int('MAX_USERS', 200)) {
+            if (isset($this->bans[$ip]) || $ip === '' || count(array_filter($this->sessions, fn (UserSession $s) => $s->hasConnection())) >= $this->config->int('MAX_USERS', 200)) {
                 $connection->close();
                 return;
             }
@@ -153,8 +153,8 @@ final class GameServer
         $id = (int) $connection->id;
         $session = $this->sessionForConnection($connection);
         unset($this->connections[$id], $this->connectionIds[$id]);
-        if ($session !== null && $session->connection === $connection) {
-            $session->connection = null;
+        if ($session !== null) {
+            $session->disconnect($connection);
             $session->lastSeen = time();
         }
     }
@@ -205,12 +205,12 @@ final class GameServer
                 if (!hash_equals($session->persistentId, $persistentId) || !hash_equals($session->cookieHash, $connectionMeta['cookieHash'])) {
                     continue;
                 }
-                return $this->reconnect($connection, $session, $index);
+                return $this->reconnect($connection, $session, $index, $data);
             }
         }
         foreach ($this->sessions as $index => $session) {
             if ($session->nickname === $nickname && hash_equals($session->cookieHash, $connectionMeta['cookieHash'])) {
-                return $this->reconnect($connection, $session, $index);
+                return $this->reconnect($connection, $session, $index, $data);
             }
         }
         $capsThreshold = 10;
@@ -233,7 +233,8 @@ final class GameServer
             false,
             $connectionMeta['ip'], time()
         );
-        $session->connection = $connection;
+        $clientId = $this->clientId($data, $connection);
+        $session->connect($clientId, $connection);
         $this->sessions[$session->sessionId] = $session;
         $this->connectionIds[(int) $connection->id] = $session->sessionId;
         if ($this->config->bool('BROADCAST_CONNECTS', true)) {
@@ -243,14 +244,12 @@ final class GameServer
     }
 
     /** @return array<string,mixed> */
-    private function reconnect(TcpConnection $connection, UserSession $session, string $sessionId): array
+    private function reconnect(TcpConnection $connection, UserSession $session, string $sessionId, array $data): array
     {
-        $old = $session->connection;
-        if ($old !== null && $old !== $connection) {
-            $this->push($old, 'kicked', ['reason' => 'SESSION_REPLACED']);
+        $old = $session->connect($this->clientId($data, $connection), $connection);
+        if ($old !== null) {
             $old->close();
         }
-        $session->connection = $connection;
         $session->lastSeen = time();
         $this->connectionIds[(int) $connection->id] = $sessionId;
         return $this->registrationPayload($session);
@@ -263,7 +262,7 @@ final class GameServer
             'logout' => $this->logout($session),
             'users:list' => array_values(array_map(
                 static fn (UserSession $user): string => $user->nickname,
-                array_filter($this->sessions, static fn (UserSession $user): bool => $user->connection !== null)
+                array_filter($this->sessions, static fn (UserSession $user): bool => $user->hasConnection())
             )),
             'chat' => $this->chat($session, $data),
             'game:list' => $this->gameList(),
@@ -573,8 +572,8 @@ final class GameServer
         if ($event === 'admin:ban') {
             $this->bans[$target->ip] = true;
         }
-        if ($target->connection !== null) {
-            $this->push($target->connection, $event === 'admin:ban' ? 'banned' : 'kicked', ['reason' => strtoupper(substr($event, 6))]);
+        foreach ($target->connections() as $connection) {
+            $this->push($connection, $event === 'admin:ban' ? 'banned' : 'kicked', ['reason' => strtoupper(substr($event, 6))]);
         }
         $this->removeSession($target, 'ADMIN_KICK');
         return null;
@@ -598,8 +597,8 @@ final class GameServer
                 $this->logError('Could not remove session from game', $error);
             }
         }
-        if ($session->connection !== null) {
-            $session->connection->close();
+        foreach ($session->connections() as $connection) {
+            $connection->close();
         }
         unset($this->sessions[$session->sessionId]);
         if ($this->config->bool('BROADCAST_CONNECTS', true)) {
@@ -646,23 +645,29 @@ final class GameServer
     {
         $now = time();
         foreach ($this->sessions as $session) {
-            if ($session->connection === null) {
+            if (!$session->hasConnection()) {
                 if ($now - $session->lastSeen >= $this->config->int('PING_TIMEOUT_SECONDS', 60)) {
                     $this->removeSession($session, 'PING_TIMEOUT');
                 }
                 continue;
             }
             if ($now - $session->lastSeen >= $this->config->int('PING_TIMEOUT_SECONDS', 60)) {
-                $this->push($session->connection, 'kicked', ['reason' => 'PING_TIMEOUT']);
-                $session->connection->close();
+                foreach ($session->connections() as $connection) {
+                    $this->push($connection, 'kicked', ['reason' => 'PING_TIMEOUT']);
+                    $connection->close();
+                }
                 continue;
             }
             if ($now - $session->lastAction >= $this->config->int('IDLE_TIMEOUT_SECONDS', 3600)) {
-                $this->push($session->connection, 'kicked', ['reason' => 'IDLE_TIMEOUT']);
+                foreach ($session->connections() as $connection) {
+                    $this->push($connection, 'kicked', ['reason' => 'IDLE_TIMEOUT']);
+                }
                 $this->removeSession($session, 'IDLE_TIMEOUT');
                 continue;
             }
-            $this->push($session->connection, 'ping');
+            foreach ($session->connections() as $connection) {
+                $this->push($connection, 'ping');
+            }
         }
     }
 
@@ -781,8 +786,8 @@ final class GameServer
     private function pushToSessions(iterable $sessions, string $event, array $data): void
     {
         foreach ($sessions as $session) {
-            if ($session->connection !== null) {
-                $this->push($session->connection, $event, $data);
+            foreach ($session->connections() as $connection) {
+                $this->push($connection, $event, $data);
             }
         }
     }
@@ -833,6 +838,19 @@ final class GameServer
         return is_string($value) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/', strtolower($value))
             ? strtolower($value)
             : null;
+    }
+
+    /** @param array<string,mixed> $data */
+    private function clientId(array $data, TcpConnection $connection): string
+    {
+        $clientId = $data['clientId'] ?? null;
+        if ($clientId === null) {
+            return 'connection-' . (int) $connection->id;
+        }
+        if (!is_string($clientId) || preg_match('/^[a-zA-Z0-9_-]{8,100}$/', $clientId) !== 1) {
+            throw new PyxException(ErrorCode::BadRequest);
+        }
+        return $clientId;
     }
 }
 
