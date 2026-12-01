@@ -16,6 +16,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     <section class="app-panel p-4" id="admin-login">
       <h2 class="h4" id="admin-login-title" data-i18n="adminSignIn">Admin sign in</h2>
       <p class="text-body-secondary" data-i18n="adminSignInDescription">Enter the server admin password to view this panel.</p>
+      <p class="small text-body-secondary mb-3"><span data-i18n="detectedClientIp">Detected IP address</span>: <code id="admin-client-ip">—</code></p>
       <form class="row g-3" id="admin-login-form" aria-labelledby="admin-login-title">
         <div class="col-sm-8"><label class="form-label" for="admin-password" data-i18n="adminPassword">Admin password</label><input class="form-control" id="admin-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" required></div>
         <div class="col-sm-4 align-self-end"><button class="btn btn-primary w-100" type="submit" data-realtime-control data-i18n="signIn">Sign in</button></div>

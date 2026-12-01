@@ -680,7 +680,7 @@ final class GameServer
         return [
             'nickname' => $session->nickname, 'persistentId' => $session->persistentId,
             'sessionId' => $session->sessionId, 'sigil' => $session->sigil(),
-            'isAdmin' => $session->isAdmin,
+            'isAdmin' => $session->isAdmin, 'clientIp' => $session->ip,
             'maxGames' => $this->config->int('MAX_GAMES', 25),
             'inProgress' => $session->currentGameId !== null,
             ...($session->currentGameId !== null ? ['next' => 'game', 'gameId' => $session->currentGameId] : []),

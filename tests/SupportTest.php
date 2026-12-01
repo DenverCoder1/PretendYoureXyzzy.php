@@ -170,6 +170,7 @@ final class SupportTest extends TestCase
             ]);
             self::assertTrue($session->isAdmin);
             self::assertTrue($result['isAdmin']);
+            self::assertSame('127.0.0.1', $result['clientIp']);
             self::assertArrayHasKey('memory', $dispatch->invoke($server, $session, 'server:stats', []));
         } finally {
             foreach ($previous as $key => [$hadValue, $value]) {
