@@ -13,6 +13,7 @@ use Pyx\Support\Config;
 use Pyx\Support\DeckLoader;
 use Pyx\Support\ErrorCode;
 use Pyx\Support\PyxException;
+use Workerman\Connection\TcpConnection;
 
 final class SupportTest extends TestCase
 {
@@ -266,5 +267,29 @@ final class SupportTest extends TestCase
                 }
             }
         }
+    }
+
+    public function testRegisterRestoresSessionFromCookieWhenPersistentIdIsMissing(): void
+    {
+        $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+        $connection = $this->createStub(TcpConnection::class);
+        $connection->id = 42;
+        $session = new UserSession('Remembered', 'session-id', 'cookie-hash', 'persistent-id', '', false, '127.0.0.1', time());
+
+        $cardsLoaded = new \ReflectionProperty($server, 'cardsLoaded');
+        $cardsLoaded->setValue($server, true);
+        $sessions = new \ReflectionProperty($server, 'sessions');
+        $sessions->setValue($server, [$session->sessionId => $session]);
+        $connections = new \ReflectionProperty($server, 'connections');
+        $connections->setValue($server, [
+            $connection->id => ['cookieHash' => $session->cookieHash, 'ip' => $session->ip],
+        ]);
+
+        $register = new \ReflectionMethod($server, 'register');
+        $result = $register->invoke($server, $connection, ['nickname' => $session->nickname]);
+
+        self::assertSame($session->nickname, $result['nickname']);
+        self::assertSame($session->persistentId, $result['persistentId']);
+        self::assertSame($connection, $session->connection);
     }
 }

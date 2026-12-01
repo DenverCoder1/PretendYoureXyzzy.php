@@ -1,5 +1,6 @@
 import { bindPresetDeck, createChat, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
 import { localizedUrl, t } from './i18n.js';
+import { savedSession } from './session.js';
 
 const STATUS_LABELS = {
   sh: 'host',
@@ -102,7 +103,7 @@ export async function initGame({ socket, state: appState }) {
   });
 
   function nickname() {
-    return appState.registered?.nickname ?? localStorage.getItem('pyxNickname') ?? '';
+    return appState.registered?.nickname ?? savedSession()?.nickname ?? '';
   }
 
   function spectator() {

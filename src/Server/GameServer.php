@@ -196,26 +196,22 @@ final class GameServer
         if ($persistentId !== null && !is_string($persistentId)) {
             throw new PyxException(ErrorCode::BadRequest);
         }
+        $nickname = $data['nickname'] ?? null;
+        if (!is_string($nickname) || preg_match('/^[\p{L}_][\p{L}0-9_]{2,29}$/u', $nickname) !== 1) {
+            throw new PyxException(ErrorCode::InvalidNick);
+        }
         if (is_string($persistentId) && ($persistentId = $this->normalizeUuid($persistentId)) !== null) {
             foreach ($this->sessions as $index => $session) {
                 if (!hash_equals($session->persistentId, $persistentId) || !hash_equals($session->cookieHash, $connectionMeta['cookieHash'])) {
                     continue;
                 }
-                $old = $session->connection;
-                if ($old !== null && $old !== $connection) {
-                    $this->push($old, 'kicked', ['reason' => 'SESSION_REPLACED']);
-                    $old->close();
-                }
-                $session->connection = $connection;
-                $session->lastSeen = time();
-                $this->connectionIds[(int) $connection->id] = $index;
-                return $this->registrationPayload($session);
+                return $this->reconnect($connection, $session, $index);
             }
         }
-
-        $nickname = $data['nickname'] ?? null;
-        if (!is_string($nickname) || preg_match('/^[\p{L}_][\p{L}0-9_]{2,29}$/u', $nickname) !== 1) {
-            throw new PyxException(ErrorCode::InvalidNick);
+        foreach ($this->sessions as $index => $session) {
+            if ($session->nickname === $nickname && hash_equals($session->cookieHash, $connectionMeta['cookieHash'])) {
+                return $this->reconnect($connection, $session, $index);
+            }
         }
         $capsThreshold = 10;
         if (mb_strlen($nickname) > $capsThreshold && preg_match('/^[A-Z_]+$/', $nickname)) {
@@ -243,6 +239,20 @@ final class GameServer
         if ($this->config->bool('BROADCAST_CONNECTS', true)) {
             $this->broadcast('newPlayer', ['nickname' => $nickname, 'sigil' => $session->sigil()]);
         }
+        return $this->registrationPayload($session);
+    }
+
+    /** @return array<string,mixed> */
+    private function reconnect(TcpConnection $connection, UserSession $session, string $sessionId): array
+    {
+        $old = $session->connection;
+        if ($old !== null && $old !== $connection) {
+            $this->push($old, 'kicked', ['reason' => 'SESSION_REPLACED']);
+            $old->close();
+        }
+        $session->connection = $connection;
+        $session->lastSeen = time();
+        $this->connectionIds[(int) $connection->id] = $sessionId;
         return $this->registrationPayload($session);
     }
 

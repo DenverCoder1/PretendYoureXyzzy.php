@@ -6,6 +6,7 @@ namespace Pyx\Support;
 final class SessionCookie
 {
     public const NAME = 'pyx_sid';
+    private const LIFETIME_SECONDS = 31536000;
 
     public static function issue(string $secret, bool $secure): string
     {
@@ -13,7 +14,7 @@ final class SessionCookie
         $signature = hash_hmac('sha256', $token, $secret);
         $value = $token . '.' . $signature;
         setcookie(self::NAME, $value, [
-            'expires' => 0,
+            'expires' => time() + self::LIFETIME_SECONDS,
             'path' => '/',
             'secure' => $secure,
             'httponly' => true,

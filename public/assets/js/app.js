@@ -4,6 +4,7 @@ import { initLobby } from './lobby.js';
 import { initGame } from './game.js';
 import { initPages } from './pages.js';
 import { initI18n, localizedUrl, t } from './i18n.js';
+import { clearSession, savedSession, saveSession } from './session.js';
 
 const state = {
   config: {},
@@ -105,11 +106,13 @@ function registrationForm(socket) {
       if (!form.reportValidity()) return;
       const nickname = form.elements.nickname.value.trim();
       const idCode = form.elements.idCode?.value.trim() || undefined;
-      const persistentId = localStorage.getItem('pyxPersistentId') || undefined;
+      const saved = savedSession();
+      const persistentId = saved?.nickname === nickname ? saved.persistentId : undefined;
       const payload = { nickname, idCode, persistentId };
       const alert = form.querySelector('[data-register-alert]');
       setBusy(form, true);
       try {
+        if (!persistentId && saved) clearSession();
         let result;
         if (socket.connected) {
           socket.updateRegistration(payload);
@@ -118,8 +121,7 @@ function registrationForm(socket) {
           result = await socket.start(payload, { propagateRegistrationError: true });
         }
         if (!result) throw new Error('registration_failed');
-        localStorage.setItem('pyxNickname', nickname);
-        if (result?.persistentId) localStorage.setItem('pyxPersistentId', result.persistentId);
+        saveSession(result);
         state.registered = result;
         socket.emit('registered', result);
         const modalElement = form.closest('.modal');
@@ -147,6 +149,7 @@ function showRegistration(socket) {
 function bindRegisteredView(socket) {
   socket.on('registered', (result) => {
     state.registered = result;
+    saveSession(result);
     document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = `${result?.sigil ?? ''}${result?.nickname ?? ''}`; });
     document.querySelectorAll('[data-requires-registration]').forEach((node) => { node.hidden = false; });
     qs('#registration-panel')?.setAttribute('hidden', '');
@@ -157,7 +160,7 @@ function bindRegisteredView(socket) {
     }
   });
   socket.on('registrationError', (error) => {
-    if (error?.error === 'niu') localStorage.removeItem('pyxNickname');
+    if (error?.error === 'niu') clearSession();
     showRegistration(socket);
   });
   socket.on('kicked', (data) => {
@@ -167,7 +170,7 @@ function bindRegisteredView(socket) {
       if (dialog && !dialog.open) dialog.showModal();
       return;
     }
-    localStorage.removeItem('pyxNickname');
+    clearSession();
     const reasonKey = {
       PING_TIMEOUT: 'disconnectPingTimeout',
       IDLE_TIMEOUT: 'disconnectIdleTimeout'
@@ -190,8 +193,7 @@ function bindLogout(socket) {
       } catch {
         // A session may already be gone; local cleanup must still happen.
       } finally {
-        localStorage.removeItem('pyxPersistentId');
-        localStorage.removeItem('pyxNickname');
+        clearSession();
         socket.close();
         location.assign(localizedUrl('/'));
       }
@@ -223,10 +225,9 @@ async function boot() {
       });
     });
 
-    const nickname = localStorage.getItem('pyxNickname');
-    const persistentId = localStorage.getItem('pyxPersistentId') || undefined;
-    if (nickname) {
-      await socket.start({ nickname, persistentId });
+    const saved = savedSession();
+    if (saved) {
+      await socket.start(saved);
     } else {
       await socket.connect();
       showRegistration(socket);

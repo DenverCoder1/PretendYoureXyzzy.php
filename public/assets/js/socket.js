@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { saveSession } from './session.js';
 
 const DEFAULT_TIMEOUT = 15_000;
 
@@ -73,11 +74,10 @@ export class SocketClient extends EventTarget {
         try {
           if (this.registerPayload) {
             this.registerResult = await this.request('register', {
-              ...this.registerPayload,
-              persistentId: this.registerPayload.persistentId || localStorage.getItem('pyxPersistentId') || undefined
+              ...this.registerPayload
             });
             if (this.registerResult?.persistentId) {
-              localStorage.setItem('pyxPersistentId', this.registerResult.persistentId);
+              saveSession(this.registerResult);
             }
             this.emit('registered', this.registerResult);
           }
