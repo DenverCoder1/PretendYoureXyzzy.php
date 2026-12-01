@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Restart WebSocket daemon",
+            "type": "shell",
+            "command": "php",
+            "args": [
+                "bin/server.php",
+                "restart",
+                "-d"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Stop WebSocket daemon",
+            "type": "shell",
+            "command": "php",
+            "args": [
+                "bin/server.php",
+                "stop"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
