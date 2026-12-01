@@ -129,7 +129,20 @@ function initAdmin(socket, state) {
     if (clientIp) clientIp.textContent = result?.clientIp || '—';
     if (isAdmin) void refreshStats();
   };
+  const refreshClientIp = async () => {
+    if (!clientIp) return;
+    try {
+      const result = await socket.request('client:ip');
+      clientIp.textContent = result?.clientIp || '—';
+    } catch {
+      clientIp.textContent = t('clientIpUnavailable');
+    }
+  };
   socket.on('registered', showAdmin);
+  socket.on('status', (status) => {
+    if (status === 'connected') void refreshClientIp();
+  });
+  void refreshClientIp();
   qs('#admin-login-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;

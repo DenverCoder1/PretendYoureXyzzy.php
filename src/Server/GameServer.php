@@ -129,6 +129,11 @@ final class GameServer
             if ($message['event'] === 'pong') {
                 return;
             }
+            if ($message['event'] === 'client:ip') {
+                $connectionMeta = $this->connections[(int) $connection->id] ?? throw new PyxException(ErrorCode::AccessDenied);
+                $this->reply($connection, $requestId, true, ['clientIp' => $connectionMeta['ip']]);
+                return;
+            }
             if ($session === null) {
                 throw new PyxException(ErrorCode::NotRegistered);
             }
