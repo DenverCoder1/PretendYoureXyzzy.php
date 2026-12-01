@@ -54,7 +54,7 @@ try {
         if (!is_array($segments) || count($segments) < 2 || count($segments) > 4 || !array_is_list($segments)) {
             continue;
         }
-        $segments = array_map(static fn ($part) => is_string($part) ? $part : '', $segments);
+        $segments = array_map(static fn ($part) => is_string($part) ? DeckLoader::cleanText($part) : '', $segments);
         $pick = count($segments) - 1;
         $text = DeckLoader::callText($segments);
         $black->execute([$id, $text, $pick, max(0, $pick - 1)]);
@@ -63,7 +63,7 @@ try {
     foreach ($deck['responses'] as $response) {
         $parts = $response['text'] ?? null;
         if (is_array($parts) && count($parts) === 1 && is_string($parts[0]) && $parts[0] !== '') {
-            $white->execute([$id, $parts[0]]);
+            $white->execute([$id, DeckLoader::cleanText($parts[0])]);
         }
     }
     $pdo->commit();

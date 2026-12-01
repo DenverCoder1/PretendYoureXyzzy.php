@@ -474,7 +474,6 @@ final class GameServer
         }
         $message = $this->chatGuard->check($session, $data['message'] ?? null, false);
         $wall = ($data['wall'] ?? false) === true;
-        $emote = ($data['emote'] ?? false) === true;
         if ($wall && !$session->isAdmin) {
             throw new PyxException(ErrorCode::AccessDenied);
         }
@@ -484,9 +483,6 @@ final class GameServer
         }
         if ($wall) {
             $payload['wall'] = true;
-        }
-        if ($emote) {
-            $payload['emote'] = true;
         }
         if ($this->shadowBanned($message)) {
             $this->pushToSessions(array_filter($this->sessions, static fn (UserSession $s): bool => $s->isAdmin), 'filteredChat', $payload);
@@ -504,9 +500,6 @@ final class GameServer
         }
         $message = $this->chatGuard->check($session, $data['message'] ?? null, true);
         $payload = ['gameId' => $game->id, 'from' => $session->nickname, 'message' => $message, 'sigil' => $session->sigil()];
-        if (($data['emote'] ?? false) === true) {
-            $payload['emote'] = true;
-        }
         $this->pushToNicknames([...$game->playerNicknames(), ...$game->spectatorNicknames()], 'game:chat', $payload);
         return null;
     }

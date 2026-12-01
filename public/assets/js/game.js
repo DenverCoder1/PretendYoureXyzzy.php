@@ -1,4 +1,4 @@
-import { bindPresetDeck, createChat, element, errorMessage, formatState, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
+import { bindPresetDeck, createChat, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
 import { t } from './i18n.js';
 
 const STATUS_LABELS = {
@@ -57,10 +57,67 @@ export async function initGame({ socket, state: appState }) {
     return status === 'sj' || status === 'sjj';
   }
 
+  function judgePlayer() {
+    return scores.find((player) => player.st === 'sj' || player.st === 'sjj');
+  }
+
+  function renderActivity() {
+    const state = info.S ?? info.state;
+    const banner = qs('#game-activity-banner');
+    const target = qs('#game-activity');
+    const player = currentPlayer();
+    const judge = judgePlayer();
+    const winner = scores.find((item) => item.st === 'sw');
+    let tone = 'waiting';
+    let message = t('loadingGameStatus');
+
+    if (state && state !== 'l' && !scores.length) {
+      message = t('loadingGameStatus');
+    } else if (state === 'l') {
+      tone = isHost() ? 'action' : 'waiting';
+      message = isHost()
+        ? t('activityStartWhenReady')
+        : t('activityWaitingForHost', { nickname: info.H ?? info.host ?? t('host') });
+    } else if (state === 'p') {
+      if (isJudge()) {
+        message = t('activityJudgeWaitingForPlayers');
+      } else if (spectator()) {
+        message = t('activityPlayersChoosing');
+      } else if (hasPlayed()) {
+        message = t('activityWaitingForOtherPlayers');
+      } else if (player?.st === 'sp') {
+        tone = 'action';
+        message = t('activityChooseCards');
+      } else {
+        message = t('activityWaitingForNextRound');
+      }
+    } else if (state === 'j') {
+      if (isJudge()) {
+        tone = 'action';
+        message = t('activityYouJudging');
+      } else if (judge?.N) {
+        message = t('activityJudgeJudging', { nickname: judge.N });
+      } else {
+        message = t('activityWaitingForJudge');
+      }
+    } else if (state === 'ro') {
+      tone = 'complete';
+      if (winner?.N === nickname()) {
+        message = t('activityYouWonWaiting');
+      } else if (winner?.N) {
+        message = t('activityPlayerWonWaiting', { nickname: winner.N });
+      } else {
+        message = t('activityRoundOverWaiting');
+      }
+    }
+
+    target.textContent = message;
+    banner.dataset.tone = tone;
+  }
+
   function renderHeader() {
     qs('#game-id').textContent = String(gameId);
     qs('#game-host').textContent = info.H ?? info.host ?? '—';
-    qs('#game-state').textContent = formatState(info.S ?? info.state);
     qs('#round-label').textContent = info.round ? t('round', { round: info.round }) : '';
     const lobby = (info.S ?? info.state) === 'l';
     qs('#host-controls').hidden = !(isHost() && !spectator());
@@ -68,6 +125,7 @@ export async function initGame({ socket, state: appState }) {
     qs('#stop-game').hidden = lobby;
     qs('#game-options-section').hidden = !(lobby && isHost());
     qs('#deck-management').hidden = !(lobby && isHost());
+    renderActivity();
   }
 
   function renderScores() {
@@ -311,6 +369,7 @@ export async function initGame({ socket, state: appState }) {
     renderBlackCard();
     renderHand();
     renderPlayed();
+    renderActivity();
   }
 
   async function refreshScores() {
@@ -330,6 +389,7 @@ export async function initGame({ socket, state: appState }) {
       renderBlackCard();
       renderHand();
       renderPlayed();
+      renderActivity();
     } catch (error) {
       if (error?.error === 'nitg' || error?.error === 'ig') location.assign('/');
       else showAlert(qs('#game-alert'), errorMessage(error));
@@ -464,13 +524,10 @@ export async function initGame({ socket, state: appState }) {
     renderHand();
   });
   socket.on('game:playerPlayed', (data) => {
-    if (data?.gameId === gameId) refreshCards();
+    if (data?.gameId === gameId) refresh();
   });
   socket.on('game:roundComplete', (data) => {
     if (data?.gameId !== gameId) return;
-    qs('#round-result').hidden = false;
-    qs('#round-winner').textContent = t('roundWinner', { nickname: data.roundWinner });
-    window.setTimeout(() => { qs('#round-result').hidden = true; }, Number(data.intermission) || 8_000);
     refresh();
   });
   for (const event of ['deck:added', 'deck:removed']) socket.on(event, (data) => { if (data?.gameId === gameId) refreshInfo(); });
@@ -504,5 +561,6 @@ export async function initGame({ socket, state: appState }) {
     renderHand();
     renderPlayed();
     renderDecks();
+    renderActivity();
   });
 }

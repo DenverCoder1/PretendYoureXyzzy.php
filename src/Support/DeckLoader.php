@@ -5,16 +5,33 @@ namespace Pyx\Support;
 
 final class DeckLoader
 {
+    private const BLANK = '________';
+
+    public static function cleanText(string $text): string
+    {
+        return html_entity_decode(
+            $text,
+            ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+            'UTF-8',
+        );
+    }
+
+    private static function formatBlanks(string $text): string
+    {
+        return preg_replace('/_+/', self::BLANK, self::cleanText($text)) ?? $text;
+    }
+
     /** @param list<string> $segments */
     public static function callText(array $segments): string
     {
+        $segments = array_map(self::formatBlanks(...), $segments);
         $last = array_key_last($segments);
         if ($last !== null && $last > 0 && $segments[$last] === ''
             && preg_match('/[?!.]$/', $segments[$last - 1]) === 1) {
             array_pop($segments);
-            return implode('_', $segments);
+            return implode(self::BLANK, $segments);
         }
-        return implode('_', $segments);
+        return implode(self::BLANK, $segments);
     }
 
     /** @return array<string,mixed> */
@@ -45,7 +62,7 @@ final class DeckLoader
                 if (!is_string($part)) {
                     throw new \InvalidArgumentException('Card text segments must be strings.');
                 }
-                $safe[] = htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+                $safe[] = self::formatBlanks($part);
             }
             $calls[] = ['text' => $safe];
         }
@@ -55,11 +72,11 @@ final class DeckLoader
             if (!is_array($parts) || count($parts) !== 1 || !is_string($parts[0]) || $parts[0] === '') {
                 continue;
             }
-            $responses[] = ['text' => [htmlspecialchars($parts[0], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8')]];
+            $responses[] = ['text' => [self::cleanText($parts[0])]];
         }
         return [
-            'name' => htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'),
-            'description' => htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'),
+            'name' => self::cleanText($name),
+            'description' => self::cleanText($description),
             'watermark' => $watermark,
             'calls' => $calls,
             'responses' => $responses,

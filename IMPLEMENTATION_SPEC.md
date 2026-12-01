@@ -346,7 +346,7 @@ Each white card has:
 
 ### Text Safety
 
-Custom deck text and write-in text are escaped server-side with `htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8')`. Built-in card text is trusted and may contain simple markup. The client renders nicknames and chat with `textContent`, never `innerHTML`.
+Custom deck text and write-in text decode HTML entities before storage. Card text is rendered with `textContent`, never `innerHTML`, and black-card blank runs are normalized to eight underscores. Nicknames and chat are also rendered with `textContent`.
 
 ---
 
@@ -582,9 +582,10 @@ When `skipIdlePlayers()` runs:
 
 - Any registered user can send a message to all connected users.
 - Event: `chat`
-- Parameters: `message`, optional `emote` (boolean, `/me` style), optional `wall` (admin only, server-wide announcement)
+- Parameters: `message`, optional `wall` (admin only, server-wide announcement)
 - Max message length: **200 characters** (count with `mb_strlen`)
-- Broadcast fields: `from`, `message`, `idCode`, `sigil`, optional `fromAdmin`, optional `wall`, optional `emote`
+- Quick emoji reactions are sent as ordinary `message` values.
+- Broadcast fields: `from`, `message`, `idCode`, `sigil`, optional `fromAdmin`, optional `wall`
 - `idCode` is the hashed value, never the raw code.
 
 ### Game Chat
@@ -684,7 +685,7 @@ A small class, with no dependencies, that provides:
 | `logout` | — | Log out |
 | `pong` | — | Heartbeat reply |
 | `users:list` | — | List connected nicknames |
-| `chat` | `message`, `emote?`, `wall?` | Send global chat |
+| `chat` | `message`, `wall?` | Send global chat |
 | `game:create` | `options?` | Create a new game |
 | `game:list` | — | Fetch current game list |
 | `game:join` | `gameId`, `password?` | Join a game as player |
@@ -693,7 +694,7 @@ A small class, with no dependencies, that provides:
 | `game:start` | `gameId` | Start game (host only) |
 | `game:stop` | `gameId` | Stop/reset game (host only) |
 | `game:options` | `gameId`, `options` | Update game options (host only, lobby only) |
-| `game:chat` | `gameId`, `message`, `emote?` | Send in-game chat |
+| `game:chat` | `gameId`, `message` | Send in-game chat |
 | `game:info` | `gameId` | Get full game info |
 | `game:cards` | `gameId` | Get current black card + hand + played cards |
 | `game:scores` | `gameId` | Get current scores and statuses |
@@ -717,7 +718,7 @@ A small class, with no dependencies, that provides:
 |---|---|---|
 | `registered` | `nickname`, `persistentId`, `sessionId`, `sigil`, `maxGames`, `inProgress`, `next?`, `gameId?` | Registration confirmed |
 | `ping` | — | Heartbeat; client replies `pong` |
-| `chat` | `from`, `message`, `sigil`, `idCode`, `emote?`, `wall?`, `fromAdmin?` | Global chat message |
+| `chat` | `from`, `message`, `sigil`, `idCode`, `wall?`, `fromAdmin?` | Global chat message |
 | `filteredChat` | `from`, `message` | Shadow-banned chat (admins only) |
 | `newPlayer` | `nickname`, `sigil` | User connected |
 | `playerLeave` | `nickname`, `reason?` | User disconnected |
@@ -730,7 +731,7 @@ A small class, with no dependencies, that provides:
 | `game:playerInfoChange` | `gameId`, `playerInfo` | One player's name/score/status changed |
 | `game:roundComplete` | `gameId`, `roundWinner`, `winningCard`, `intermission`, `roundPermalink?` | Round ended, winner announced |
 | `game:optionsChanged` | `gameId`, `gameInfo` | Host updated game options |
-| `game:chat` | `gameId`, `from`, `message`, `sigil`, `emote?` | In-game chat message |
+| `game:chat` | `gameId`, `from`, `message`, `sigil` | In-game chat message |
 | `game:cardDealt` | `gameId`, `hand` | New card(s) dealt to this player |
 | `game:whiteReshuffle` | `gameId` | White deck reshuffled |
 | `game:blackReshuffle` | `gameId` | Black deck reshuffled |

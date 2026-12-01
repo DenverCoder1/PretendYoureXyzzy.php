@@ -11,23 +11,23 @@ final class SupportTest extends TestCase
 {
     public function testCallTextRendersBlanksAndSuppressesPunctuationTrailingBlank(): void
     {
-        self::assertSame('Why is _ better than _?', DeckLoader::callText(['Why is ', ' better than ', '?']));
+        self::assertSame('Why is ________ better than ________?', DeckLoader::callText(['Why is ', ' better than ', '?']));
         self::assertSame('Where is my super suit?', DeckLoader::callText(['Where is my super suit?', '']));
     }
 
-    public function testNormalizeEscapesCustomContentAndRejectsBadWatermarks(): void
+    public function testNormalizeCleansCustomContentAndRejectsBadWatermarks(): void
     {
         $deck = DeckLoader::normalize(json_encode([
             'name' => '<b>Deck</b>',
             'description' => '<script>alert(1)</script>',
             'watermark' => 'TEST1',
-            'calls' => [['text' => ['Prompt <x>', '.']]],
-            'responses' => [['text' => ['<img src=x>']]],
+            'calls' => [['text' => ['Prompt &quot;<x>&quot; _', '.']]],
+            'responses' => [['text' => ['&lt;img src=x&gt;']]],
         ], JSON_THROW_ON_ERROR));
 
-        self::assertSame('&lt;b&gt;Deck&lt;/b&gt;', $deck['name']);
-        self::assertSame('Prompt &lt;x&gt;_.', $deck['calls'][0]['text'][0] . '_' . $deck['calls'][0]['text'][1]);
-        self::assertSame('&lt;img src=x&gt;', $deck['responses'][0]['text'][0]);
+        self::assertSame('<b>Deck</b>', $deck['name']);
+        self::assertSame('Prompt "<x>" ________.', $deck['calls'][0]['text'][0] . $deck['calls'][0]['text'][1]);
+        self::assertSame('<img src=x>', $deck['responses'][0]['text'][0]);
 
         $this->expectException(\InvalidArgumentException::class);
         DeckLoader::normalize(json_encode([

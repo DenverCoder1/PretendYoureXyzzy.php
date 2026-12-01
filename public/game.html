@@ -22,11 +22,13 @@
   <main id="main" class="container-fluid app-shell py-4">
     <div id="app-error"></div><div id="game-alert"></div>
     <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-      <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span> <span class="badge text-bg-primary align-middle" id="game-state" data-i18n="loading">Loading</span></h1></div>
+      <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span></h1></div>
       <div class="d-flex align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button" data-i18n="startGame">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button" data-i18n="stopGame">Stop game</button></div><button class="btn btn-outline-secondary" id="leave-game" type="button" data-i18n="leaveGame">Leave game</button></div>
     </header>
 
-    <div class="alert alert-success" id="round-result" role="status" hidden><strong id="round-winner"></strong></div>
+    <div class="game-activity-banner mb-3" id="game-activity-banner" data-tone="waiting" role="status" aria-live="polite" aria-atomic="true">
+      <strong id="game-activity" data-i18n="loadingGameStatus">Loading the game status…</strong>
+    </div>
     <div class="row g-4">
       <section class="col-xl-9">
         <div class="row g-4">
@@ -80,7 +82,20 @@
         <section class="app-panel" aria-labelledby="game-chat-title" data-feature="game-chat">
           <h2 class="h5 p-3 mb-0 border-bottom" id="game-chat-title" data-i18n="gameChat">Game chat</h2>
           <div class="chat-log" id="game-chat-log" role="log" aria-live="polite"></div>
-          <form class="p-3 border-top" id="game-chat-form"><label class="visually-hidden" for="game-message" data-i18n="message">Message</label><div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary" type="submit" data-i18n="send">Send</button></div><div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="game-emote" name="emote"><label class="form-check-label small" for="game-emote" data-i18n="emote">Emote (/me)</label></div></form>
+          <form class="p-3 border-top" id="game-chat-form">
+            <label class="visually-hidden" for="game-message" data-i18n="message">Message</label>
+            <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary" type="submit" data-i18n="send">Send</button></div>
+            <div class="chat-reactions mt-2" role="group" data-i18n-aria="quickReactions" aria-label="Quick reactions">
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👋" data-i18n-aria="reactionWave" data-i18n-title="reactionWave" aria-label="Wave" title="Wave">👋</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😂" data-i18n-aria="reactionLaugh" data-i18n-title="reactionLaugh" aria-label="Laugh" title="Laugh">😂</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="❤️" data-i18n-aria="reactionHeart" data-i18n-title="reactionHeart" aria-label="Heart" title="Heart">❤️</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😍" data-i18n-aria="reactionHeartEyes" data-i18n-title="reactionHeartEyes" aria-label="Heart eyes" title="Heart eyes">😍</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😮" data-i18n-aria="reactionShocked" data-i18n-title="reactionShocked" aria-label="Shocked" title="Shocked">😮</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😢" data-i18n-aria="reactionSad" data-i18n-title="reactionSad" aria-label="Crying" title="Crying">😢</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="🥰" data-i18n-aria="reactionLoved" data-i18n-title="reactionLoved" aria-label="Feeling loved" title="Feeling loved">🥰</button>
+              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👍" data-i18n-aria="reactionThumbsUp" data-i18n-title="reactionThumbsUp" aria-label="Thumbs up" title="Thumbs up">👍</button>
+            </div>
+          </form>
         </section>
       </aside>
     </div>

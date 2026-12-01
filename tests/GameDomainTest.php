@@ -101,7 +101,7 @@ final class GameDomainTest extends TestCase
         self::assertSame(GameState::JUDGING, $game->state());
     }
 
-    public function testBlankTextIsEscapedAndClearedWhenDiscarded(): void
+    public function testBlankTextIsDecodedAndClearedWhenDiscarded(): void
     {
         [$game] = $this->game(blanks: 1);
         $game->join('Bob');
@@ -111,9 +111,9 @@ final class GameDomainTest extends TestCase
         $game->start('Host');
         $blank = array_values(array_filter($game->hand('Host'), static fn (array $card): bool => $card['wi']))[0];
 
-        $game->play('Host', $blank['cid'], '<b>answer</b>');
+        $game->play('Host', $blank['cid'], '&lt;b&gt;answer&lt;/b&gt;');
         $played = $game->cardView('Host')['playedCards']['Host'][0];
-        self::assertSame('&lt;b&gt;answer&lt;/b&gt;', $played['T']);
+        self::assertSame('<b>answer</b>', $played['T']);
 
         $other = array_values(array_filter($game->hand('Cara'), static fn (array $card): bool => !$card['wi']))[0];
         $game->play('Cara', $other['cid']);

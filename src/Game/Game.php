@@ -262,7 +262,7 @@ final class Game
                 throw new GameException(ErrorCode::INVALID_CARD);
             }
             $card = $card->withWriteIn(
-                htmlspecialchars($cardText, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'),
+                \Pyx\Support\DeckLoader::cleanText($cardText),
             );
         }
         $this->playedCards[$nickname] = [...($this->playedCards[$nickname] ?? []), $card];

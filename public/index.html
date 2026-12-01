@@ -88,9 +88,15 @@
                 <input class="form-control" id="global-message" name="message" maxlength="200" required autocomplete="off" placeholder="Message…">
                 <button class="btn btn-primary" type="submit">Send</button>
               </div>
-              <div class="form-check mt-2">
-                <input class="form-check-input" type="checkbox" id="global-emote" name="emote">
-                <label class="form-check-label small" for="global-emote">Emote (/me)</label>
+              <div class="chat-reactions mt-2" role="group" data-i18n-aria="quickReactions" aria-label="Quick reactions">
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👋" data-i18n-aria="reactionWave" data-i18n-title="reactionWave" aria-label="Wave" title="Wave">👋</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😂" data-i18n-aria="reactionLaugh" data-i18n-title="reactionLaugh" aria-label="Laugh" title="Laugh">😂</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="❤️" data-i18n-aria="reactionHeart" data-i18n-title="reactionHeart" aria-label="Heart" title="Heart">❤️</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😍" data-i18n-aria="reactionHeartEyes" data-i18n-title="reactionHeartEyes" aria-label="Heart eyes" title="Heart eyes">😍</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😮" data-i18n-aria="reactionShocked" data-i18n-title="reactionShocked" aria-label="Shocked" title="Shocked">😮</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😢" data-i18n-aria="reactionSad" data-i18n-title="reactionSad" aria-label="Crying" title="Crying">😢</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="🥰" data-i18n-aria="reactionLoved" data-i18n-title="reactionLoved" aria-label="Feeling loved" title="Feeling loved">🥰</button>
+                <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👍" data-i18n-aria="reactionThumbsUp" data-i18n-title="reactionThumbsUp" aria-label="Thumbs up" title="Thumbs up">👍</button>
               </div>
             </form>
           </div>

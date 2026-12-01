@@ -144,13 +144,13 @@ export function showToast(message, type = 'primary') {
   instance.show();
 }
 
-export function formatState(state) {
-  const key = { l: 'notStarted', p: 'playing', j: 'judging', ro: 'roundOver' }[state];
-  return key ? t(key) : state ?? t('unknown');
-}
-
 export function formatNumber(value) {
   return new Intl.NumberFormat(locale()).format(Number(value) || 0);
+}
+
+function decodeHtmlEntities(value) {
+  const text = String(value ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '';
 }
 
 export function getGameId(path = location.pathname) {
@@ -166,15 +166,23 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
   const append = (data) => {
     const line = element('div', { className: 'chat-line px-2 py-2 small' });
     if (data.wall) line.dataset.wall = 'true';
-    if (data.emote) {
-      line.append(element('span', { className: 'fst-italic', text: `${data.from ?? t('someone')} ${data.message ?? ''}` }));
-    } else {
-      const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? t('server')}` });
-      line.append(who, document.createTextNode(': '), document.createTextNode(String(data.message ?? '')));
-    }
+    const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? t('server')}` });
+    line.append(who, document.createTextNode(': '), document.createTextNode(String(data.message ?? '')));
     log.append(line);
     while (log.children.length > 150) log.firstElementChild.remove();
     log.scrollTop = log.scrollHeight;
+  };
+
+  const send = async (message, { clear = false } = {}) => {
+    setBusy(form, true);
+    try {
+      await socket.request(event, { ...payload(), message, wall: Boolean(form.elements.wall?.checked) });
+      if (clear) form.reset();
+    } catch (error) {
+      showToast(errorMessage(error), 'danger');
+    } finally {
+      setBusy(form, false);
+    }
   };
 
   socket.on(event, append);
@@ -183,16 +191,11 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
     if (!form.reportValidity()) return;
     const message = form.elements.message.value.trim();
     if (!message) return;
-    setBusy(form, true);
-    try {
-      await socket.request(event, { ...payload(), message, emote: Boolean(form.elements.emote?.checked), wall: Boolean(form.elements.wall?.checked) });
-      form.reset();
-      form.elements.message.focus();
-    } catch (error) {
-      showToast(errorMessage(error), 'danger');
-    } finally {
-      setBusy(form, false);
-    }
+    await send(message, { clear: true });
+    form.elements.message.focus();
+  });
+  form.querySelectorAll('[data-chat-reaction]').forEach((button) => {
+    button.addEventListener('click', () => send(button.dataset.chatReaction));
   });
   return { append, clear: () => log.replaceChildren() };
 }
@@ -202,7 +205,9 @@ export function renderCard(card, { black = false, back = false, interactive = fa
     className: `playing-card${black ? ' black' : ''}${back ? ' back' : ''}`,
     attributes: interactive ? { type: 'button' } : {}
   });
-  node.append(element('span', { text: back ? backText : String(card?.T ?? '') }));
+  let text = decodeHtmlEntities(back ? backText : card?.T);
+  if (black && !back) text = text.replace(/_+/g, '________');
+  node.append(element('span', { text }));
   if (!back) {
     const meta = [];
     if (black) {
@@ -210,7 +215,7 @@ export function renderCard(card, { black = false, back = false, interactive = fa
       if (card?.D) meta.push(t('draw', { count: card.D }));
     }
     if (meta.length) node.append(element('span', { className: 'small mt-3', text: meta.join(' · ') }));
-    node.append(element('span', { className: 'card-watermark mt-3', text: card?.W ?? '' }));
+    node.append(element('span', { className: 'card-watermark mt-3', text: decodeHtmlEntities(card?.W) }));
   }
   return node;
 }
