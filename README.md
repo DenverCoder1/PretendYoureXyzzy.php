@@ -16,7 +16,7 @@ composer install
 cp .env.example .env.local
 cp .env.admin.example .env.admin
 # Edit database credentials, set APP_ENV=development, APP_URL=http://localhost:8000,
-# WS_URL=ws://localhost:8080/ws, and generate a long APP_SECRET.
+# WS_URL=ws://localhost:8080/ws, and generate APP_SECRET and ADMIN_PASSWORD.
 php bin/migrate.php
 php bin/import-deck.php /path/to/deck.json --base
 php bin/server.php start

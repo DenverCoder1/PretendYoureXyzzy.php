@@ -26,7 +26,7 @@ final class UserSession
         public readonly string $cookieHash,
         public readonly string $persistentId,
         public readonly string $idCode,
-        public readonly bool $isAdmin,
+        public bool $isAdmin,
         public readonly string $ip,
         public readonly int $connectedAt,
     ) {

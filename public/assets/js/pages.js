@@ -86,9 +86,10 @@ function initViewCards() {
   load();
 }
 
-function initStats(socket) {
+function initStats(socket, alertHost) {
   const form = qs('#stats-refresh');
   async function refresh() {
+    if (!form || form.closest('[hidden]')) return;
     setBusy(form, true);
     try {
       const stats = await socket.request('server:stats');
@@ -105,18 +106,45 @@ function initStats(socket) {
       if (values.uptime) qs('[data-stat="uptime"]').textContent = values.uptime;
       if (values.memory) qs('[data-stat="memory"]').textContent = String(values.memory);
     } catch (error) {
-      showAlert(qs('#page-alert'), errorMessage(error));
+      showAlert(alertHost, errorMessage(error));
     } finally {
       setBusy(form, false);
     }
   }
-  form?.addEventListener('submit', (event) => { event.preventDefault(); refresh(); });
-  socket.on('registered', refresh);
+  form?.addEventListener('submit', (event) => { event.preventDefault(); void refresh(); });
   window.addEventListener('localechange', refresh);
+  return refresh;
 }
 
-function initAdmin(socket) {
+function initAdmin(socket, state) {
+  const login = qs('#admin-login');
+  const content = qs('#admin-content');
   const output = qs('#admin-output');
+  const refreshStats = initStats(socket, qs('#admin-alert'));
+  const showAdmin = (isAdmin) => {
+    login.hidden = isAdmin;
+    content.hidden = !isAdmin;
+    if (isAdmin) void refreshStats();
+  };
+  socket.on('registered', (result) => showAdmin(result?.isAdmin === true));
+  qs('#admin-login-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    setBusy(form, true);
+    try {
+      const result = await socket.request('admin:login', { password: form.elements.password.value });
+      form.reset();
+      socket.registerResult = result;
+      state.registered = result;
+      socket.emit('registered', result);
+    } catch (error) {
+      showAlert(qs('#admin-alert'), errorMessage(error));
+      form.elements.password.select();
+    } finally {
+      setBusy(form, false);
+    }
+  });
   qs('#admin-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -154,9 +182,8 @@ function initAdmin(socket) {
   });
 }
 
-export async function initPages({ socket, page }) {
+export async function initPages({ socket, state, page }) {
   if (page === 'cardsets') initCardsets();
   if (page === 'viewcards') initViewCards();
-  if (page === 'stats') initStats(socket);
-  if (page === 'admin') initAdmin(socket);
+  if (page === 'admin') initAdmin(socket, state);
 }

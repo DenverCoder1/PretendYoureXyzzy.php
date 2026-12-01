@@ -191,7 +191,7 @@ cp .env.admin.example .env.admin
 php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 ```
 
-Edit `.env.local`: set `APP_URL=https://<domain>`, `ALLOWED_ORIGINS` to the same URL, `ADMIN_IPS=<your-public-ip>`, database values, and the generated `APP_SECRET`. Generate another secret for `ID_CODE_SALT`. Put administrative DB credentials in `.env.admin`. To use a custom navbar logo, copy it into the ignored `public/assets/branding/` directory and set `LOGO_PATH` to its public URL path (for example, `/assets/branding/logo.png`).
+Edit `.env.local`: set `APP_URL=https://<domain>`, `ALLOWED_ORIGINS` to the same URL, `ADMIN_IPS=<your-public-ip>`, a strong `ADMIN_PASSWORD`, database values, and the generated `APP_SECRET`. Generate another secret for `ID_CODE_SALT`. Put administrative DB credentials in `.env.admin`. To use a custom navbar logo, copy it into the ignored `public/assets/branding/` directory and set `LOGO_PATH` to its public URL path (for example, `/assets/branding/logo.png`).
 
 ```bash
 sudo chown <user>:www-data .env.local

@@ -87,7 +87,7 @@ MySQL 8.4 <-----------------------------------+---- PHP-FPM (card browsing)
 ```
 pyx/
   public/                 # Apache DocumentRoot (the ONLY web-accessible folder)
-    index.html  game.html  cardsets.html  admin.html  stats.html  viewcards.html
+    index.html  game.html  cardsets.html  admin.html  viewcards.html
     api/                  # session.php, config.php, cardsets.php, cards.php, decks.php
     assets/               # css/, js/, vendor/bootstrap/
   src/                    # PSR-4 namespace Pyx\
@@ -139,7 +139,7 @@ The game engine in `src/Game/` must not depend on Workerman, PDO, or sockets. Ti
 | `cookieHash` | SHA-256 of the cookie token, used to match connections to sessions |
 | `persistentId` | Server-generated UUID stored client-side for reconnect. Secret: never sent to other users. |
 | `idCode` | Optional identification code (8–100 chars); hashed with HMAC-SHA256 and `ID_CODE_SALT`; results in a `+` sigil prefix |
-| `isAdmin` | Boolean, set if the real client IP is in the admin allow-list |
+| `isAdmin` | Boolean, set after the allow-listed client enters the configured admin password |
 | `ip` | Real client IP (see [Section 15](#15-admin-controls)) |
 | `connectedAt` | Unix timestamp of connection |
 | `lastSeen` | Unix timestamp of last message received (ping timeout) |
@@ -615,7 +615,7 @@ Game chat:
 
 ## 15. Admin Controls
 
-Admins are identified by their connecting IP address (`ADMIN_IPS`).
+Admins must connect from an allowed IP address (`ADMIN_IPS`) and authenticate with `ADMIN_PASSWORD`.
 
 ### Real Client IP Behind Apache (Required)
 
@@ -636,7 +636,7 @@ Every connection reaches the daemon from `127.0.0.1` because Apache proxies it. 
 | Whois | `admin:whois` | Get IP address and session info for a user |
 | Reload cards | `admin:reloadCards` | Reload built-in card data from the database |
 
-The daemon checks `isAdmin` on every admin event. Restricting the `/admin` page in Apache is optional extra protection and does not replace this check.
+The daemon checks `isAdmin` on every admin event. The `/admin` page keeps its controls and server stats hidden until password authentication succeeds. Restricting the `/admin` page in Apache is optional extra protection and does not replace these checks.
 
 ---
 
@@ -703,7 +703,8 @@ A small class, with no dependencies, that provides:
 | `deck:add` | `gameId`, `deckId?`, `deckToken?` | Add a card set to a game |
 | `deck:remove` | `gameId`, `deckId` | Remove a card set from a game |
 | `deck:list` | — | List all available built-in card sets |
-| `server:stats` | — | Users, games, uptime, memory use |
+| `server:stats` | — | Users, games, uptime, memory use (admin only) |
+| `admin:login` | `password` | Authenticate an allow-listed IP as admin |
 | `admin:kick` | `nickname` | Admin only |
 | `admin:ban` | `nickname` | Admin only |
 | `admin:whois` | `nickname` | Admin only |
@@ -1035,6 +1036,7 @@ Commit only `.env.example` and `.env.admin.example`. Restart the daemon after ch
 | `GLOBAL_CHAT_ENABLED` | `true` | Enable/disable global chat |
 | `GAME_CHAT_ENABLED` | `true` | Enable/disable in-game chat |
 | `ADMIN_IPS` | `127.0.0.1,::1` | Comma-separated admin IPs. In production, set to your own public IP. |
+| `ADMIN_PASSWORD` | — | Strong password required to unlock the admin panel and stats |
 | `BANNED_NICKS` | `""` | Comma-separated reserved/banned nicknames |
 | `SHADOW_BAN_PATTERNS` | `""` | Comma-separated shadow-ban strings |
 | `CUSTOM_DECKS_ENABLED` | `true` | Allow custom deck loading |
@@ -1073,8 +1075,7 @@ Apache rewrites each clean route to a static HTML file. Because routes such as `
 | `/` | `index.html` | Main lobby: nickname entry (if not registered), game list, global chat |
 | `/game/:id` | `game.html` | In-game view (ID read from `location.pathname`) |
 | `/cardsets` | `cardsets.html` | Browse / manage card sets |
-| `/admin` | `admin.html` | Admin panel (server enforces IP restriction) |
-| `/stats` | `stats.html` | Server stats |
+| `/admin`, `/stats` | `admin.html` | Password-protected admin panel, including server stats |
 | `/viewcards` | `viewcards.html` | Browse cards in a deck |
 
 Each page load opens a new WebSocket and resumes the session. Switching between lobby and game may therefore be done in-page with `history.pushState` to avoid reconnecting.
@@ -1505,7 +1506,8 @@ WantedBy=multi-user.target
 
     RewriteEngine On
     RewriteRule ^/game/[0-9]+/?$ /game.html [PT,L]
-    RewriteRule ^/(cardsets|admin|stats|viewcards)/?$ /$1.html [PT,L]
+    RewriteRule ^/(cardsets|admin|viewcards)/?$ /$1.html [PT,L]
+    RewriteRule ^/stats/?$ /admin.html [PT,L]
 
     ProxyRequests Off
     ProxyPass        "/ws" "http://127.0.0.1:8080/ws" upgrade=websocket timeout=120

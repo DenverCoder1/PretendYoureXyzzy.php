@@ -8,7 +8,8 @@ if ($path !== '/' && is_file($file)) {
 }
 $route = match (true) {
     preg_match('#^/game/\d+/?$#', $path) === 1 => '/game.html',
-    preg_match('#^/(cardsets|admin|stats|viewcards)/?$#', $path) === 1 => rtrim($path, '/') . '.html',
+    preg_match('#^/(cardsets|admin|viewcards)/?$#', $path) === 1 => rtrim($path, '/') . '.html',
+    preg_match('#^/stats/?$#', $path) === 1 => '/admin.html',
     default => '/index.html',
 };
 require __DIR__ . $route;

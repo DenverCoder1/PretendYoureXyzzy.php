@@ -6,8 +6,12 @@ namespace Pyx\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pyx\Deck\CardSet;
+use Pyx\Server\GameServer;
+use Pyx\Server\UserSession;
 use Pyx\Support\Config;
 use Pyx\Support\DeckLoader;
+use Pyx\Support\ErrorCode;
+use Pyx\Support\PyxException;
 
 final class SupportTest extends TestCase
 {
@@ -133,6 +137,85 @@ final class SupportTest extends TestCase
                 $_ENV[$key] = $previousValue;
             } else {
                 unset($_ENV[$key]);
+            }
+        }
+    }
+
+    public function testAdminLoginProtectsStatsAndActions(): void
+    {
+        $keys = [
+            'ADMIN_IPS' => '127.0.0.1',
+            'ADMIN_PASSWORD' => 'correct horse battery staple',
+        ];
+        $previous = [];
+        foreach ($keys as $key => $value) {
+            $previous[$key] = [array_key_exists($key, $_ENV), $_ENV[$key] ?? null];
+            $_ENV[$key] = $value;
+        }
+
+        try {
+            $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+            $dispatch = new \ReflectionMethod($server, 'dispatch');
+            $session = new UserSession('admin', 'session', 'cookie', 'persistent', '', false, '127.0.0.1', time());
+
+            try {
+                $dispatch->invoke($server, $session, 'server:stats', []);
+                self::fail('Unauthenticated stats request succeeded.');
+            } catch (PyxException $error) {
+                self::assertSame(ErrorCode::AccessDenied, $error->error);
+            }
+
+            $result = $dispatch->invoke($server, $session, 'admin:login', [
+                'password' => 'correct horse battery staple',
+            ]);
+            self::assertTrue($session->isAdmin);
+            self::assertTrue($result['isAdmin']);
+            self::assertArrayHasKey('memory', $dispatch->invoke($server, $session, 'server:stats', []));
+        } finally {
+            foreach ($previous as $key => [$hadValue, $value]) {
+                if ($hadValue) {
+                    $_ENV[$key] = $value;
+                } else {
+                    unset($_ENV[$key]);
+                }
+            }
+        }
+    }
+
+    public function testAdminLoginRejectsWrongPasswordAndDisallowedIp(): void
+    {
+        $keys = [
+            'ADMIN_IPS' => '127.0.0.1',
+            'ADMIN_PASSWORD' => 'secret',
+        ];
+        $previous = [];
+        foreach ($keys as $key => $value) {
+            $previous[$key] = [array_key_exists($key, $_ENV), $_ENV[$key] ?? null];
+            $_ENV[$key] = $value;
+        }
+
+        try {
+            $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+            $dispatch = new \ReflectionMethod($server, 'dispatch');
+            foreach ([
+                [new UserSession('wrong', 'session-1', 'cookie', 'persistent', '', false, '127.0.0.1', time()), 'wrong'],
+                [new UserSession('remote', 'session-2', 'cookie', 'persistent', '', false, '192.0.2.1', time()), 'secret'],
+            ] as [$session, $password]) {
+                try {
+                    $dispatch->invoke($server, $session, 'admin:login', ['password' => $password]);
+                    self::fail('Invalid admin login succeeded.');
+                } catch (PyxException $error) {
+                    self::assertSame(ErrorCode::AccessDenied, $error->error);
+                    self::assertFalse($session->isAdmin);
+                }
+            }
+        } finally {
+            foreach ($previous as $key => [$hadValue, $value]) {
+                if ($hadValue) {
+                    $_ENV[$key] = $value;
+                } else {
+                    unset($_ENV[$key]);
+                }
             }
         }
     }

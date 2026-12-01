@@ -234,7 +234,7 @@ final class GameServer
         $session = new UserSession(
             $nickname,
             $this->uuid(), $connectionMeta['cookieHash'], $persistent, $idHash,
-            in_array($connectionMeta['ip'], $this->config->list('ADMIN_IPS'), true),
+            false,
             $connectionMeta['ip'], time()
         );
         $session->connection = $connection;
@@ -263,13 +263,40 @@ final class GameServer
             'game:leave', 'game:start', 'game:stop', 'game:options', 'game:info', 'game:cards', 'game:scores',
             'game:play', 'game:judge', 'game:chat', 'deck:add', 'deck:remove' => $this->gameAction($session, $event, $data),
             'deck:list' => array_map(static fn (CardSet $set): array => $set->toArray(), array_values($this->cardSets)),
-            'server:stats' => [
-                'users' => count($this->sessions), 'games' => count($this->games),
-                'uptime' => time() - $this->startedAt, 'memory' => memory_get_usage(true),
-            ],
+            'server:stats' => $this->stats($session),
+            'admin:login', 'admin:authenticate' => $this->adminLogin($session, $data),
             'admin:kick', 'admin:ban', 'admin:whois', 'admin:verboseLog', 'admin:reloadCards' => $this->admin($session, $event, $data),
             default => throw new PyxException(ErrorCode::BadOp),
         };
+    }
+
+    /** @param array<string,mixed> $data @return array<string,mixed> */
+    private function adminLogin(UserSession $session, array $data): array
+    {
+        $password = $data['password'] ?? null;
+        $expected = $this->config->string('ADMIN_PASSWORD');
+        if (!is_string($password)
+            || $expected === ''
+            || !in_array($session->ip, $this->config->list('ADMIN_IPS'), true)
+            || !hash_equals($expected, $password)) {
+            throw new PyxException(ErrorCode::AccessDenied);
+        }
+        $session->isAdmin = true;
+        return $this->registrationPayload($session);
+    }
+
+    /** @return array{users:int,games:int,uptime:int,memory:int} */
+    private function stats(UserSession $session): array
+    {
+        if (!$session->isAdmin) {
+            throw new PyxException(ErrorCode::AccessDenied);
+        }
+        return [
+            'users' => count($this->sessions),
+            'games' => count($this->games),
+            'uptime' => time() - $this->startedAt,
+            'memory' => memory_get_usage(true),
+        ];
     }
 
     /** @param array<string,mixed> $data @return array<string,mixed> */
@@ -653,6 +680,7 @@ final class GameServer
         return [
             'nickname' => $session->nickname, 'persistentId' => $session->persistentId,
             'sessionId' => $session->sessionId, 'sigil' => $session->sigil(),
+            'isAdmin' => $session->isAdmin,
             'maxGames' => $this->config->int('MAX_GAMES', 25),
             'inProgress' => $session->currentGameId !== null,
             ...($session->currentGameId !== null ? ['next' => 'game', 'gameId' => $session->currentGameId] : []),
