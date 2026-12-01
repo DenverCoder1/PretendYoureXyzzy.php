@@ -50,7 +50,7 @@ function initViewCards() {
   const pageLabel = qs('#cards-page');
   let page = Math.max(1, Number(params.get('page')) || 1);
   if (!cardSetId) {
-    showAlert(qs('#page-alert'), 'Choose a card set first.', 'warning');
+    showAlert(qs('#page-alert'), errorMessage({ error: 'choose_card_set' }), 'warning');
     return;
   }
 

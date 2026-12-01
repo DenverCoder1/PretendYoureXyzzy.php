@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const DEFAULT_TIMEOUT = 15_000;
 
 export class SocketClient extends EventTarget {
@@ -15,6 +17,8 @@ export class SocketClient extends EventTarget {
     this.retryTimer = null;
     this.manualClose = false;
     this.connected = false;
+    this.status = 'connecting';
+    window.addEventListener('localechange', () => this.setStatus(this.status));
   }
 
   defaultUrl() {
@@ -113,7 +117,7 @@ export class SocketClient extends EventTarget {
     try {
       message = JSON.parse(raw);
     } catch {
-      this.emit('protocolError', 'Malformed JSON received.');
+      this.emit('protocolError', { error: 'malformed_json' });
       return;
     }
     if (!message || typeof message !== 'object') return;
@@ -136,13 +140,13 @@ export class SocketClient extends EventTarget {
 
   request(event, data = {}) {
     if (!this.connected || this.socket?.readyState !== WebSocket.OPEN) {
-      return Promise.reject({ error: 'Socket reconnecting. Try again shortly.' });
+      return Promise.reject(new Error('socket_reconnecting'));
     }
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
         this.pending.delete(id);
-        reject({ error: 'Request timed out. Try again.' });
+        reject(new Error('request_timeout'));
       }, this.requestTimeout);
       this.pending.set(id, { resolve, reject, timer });
       try {
@@ -174,12 +178,16 @@ export class SocketClient extends EventTarget {
   }
 
   setStatus(status) {
+    this.status = status;
     this.emit('status', status);
     for (const indicator of document.querySelectorAll('[data-connection-indicator]')) {
       indicator.dataset.status = status === 'connected' ? 'connected' : 'reconnecting';
     }
     for (const label of document.querySelectorAll('[data-connection-label]')) {
-      label.textContent = status === 'connected' ? 'Connected' : 'Reconnecting…';
+      let key = 'reconnecting';
+      if (status === 'connected') key = 'connected';
+      else if (status === 'connecting') key = 'connecting';
+      label.textContent = t(key);
     }
   }
 

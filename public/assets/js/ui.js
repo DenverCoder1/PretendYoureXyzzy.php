@@ -1,42 +1,53 @@
+import { locale, t, translationKey } from './i18n.js';
+
 const ERROR_MESSAGES = {
-  ad: 'Access denied.',
-  as: 'The game has already started.',
-  aS: 'The game has already stopped.',
-  bo: 'That operation is not supported.',
-  br: 'The request was invalid.',
-  'B&': 'Banned.',
-  cjag: 'You cannot join another game.',
-  CL: 'Turn off caps lock and try again.',
-  cscf: 'The custom card set could not be found.',
-  dnhc: 'You do not have that card.',
-  gf: 'That game is full.',
-  ic: 'Invalid card.',
-  ig: 'That game no longer exists.',
-  iid: 'ID code must be 8–100 characters.',
-  in: 'Nickname must be 3–30 letters, digits, or underscores and cannot start with a digit.',
-  mtl: 'Message cannot exceed 200 characters.',
-  niu: 'That nickname is already in use.',
-  nec: 'The selected card sets do not contain enough cards.',
-  nep: 'At least three players are required to start.',
-  ngh: 'Only the host can do that.',
-  nitg: 'You are not in that game.',
-  nj: 'Only the judge can choose a winner.',
-  nr: 'Register before using this feature.',
-  nyt: 'It is not your turn.',
-  pac: 'You already played all required cards.',
-  rm: 'Do not repeat the same message.',
-  se: 'Your session expired. Refresh the page.',
-  tf: 'You are sending messages too quickly.',
-  tmg: 'The server has reached its game limit.',
-  tmu: 'The server has reached its user limit.',
-  wp: 'Incorrect game password.'
+  ad: 'errorAccessDenied',
+  as: 'errorAlreadyStarted',
+  aS: 'errorAlreadyStopped',
+  bo: 'errorBadOp',
+  br: 'errorBadRequest',
+  'B&': 'errorBanned',
+  cjag: 'errorCannotJoinAnotherGame',
+  CL: 'errorCapslock',
+  cscf: 'errorCustomSetCannotFind',
+  dnhc: 'errorDoNotHaveCard',
+  gf: 'errorGameFull',
+  ic: 'errorInvalidCard',
+  ig: 'errorInvalidGame',
+  iid: 'errorInvalidIdCode',
+  in: 'errorInvalidNick',
+  mtl: 'errorMessageTooLong',
+  niu: 'errorNickInUse',
+  ncs: 'errorNoCardSpecified',
+  nec: 'errorNotEnoughCards',
+  nep: 'errorNotEnoughPlayers',
+  ngh: 'errorNotGameHost',
+  nitg: 'errorNotInThatGame',
+  nj: 'errorNotJudge',
+  nr: 'errorNotRegistered',
+  nyt: 'errorNotYourTurn',
+  pac: 'errorPlayedAllCards',
+  rm: 'errorRepeatMessage',
+  serr: 'errorServer',
+  se: 'errorSessionExpired',
+  tf: 'errorTooFast',
+  tmg: 'errorTooManyGames',
+  tmu: 'errorTooManyUsers',
+  wp: 'errorWrongPassword',
+  invalid_response: 'errorInvalidResponse',
+  malformed_json: 'errorMalformedJson',
+  socket_reconnecting: 'errorSocketReconnecting',
+  request_timeout: 'errorRequestTimeout',
+  missing_game_id: 'errorMissingGameId',
+  missing_deck_source: 'errorMissingDeckSource',
+  choose_card_set: 'errorChooseCardSet'
 };
 
 export function errorMessage(error) {
   if (error && typeof error === 'object') {
     error = error.error ?? error.message ?? error.code;
   }
-  return ERROR_MESSAGES[error] ?? (typeof error === 'string' ? error : 'Something went wrong.');
+  return t(ERROR_MESSAGES[error] ?? 'errorServer');
 }
 
 export function qs(selector, root = document) {
@@ -67,6 +78,9 @@ export function setBusy(form, busy) {
 export function announce(message, type = 'info') {
   const region = qs('#live-region');
   if (!region) return;
+  const key = translationKey(message);
+  if (key) region.dataset.i18nDynamic = key;
+  else delete region.dataset.i18nDynamic;
   region.textContent = '';
   window.setTimeout(() => {
     region.className = `visually-hidden text-${type === 'danger' ? 'danger' : 'body'}`;
@@ -85,6 +99,8 @@ export function showAlert(container, message, type = 'danger') {
     text: message,
     attributes: { role: type === 'danger' ? 'alert' : 'status' }
   });
+  const key = translationKey(message);
+  if (key) alert.dataset.i18nDynamic = key;
   container.append(alert);
 }
 
@@ -95,7 +111,7 @@ export function bindPresetDeck(form, alert) {
 
   button.addEventListener('click', () => {
     if (!select.value) {
-      showAlert(alert, 'Select a preset card set.', 'warning');
+      showAlert(alert, t('selectPresetRequired'), 'warning');
       return;
     }
     form.elements.url.value = select.value;
@@ -112,10 +128,13 @@ export function showToast(message, type = 'primary') {
     attributes: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }
   });
   const wrapper = element('div', { className: 'd-flex' });
-  wrapper.append(element('div', { className: 'toast-body', text: message }));
+  const body = element('div', { className: 'toast-body', text: message });
+  const key = translationKey(message);
+  if (key) body.dataset.i18nDynamic = key;
+  wrapper.append(body);
   const close = element('button', {
     className: 'btn-close btn-close-white me-2 m-auto',
-    attributes: { type: 'button', 'data-bs-dismiss': 'toast', 'aria-label': 'Close' }
+    attributes: { type: 'button', 'data-bs-dismiss': 'toast', 'aria-label': t('close') }
   });
   wrapper.append(close);
   toast.append(wrapper);
@@ -126,11 +145,12 @@ export function showToast(message, type = 'primary') {
 }
 
 export function formatState(state) {
-  return ({ l: 'Not Started', p: 'Playing', j: 'Judging', ro: 'Round Over' })[state] ?? state ?? 'Unknown';
+  const key = { l: 'notStarted', p: 'playing', j: 'judging', ro: 'roundOver' }[state];
+  return key ? t(key) : state ?? t('unknown');
 }
 
 export function formatNumber(value) {
-  return new Intl.NumberFormat().format(Number(value) || 0);
+  return new Intl.NumberFormat(locale()).format(Number(value) || 0);
 }
 
 export function getGameId(path = location.pathname) {
@@ -147,9 +167,9 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
     const line = element('div', { className: 'chat-line px-2 py-2 small' });
     if (data.wall) line.dataset.wall = 'true';
     if (data.emote) {
-      line.append(element('span', { className: 'fst-italic', text: `${data.from ?? 'Someone'} ${data.message ?? ''}` }));
+      line.append(element('span', { className: 'fst-italic', text: `${data.from ?? t('someone')} ${data.message ?? ''}` }));
     } else {
-      const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? 'Server'}` });
+      const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? t('server')}` });
       line.append(who, document.createTextNode(': '), document.createTextNode(String(data.message ?? '')));
     }
     log.append(line);
@@ -177,7 +197,7 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
   return { append, clear: () => log.replaceChildren() };
 }
 
-export function renderCard(card, { black = false, back = false, interactive = false, backText = 'Pretend You’re Xyzzy' } = {}) {
+export function renderCard(card, { black = false, back = false, interactive = false, backText = t('brand') } = {}) {
   const node = element(interactive ? 'button' : 'div', {
     className: `playing-card${black ? ' black' : ''}${back ? ' back' : ''}`,
     attributes: interactive ? { type: 'button' } : {}
@@ -186,8 +206,8 @@ export function renderCard(card, { black = false, back = false, interactive = fa
   if (!back) {
     const meta = [];
     if (black) {
-      if (card?.PK) meta.push(`PICK ${card.PK}`);
-      if (card?.D) meta.push(`DRAW ${card.D}`);
+      if (card?.PK) meta.push(t('pick', { count: card.PK }));
+      if (card?.D) meta.push(t('draw', { count: card.D }));
     }
     if (meta.length) node.append(element('span', { className: 'small mt-3', text: meta.join(' · ') }));
     node.append(element('span', { className: 'card-watermark mt-3', text: card?.W ?? '' }));

@@ -161,7 +161,7 @@ export async function initLobby({ socket }) {
     try {
       const result = await socket.request('game:create', { options: gameOptionsFromForm(createForm) });
       const gameId = result?.gameId ?? result?.gid;
-      if (!gameId) throw new Error('The server did not return a game ID.');
+      if (!gameId) throw new Error('missing_game_id');
       for (const deckToken of customDeckTokens) {
         await socket.request('deck:add', { gameId, deckToken });
       }
@@ -178,7 +178,7 @@ export async function initLobby({ socket }) {
     const form = event.currentTarget;
     const url = form.elements.url.value.trim();
     const json = form.elements.json.value.trim();
-    if (!url && !json) return showAlert(qs('#custom-deck-alert'), 'Enter a URL or paste deck JSON.', 'warning');
+    if (!url && !json) return showAlert(qs('#custom-deck-alert'), errorMessage({ error: 'missing_deck_source' }), 'warning');
     setBusy(form, true);
     try {
       const response = await fetch('/api/decks.php', {

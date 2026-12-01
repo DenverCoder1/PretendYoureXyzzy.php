@@ -1,19 +1,20 @@
 import { bindPresetDeck, createChat, element, errorMessage, formatState, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
+import { t } from './i18n.js';
 
 const STATUS_LABELS = {
-  sh: 'Host',
-  si: 'Waiting',
-  sj: 'Judge',
-  sjj: 'Judging',
-  sp: 'Playing',
-  sw: 'Winner',
-  sv: 'Spectator'
+  sh: 'host',
+  si: 'waiting',
+  sj: 'judge',
+  sjj: 'judging',
+  sp: 'playing',
+  sw: 'winner',
+  sv: 'spectator'
 };
 
 export async function initGame({ socket, state: appState }) {
   const gameId = getGameId();
   if (!gameId) {
-    showAlert(qs('#game-alert'), 'Invalid game URL.');
+    showAlert(qs('#game-alert'), t('invalidGameUrl'));
     return;
   }
 
@@ -26,7 +27,6 @@ export async function initGame({ socket, state: appState }) {
   let timerEndsAt = 0;
   let blankQueue = [];
   let blankTexts = {};
-  const host = qs('#game-host');
   const deckList = qs('#game-decks');
 
   createChat(socket, {
@@ -61,7 +61,7 @@ export async function initGame({ socket, state: appState }) {
     qs('#game-id').textContent = String(gameId);
     qs('#game-host').textContent = info.H ?? info.host ?? '—';
     qs('#game-state').textContent = formatState(info.S ?? info.state);
-    qs('#round-label').textContent = info.round ? `Round ${info.round}` : '';
+    qs('#round-label').textContent = info.round ? t('round', { round: info.round }) : '';
     const lobby = (info.S ?? info.state) === 'l';
     qs('#host-controls').hidden = !(isHost() && !spectator());
     qs('#start-game').hidden = !lobby;
@@ -82,7 +82,7 @@ export async function initGame({ socket, state: appState }) {
       row.append(element('th', { attributes: { scope: 'row' }, text: player.N }));
       row.append(element('td', { className: 'text-center', text: player.sc ?? 0 }));
       const status = element('td');
-      status.append(element('span', { className: `badge text-bg-secondary status-badge-${player.st}`, text: STATUS_LABELS[player.st] ?? player.st ?? 'Waiting' }));
+      status.append(element('span', { className: `badge text-bg-secondary status-badge-${player.st}`, text: t(STATUS_LABELS[player.st] ?? 'waiting') }));
       row.append(status);
       body.append(row);
     }
@@ -96,7 +96,7 @@ export async function initGame({ socket, state: appState }) {
     target.replaceChildren();
     const black = cards.blackCard ?? cards.black;
     if (!black) {
-      target.append(element('p', { className: 'text-body-secondary', text: 'Waiting for a round to begin…' }));
+      target.append(element('p', { className: 'text-body-secondary', text: t('waitingForRound') }));
       return;
     }
     target.append(renderCard(black, { black: true }));
@@ -121,7 +121,7 @@ export async function initGame({ socket, state: appState }) {
     target.replaceChildren();
     const sets = playedSets();
     if (!sets.length) {
-      target.append(element('p', { className: 'text-body-secondary', text: 'No answers submitted yet.' }));
+      target.append(element('p', { className: 'text-body-secondary', text: t('noAnswersSubmitted') }));
       return;
     }
     const state = info.S ?? info.state;
@@ -155,7 +155,7 @@ export async function initGame({ socket, state: appState }) {
     const played = hasPlayed();
     if (played) selected = [];
     selected = selected.filter((card) => (cards.hand ?? []).some((item) => (item.cid ?? item.id) === (card.cid ?? card.id)));
-    for (const [index, card] of (cards.hand ?? []).entries()) {
+    for (const card of cards.hand ?? []) {
       const button = renderCard(card, { interactive: !played });
       const id = card.cid ?? card.id;
       button.dataset.cardId = id;
@@ -163,7 +163,7 @@ export async function initGame({ socket, state: appState }) {
       if (selectionIndex >= 0) {
         button.classList.add('selected');
         button.setAttribute('aria-pressed', 'true');
-        button.append(element('span', { className: 'badge text-bg-primary', text: requiredPick() === 1 ? 'Selected' : `#${selectionIndex + 1}` }));
+        button.append(element('span', { className: 'badge text-bg-primary', text: requiredPick() === 1 ? t('selected') : `#${selectionIndex + 1}` }));
       } else if (!played) {
         button.setAttribute('aria-pressed', 'false');
       }
@@ -171,11 +171,10 @@ export async function initGame({ socket, state: appState }) {
       target.append(button);
     }
     qs('#play-selected').disabled = submitting || played || selected.length !== requiredPick();
-    qs('#pick-instruction').textContent = played
-      ? 'You have played your cards. Waiting for the other players…'
-      : requiredPick() === 1
-        ? 'Choose a card to play.'
-        : `Choose ${requiredPick()} cards in the order you want them played.`;
+    let instruction = t('chooseCardsInOrder', { count: requiredPick() });
+    if (requiredPick() === 1) instruction = t('chooseOneCard');
+    if (played) instruction = t('playedWaiting');
+    qs('#pick-instruction').textContent = instruction;
   }
 
   function toggleCard(card) {
@@ -185,7 +184,7 @@ export async function initGame({ socket, state: appState }) {
     if (index >= 0) selected.splice(index, 1);
     else if (requiredPick() === 1) selected = [card];
     else if (selected.length < requiredPick()) selected.push(card);
-    else showToast(`You can only select ${requiredPick()} cards.`, 'warning');
+    else showToast(t('selectCardLimit', { count: requiredPick() }), 'warning');
     renderHand();
   }
 
@@ -259,7 +258,7 @@ export async function initGame({ socket, state: appState }) {
     deckList.replaceChildren();
     const names = info.cardSets ?? info.ccs ?? [];
     if (!names.length) {
-      deckList.append(element('li', { className: 'list-group-item text-body-secondary', text: 'No card sets selected.' }));
+      deckList.append(element('li', { className: 'list-group-item text-body-secondary', text: t('noCardSetsSelected') }));
       return;
     }
     for (const deck of names) {
@@ -267,7 +266,7 @@ export async function initGame({ socket, state: appState }) {
       item.append(element('span', { text: deck.name ?? String(deck) }));
       const id = deck.id ?? deck;
       if (isHost() && (info.S ?? info.state) === 'l' && Number.isFinite(Number(id))) {
-        const remove = element('button', { className: 'btn btn-sm btn-outline-danger', text: 'Remove', attributes: { type: 'button' } });
+        const remove = element('button', { className: 'btn btn-sm btn-outline-danger', text: t('remove'), attributes: { type: 'button' } });
         remove.addEventListener('click', async () => {
           try {
             await socket.request('deck:remove', { gameId, deckId: Number(id) });
@@ -292,7 +291,7 @@ export async function initGame({ socket, state: appState }) {
     timerEndsAt = Date.now() + Number(milliseconds);
     const update = () => {
       const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
-      display.textContent = remaining ? `${remaining}s` : '';
+      display.textContent = remaining ? t('secondsShort', { count: remaining }) : '';
       if (!remaining) window.clearInterval(timerInterval);
     };
     update();
@@ -377,7 +376,7 @@ export async function initGame({ socket, state: appState }) {
       };
       await socket.request('game:options', { gameId, options });
       await refresh();
-      showToast('Game options updated.', 'success');
+      showToast(t('gameOptionsUpdated'), 'success');
     } catch (error) {
       showAlert(qs('#game-options-alert'), errorMessage(error));
     } finally {
@@ -406,7 +405,7 @@ export async function initGame({ socket, state: appState }) {
     const url = form.elements.url.value.trim();
     const json = form.elements.json.value.trim();
     if (!url && !json) {
-      showAlert(qs('#deck-alert'), 'Enter a URL or paste deck JSON.', 'warning');
+      showAlert(qs('#deck-alert'), t('enterDeckSource'), 'warning');
       return;
     }
     setBusy(form, true);
@@ -422,7 +421,7 @@ export async function initGame({ socket, state: appState }) {
       await socket.request('deck:add', { gameId, deckToken: body.deckToken });
       await refreshInfo();
       form.reset();
-      showAlert(qs('#deck-alert'), `${body.deckInfo?.name ?? 'Custom deck'} added.`, 'success');
+      showAlert(qs('#deck-alert'), t('deckAdded', { name: body.deckInfo?.name ?? t('customDeck') }), 'success');
     } catch (error) {
       showAlert(qs('#deck-alert'), errorMessage(error));
     } finally {
@@ -470,31 +469,40 @@ export async function initGame({ socket, state: appState }) {
   socket.on('game:roundComplete', (data) => {
     if (data?.gameId !== gameId) return;
     qs('#round-result').hidden = false;
-    qs('#round-winner').textContent = `${data.roundWinner} won the round!`;
+    qs('#round-winner').textContent = t('roundWinner', { nickname: data.roundWinner });
     window.setTimeout(() => { qs('#round-result').hidden = true; }, Number(data.intermission) || 8_000);
     refresh();
   });
   for (const event of ['deck:added', 'deck:removed']) socket.on(event, (data) => { if (data?.gameId === gameId) refreshInfo(); });
-  socket.on('hurryUp', (data) => { if (data?.gameId === gameId) showToast('Hurry up—your turn is ending soon!', 'warning'); });
+  socket.on('hurryUp', (data) => { if (data?.gameId === gameId) showToast(t('hurryUp'), 'warning'); });
   socket.on('kickedFromGame', (data) => {
     if (data?.gameId === gameId) {
-      showToast('You were removed from the game due to inactivity.', 'danger');
+      showToast(t('removedForInactivity'), 'danger');
       window.setTimeout(() => location.assign('/'), 1200);
     }
   });
   for (const event of ['game:judgeLeft', 'game:judgeSkipped', 'game:playerSkipped', 'game:playerKickedIdle', 'game:whiteReshuffle', 'game:blackReshuffle']) {
     socket.on(event, (data) => {
       if (data?.gameId === gameId) {
-        showToast({
-          'game:judgeLeft': 'The judge left; this round was cancelled.',
-          'game:judgeSkipped': 'The idle judge was skipped.',
-          'game:playerSkipped': `${data.nickname ?? 'A player'} was skipped.`,
-          'game:playerKickedIdle': `${data.nickname ?? 'A player'} was removed for idling.`,
-          'game:whiteReshuffle': 'The white card deck was reshuffled.',
-          'game:blackReshuffle': 'The black card deck was reshuffled.'
-        }[event], 'info');
+        const messages = {
+          'game:judgeLeft': t('judgeLeft'),
+          'game:judgeSkipped': t('judgeSkipped'),
+          'game:playerSkipped': t('playerSkipped', { nickname: data.nickname ?? t('aPlayer') }),
+          'game:playerKickedIdle': t('playerRemovedIdle', { nickname: data.nickname ?? t('aPlayer') }),
+          'game:whiteReshuffle': t('whiteDeckReshuffled'),
+          'game:blackReshuffle': t('blackDeckReshuffled')
+        };
+        showToast(messages[event], 'info');
         refresh();
       }
     });
   }
+  window.addEventListener('localechange', () => {
+    renderHeader();
+    renderScores();
+    renderBlackCard();
+    renderHand();
+    renderPlayed();
+    renderDecks();
+  });
 }

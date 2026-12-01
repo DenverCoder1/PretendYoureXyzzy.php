@@ -3,6 +3,7 @@ import { errorMessage, qs, setBusy, showAlert, showToast } from './ui.js';
 import { initLobby } from './lobby.js';
 import { initGame } from './game.js';
 import { initPages } from './pages.js';
+import { initI18n, t } from './i18n.js';
 
 const state = {
   config: {},
@@ -20,9 +21,11 @@ async function jsonRequest(url, options = {}) {
   try {
     body = await response.json();
   } catch {
-    throw new Error('The server returned an invalid response.');
+    throw new Error('invalid_response');
   }
-  if (!response.ok || body.ok === false) throw { ...body, status: response.status };
+  if (!response.ok || body.ok === false) {
+    throw Object.assign(new Error(body.error ?? 'serr'), { ...body, status: response.status });
+  }
   return body;
 }
 
@@ -48,7 +51,7 @@ function applyConfig() {
     if (!select) continue;
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = 'Select a preset card set';
+    placeholder.textContent = t('selectPresetCardSet');
     select.replaceChildren(placeholder);
     for (const preset of presetDecks) {
       const option = document.createElement('option');
@@ -74,7 +77,7 @@ function applyConfig() {
       select.replaceChildren(...state.config.timerMultipliers.map((value) => {
         const option = document.createElement('option');
         option.value = String(value);
-        option.textContent = String(value);
+        option.textContent = String(value) === 'Unlimited' ? t('unlimited') : String(value);
         return option;
       }));
       select.value = state.config.timerMultipliers.includes(current) ? current : '1x';
@@ -137,14 +140,19 @@ function bindRegisteredView(socket) {
   });
   socket.on('kicked', (data) => {
     localStorage.removeItem('pyxNickname');
-    showToast(`You were disconnected: ${data?.reason ?? 'unknown reason'}.`, 'danger');
+    const reasonKey = {
+      SESSION_REPLACED: 'disconnectSessionReplaced',
+      PING_TIMEOUT: 'disconnectPingTimeout',
+      IDLE_TIMEOUT: 'disconnectIdleTimeout'
+    }[data?.reason] ?? 'disconnectUnknown';
+    showToast(t('gameDisconnected', { reason: t(reasonKey) }), 'danger');
     showRegistration(socket);
   });
   socket.on('banned', (data) => {
-    showToast(`You have been banned: ${data?.reason ?? ''}`, 'danger');
+    showToast(t('banned', { reason: data?.reason ? t('banReason') : t('disconnectUnknown') }), 'danger');
     socket.close();
   });
-  socket.on('protocolError', (message) => showToast(message, 'danger'));
+  socket.on('protocolError', (error) => showToast(errorMessage(error), 'danger'));
 }
 
 function bindLogout(socket) {
@@ -169,6 +177,7 @@ async function boot() {
   try {
     await initialiseSession();
     applyConfig();
+    window.addEventListener('localechange', applyConfig);
     const wsUrl = state.config.wsUrl || undefined;
     const socket = new SocketClient({ url: wsUrl });
     state.socket = socket;
@@ -198,6 +207,7 @@ async function boot() {
   }
 }
 
+initI18n();
 document.addEventListener('DOMContentLoaded', boot);
 
 export { jsonRequest, state };
