@@ -1,13 +1,15 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="adminTitle">Admin · Pretend You're Xyzzy</title>
-  <link href="/assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet"><link href="/assets/css/app.css" rel="stylesheet">
-</head>
-<body data-page="admin">
-  <a class="skip-link btn btn-light" href="#main" data-i18n="skipToContent">Skip to content</a>
-  <nav class="navbar navbar-expand-lg bg-dark navbar-dark" aria-label="Primary" data-i18n-aria="primaryNavigation"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/" data-i18n="brand">Pretend You're Xyzzy</a><div class="navbar-nav flex-row gap-3"><a class="nav-link" href="/" data-i18n="lobby">Lobby</a><a class="nav-link" href="/cardsets" data-i18n="cardSets">Card Sets</a><a class="nav-link active" href="/admin" aria-current="page" data-i18n="admin">Admin</a></div><span class="d-flex align-items-center gap-2 text-light small"><span class="connection-indicator" data-connection-indicator></span><span data-connection-label data-i18n="connecting">Connecting…</span><span data-nickname></span><button class="btn btn-sm btn-outline-light" type="button" data-locale-toggle aria-label="Switch to Hebrew">עברית</button></span></div></nav>
+<?php
+declare(strict_types=1);
+
+$page = [
+    'name' => 'admin',
+    'active' => 'admin',
+    'titleKey' => 'adminTitle',
+    'title' => "Admin · Pretend You're Xyzzy",
+];
+require dirname(__DIR__) . '/views/components/head.php';
+require dirname(__DIR__) . '/views/components/navigation.php';
+?>
   <main class="container py-4" id="main">
     <div id="app-error"></div><div id="admin-alert"></div>
     <h1 class="h2 page-heading" data-i18n="administration">Administration</h1><p class="text-body-secondary" data-i18n="adminDescription">Sign in with the server admin password. Every action is checked by the server.</p>
@@ -43,7 +45,4 @@
       </div>
     </div>
   </main>
-  <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" data-register-form><div class="modal-header"><h2 class="modal-title fs-5" id="registration-title" data-i18n="register">Register</h2></div><div class="modal-body"><div data-register-alert></div><label class="form-label" for="nickname" data-i18n="nickname">Nickname</label><input class="form-control mb-3" id="nickname" name="nickname" required minlength="3" maxlength="30" pattern="[\p{L}_][\p{L}0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="id-code" data-i18n="identificationCodeOptional">Identification code (optional)</label><input class="form-control" id="id-code" name="idCode" minlength="8" maxlength="100"></div><div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control data-i18n="continue">Continue</button></div></form></div></div>
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-host"></div><div class="visually-hidden" id="live-region" aria-live="polite"></div>
-  <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script><script type="module" src="/assets/js/app.js"></script>
-</body></html>
+<?php require dirname(__DIR__) . '/views/components/footer.php'; ?>

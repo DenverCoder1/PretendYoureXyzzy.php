@@ -162,9 +162,13 @@ function bindRegisteredView(socket) {
   });
   socket.on('kicked', (data) => {
     socket.suspend();
-    if (data?.reason !== 'SESSION_REPLACED') localStorage.removeItem('pyxNickname');
+    if (data?.reason === 'SESSION_REPLACED') {
+      const dialog = qs('#session-replaced-dialog');
+      if (dialog && !dialog.open) dialog.showModal();
+      return;
+    }
+    localStorage.removeItem('pyxNickname');
     const reasonKey = {
-      SESSION_REPLACED: 'disconnectSessionReplaced',
       PING_TIMEOUT: 'disconnectPingTimeout',
       IDLE_TIMEOUT: 'disconnectIdleTimeout'
     }[data?.reason] ?? 'disconnectUnknown';
@@ -195,6 +199,11 @@ function bindLogout(socket) {
   }
 }
 
+function bindSessionRecovery() {
+  qs('#session-replaced-reload')?.addEventListener('click', () => location.reload());
+  qs('#session-replaced-dialog')?.addEventListener('cancel', (event) => event.preventDefault());
+}
+
 async function boot() {
   const rootError = qs('#app-error');
   try {
@@ -207,6 +216,7 @@ async function boot() {
     bindRegisteredView(socket);
     registrationForm(socket);
     bindLogout(socket);
+    bindSessionRecovery();
     socket.on('status', (status) => {
       document.querySelectorAll('[data-realtime-control]').forEach((node) => {
         node.disabled = status !== 'connected' && !(status === 'disconnected' && node.closest('[data-register-form]'));

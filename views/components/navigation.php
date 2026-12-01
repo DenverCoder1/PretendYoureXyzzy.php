@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+$activePage = (string) ($page['active'] ?? $page['name'] ?? '');
+$links = [
+    'lobby' => ['href' => '/', 'i18n' => 'lobby', 'label' => 'Lobby'],
+    'cardsets' => ['href' => '/cardsets', 'i18n' => 'cardSets', 'label' => 'Card Sets'],
+    'admin' => ['href' => '/admin', 'i18n' => 'admin', 'label' => 'Admin'],
+];
+?>
+  <a class="skip-link btn btn-light" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <header>
+    <nav class="navbar navbar-expand-lg bg-dark navbar-dark border-bottom border-secondary" aria-label="Primary" data-i18n-aria="primaryNavigation">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/" data-i18n="brand">Pretend You're Xyzzy</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation" data-i18n-aria="toggleNavigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="site-nav">
+          <ul class="navbar-nav me-auto">
+            <?php foreach ($links as $name => $link): ?>
+              <?php $isActive = $activePage === $name; ?>
+              <li class="nav-item">
+                <a class="nav-link<?= $isActive ? ' active' : '' ?>" href="<?= $link['href'] ?>"<?= $isActive ? ' aria-current="page"' : '' ?> data-i18n="<?= $link['i18n'] ?>"><?= $link['label'] ?></a>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+          <div class="d-flex align-items-center gap-2 text-light small">
+            <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span>
+            <span data-connection-label data-i18n="connecting">Connecting…</span>
+            <span data-nickname class="fw-semibold"></span>
+            <button class="btn btn-sm btn-outline-light" type="button" data-locale-toggle aria-label="Switch to Hebrew">עברית</button>
+            <button class="btn btn-sm btn-outline-light" type="button" data-logout hidden id="registered-nav" data-i18n="logOut">Log out</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>

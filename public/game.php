@@ -1,24 +1,16 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="gamePageTitle">Game · Pretend You're Xyzzy</title>
-  <link href="/assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
-  <link href="/assets/css/app.css" rel="stylesheet">
-</head>
-<body data-page="game">
-  <a class="skip-link btn btn-light" href="#main" data-i18n="skipToContent">Skip to content</a>
-  <nav class="navbar navbar-expand-lg bg-dark navbar-dark" aria-label="Primary" data-i18n-aria="primaryNavigation">
-    <div class="container-fluid">
-      <a class="navbar-brand fw-bold" href="/" data-i18n="brand">Pretend You're Xyzzy</a>
-      <div class="d-flex align-items-center gap-2 text-light small ms-auto">
-        <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span><span data-connection-label data-i18n="connecting">Connecting…</span>
-        <span data-nickname class="fw-semibold"></span>
-        <button class="btn btn-sm btn-outline-light" type="button" data-locale-toggle aria-label="Switch to Hebrew">עברית</button>
-      </div>
-    </div>
-  </nav>
+<?php
+declare(strict_types=1);
+
+$page = [
+    'name' => 'game',
+    'titleKey' => 'gamePageTitle',
+    'title' => "Game · Pretend You're Xyzzy",
+    'registrationTitleKey' => 'registerToContinue',
+    'registrationTitle' => 'Register to continue',
+];
+require dirname(__DIR__) . '/views/components/head.php';
+require dirname(__DIR__) . '/views/components/navigation.php';
+?>
   <main id="main" class="container-fluid app-shell game-shell py-4">
     <div class="game-stage" id="game-stage">
       <div id="app-error"></div><div id="game-alert"></div>
@@ -64,9 +56,8 @@
           </form>
           <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
             <form class="mt-3" id="add-custom-deck-form">
-              <div class="mb-3" data-feature="preset-decks" hidden><label class="form-label" for="game-deck-preset" data-i18n="presetCardSet">Preset card set</label><div class="input-group"><select class="form-select" id="game-deck-preset" name="presetDeck" data-preset-deck-select><option value="" data-i18n="selectPresetCardSet">Select a preset card set</option></select><button class="btn btn-outline-primary" type="button" data-preset-deck-load data-i18n="loadPreset">Load preset</button></div></div>
-              <div class="mb-3" data-feature="custom-deck-url"><label class="form-label" for="game-deck-url" data-i18n="deckJsonUrl">Deck JSON URL</label><input class="form-control" id="game-deck-url" name="url" type="url" placeholder="https://…"></div>
-              <div class="mb-3" data-feature="custom-deck-json"><label class="form-label" for="game-deck-json" data-i18n="pasteDeckJson">Or paste deck JSON</label><textarea class="form-control font-monospace" id="game-deck-json" name="json" rows="4"></textarea></div>
+              <?php $customDeckFieldPrefix = 'game-deck'; ?>
+              <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
               <button class="btn btn-outline-primary" type="submit" data-i18n="validateAndAdd">Validate and add</button>
             </form>
           </details>
@@ -96,15 +87,7 @@
           <form class="p-3 border-top" id="game-chat-form">
             <label class="visually-hidden" for="game-message" data-i18n="message">Message</label>
             <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary" type="submit" data-i18n="send">Send</button></div>
-            <div class="chat-reactions mt-2" role="group" data-i18n-aria="quickReactions" aria-label="Quick reactions">
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="👋" data-i18n-aria="reactionWave" data-i18n-title="reactionWave" aria-label="Wave" title="Wave">👋</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😂" data-i18n-aria="reactionLaugh" data-i18n-title="reactionLaugh" aria-label="Laugh" title="Laugh">😂</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="❤️" data-i18n-aria="reactionHeart" data-i18n-title="reactionHeart" aria-label="Heart" title="Heart">❤️</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😍" data-i18n-aria="reactionHeartEyes" data-i18n-title="reactionHeartEyes" aria-label="Heart eyes" title="Heart eyes">😍</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😮" data-i18n-aria="reactionShocked" data-i18n-title="reactionShocked" aria-label="Shocked" title="Shocked">😮</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="😢" data-i18n-aria="reactionSad" data-i18n-title="reactionSad" aria-label="Crying" title="Crying">😢</button>
-              <button class="chat-reaction btn btn-light" type="button" data-chat-reaction="🥰" data-i18n-aria="reactionLoved" data-i18n-title="reactionLoved" aria-label="Feeling loved" title="Feeling loved">🥰</button>
-            </div>
+            <?php require dirname(__DIR__) . '/views/components/chat-reactions.php'; ?>
           </form>
         </section>
       </div>
@@ -119,16 +102,4 @@
     </form></div>
   </div>
 
-  <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true">
-    <div class="modal-dialog"><form class="modal-content" data-register-form>
-      <div class="modal-header"><h2 class="modal-title fs-5" id="registration-title" data-i18n="registerToContinue">Register to continue</h2></div>
-      <div class="modal-body"><div data-register-alert></div><label class="form-label" for="game-nickname" data-i18n="nickname">Nickname</label><input class="form-control mb-3" id="game-nickname" name="nickname" required minlength="3" maxlength="30" pattern="[\p{L}_][\p{L}0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="game-id-code" data-i18n="identificationCodeOptional">Identification code (optional)</label><input class="form-control" id="game-id-code" name="idCode" minlength="8" maxlength="100" autocomplete="off"></div>
-      <div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control data-i18n="continue">Continue</button></div>
-    </form></div>
-  </div>
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-host"></div>
-  <div class="visually-hidden" id="live-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-  <script type="module" src="/assets/js/app.js"></script>
-</body>
-</html>
+<?php require dirname(__DIR__) . '/views/components/footer.php'; ?>

@@ -87,7 +87,8 @@ MySQL 8.4 <-----------------------------------+---- PHP-FPM (card browsing)
 ```
 pyx/
   public/                 # Apache DocumentRoot (the ONLY web-accessible folder)
-    index.html  game.html  cardsets.html  admin.html  viewcards.html
+    index.php   game.php   cardsets.php  admin.php  viewcards.php
+    ../views/components/
     api/                  # session.php, config.php, cardsets.php, cards.php, decks.php
     assets/               # css/, js/, vendor/bootstrap/
   src/                    # PSR-4 namespace Pyx\
@@ -1072,11 +1073,11 @@ Apache rewrites each clean route to a static HTML file. Because routes such as `
 
 | Route | File | Description |
 |---|---|---|
-| `/` | `index.html` | Main lobby: nickname entry (if not registered), game list, global chat |
-| `/game/:id` | `game.html` | In-game view (ID read from `location.pathname`) |
-| `/cardsets` | `cardsets.html` | Browse / manage card sets |
-| `/admin`, `/stats` | `admin.html` | Password-protected admin panel, including server stats |
-| `/viewcards` | `viewcards.html` | Browse cards in a deck |
+| `/` | `index.php` | Main lobby: nickname entry (if not registered), game list, global chat |
+| `/game/:id` | `game.php` | In-game view (ID read from `location.pathname`) |
+| `/cardsets` | `cardsets.php` | Browse / manage card sets |
+| `/admin`, `/stats` | `admin.php` | Password-protected admin panel, including server stats |
+| `/viewcards` | `viewcards.php` | Browse cards in a deck |
 
 Each page load opens a new WebSocket and resumes the session. Switching between lobby and game may therefore be done in-page with `history.pushState` to avoid reconnecting.
 
@@ -1501,13 +1502,13 @@ WantedBy=multi-user.target
         Options -Indexes +FollowSymLinks
         AllowOverride None
         Require all granted
-        DirectoryIndex index.html
+        DirectoryIndex index.php
     </Directory>
 
     RewriteEngine On
-    RewriteRule ^/game/[0-9]+/?$ /game.html [PT,L]
-    RewriteRule ^/(cardsets|admin|viewcards)/?$ /$1.html [PT,L]
-    RewriteRule ^/stats/?$ /admin.html [PT,L]
+    RewriteRule ^/game/[0-9]+/?$ /game.php [PT,L]
+    RewriteRule ^/(cardsets|admin|viewcards)/?$ /$1.php [PT,L]
+    RewriteRule ^/stats/?$ /admin.php [PT,L]
 
     ProxyRequests Off
     ProxyPass        "/ws" "http://127.0.0.1:8080/ws" upgrade=websocket timeout=120
