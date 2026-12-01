@@ -21,6 +21,21 @@ final class CardRepository
         )->fetchAll();
     }
 
+    /** @return array<string,mixed>|null */
+    public function set(int $setId, bool $includeInactive = true): ?array
+    {
+        $where = $includeInactive ? '' : ' AND active = 1';
+        $statement = $this->pdo->prepare(
+            "SELECT s.id, s.name, s.description, s.watermark, s.weight, s.base_deck AS baseDeck,\n"
+            . "(SELECT COUNT(*) FROM black_cards b WHERE b.card_set_id = s.id) AS blackCardsInDeck,\n"
+            . "(SELECT COUNT(*) FROM white_cards w WHERE w.card_set_id = s.id) AS whiteCardsInDeck\n"
+            . "FROM card_sets s WHERE s.id = ?{$where}"
+        );
+        $statement->execute([$setId]);
+        $set = $statement->fetch();
+        return $set === false ? null : $set;
+    }
+
     /** @return array{black:list<array<string,mixed>>,white:list<array<string,mixed>>} */
     public function cardsInSet(int $setId): array
     {

@@ -48,22 +48,24 @@ export class SocketClient extends EventTarget {
     this.dispatchEvent(new CustomEvent(event, { detail: data }));
   }
 
-  async start(registerPayload) {
+  async start(registerPayload, { propagateRegistrationError = false } = {}) {
     this.manualClose = false;
     this.registerPayload = { ...registerPayload };
-    await this.connect();
+    await this.connect({ propagateRegistrationError });
+    return this.registerResult;
   }
 
-  async connect() {
+  async connect({ propagateRegistrationError = false } = {}) {
     window.clearTimeout(this.retryTimer);
     this.retryTimer = null;
     if (this.manualClose) return;
     this.setStatus('connecting');
-    await new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       let settled = false;
       const socket = new WebSocket(this.url);
       this.socket = socket;
       socket.addEventListener('open', async () => {
+        if (this.socket !== socket) return;
         if (settled) return;
         this.retry = 0;
         this.connected = true;
@@ -81,16 +83,26 @@ export class SocketClient extends EventTarget {
           }
         } catch (error) {
           this.emit('registrationError', error);
+          if (propagateRegistrationError) {
+            settled = true;
+            reject(error);
+            return;
+          }
         } finally {
-          settled = true;
-          resolve();
+          if (!settled) {
+            settled = true;
+            resolve(this.registerResult);
+          }
         }
       });
-      socket.addEventListener('message', (event) => this.handleMessage(event.data));
+      socket.addEventListener('message', (event) => {
+        if (this.socket === socket) this.handleMessage(event.data);
+      });
       socket.addEventListener('close', (event) => {
+        if (this.socket !== socket) return;
         this.connected = false;
         this.rejectPending('serr');
-        this.setStatus('reconnecting');
+        this.setStatus(this.manualClose ? 'disconnected' : 'reconnecting');
         this.emit('disconnect', { code: event.code, reason: event.reason });
         if (!settled) {
           settled = true;
@@ -99,6 +111,7 @@ export class SocketClient extends EventTarget {
         this.scheduleReconnect();
       });
       socket.addEventListener('error', () => {
+        if (this.socket !== socket) return;
         this.emit('socketError');
       });
     });
@@ -193,6 +206,18 @@ export class SocketClient extends EventTarget {
 
   updateRegistration(payload) {
     this.registerPayload = { ...this.registerPayload, ...payload };
+  }
+
+  suspend() {
+    this.manualClose = true;
+    this.connected = false;
+    this.registerPayload = null;
+    this.registerResult = null;
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.rejectPending('serr');
+    this.socket?.close(1000, 'Session replaced');
+    this.setStatus('disconnected');
   }
 
   close() {

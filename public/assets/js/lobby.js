@@ -1,7 +1,8 @@
 import { bindPresetDeck, createChat, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from './ui.js';
+import { t } from './i18n.js';
 
 function gameStateLabel(state) {
-  return state === 'l' ? 'Not Started' : 'In Progress';
+  return state === 'l' ? t('notStarted') : t('inProgress');
 }
 
 function gameOptionsFromForm(form) {
@@ -36,7 +37,7 @@ export async function initLobby({ socket }) {
     const query = filter.trim().toLocaleLowerCase();
     const filtered = decks.filter((deck) => String(deck.name ?? '').toLocaleLowerCase().includes(query));
     if (!filtered.length) {
-      deckList.append(element('p', { className: 'text-body-secondary small mb-0', text: 'No card sets match.' }));
+      deckList.append(element('p', { className: 'text-body-secondary small mb-0', text: t('noCardSetsMatch') }));
       return;
     }
     for (const deck of filtered) {
@@ -48,7 +49,7 @@ export async function initLobby({ socket }) {
       const content = element('span');
       content.append(
         element('strong', { className: 'd-block', text: deck.name }),
-        element('small', { className: 'text-body-secondary', text: `${formatNumber(deck.blackCardsInDeck)} black · ${formatNumber(deck.whiteCardsInDeck)} white` })
+        element('small', { className: 'text-body-secondary', text: `${formatNumber(deck.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(deck.whiteCardsInDeck)} ${t('whiteCards')}` })
       );
       label.append(input, content);
       deckList.append(label);
@@ -67,7 +68,7 @@ export async function initLobby({ socket }) {
   async function refreshUsers() {
     try {
       users = await socket.request('users:list');
-      qs('#users-count').textContent = String(users.length);
+      qs('#users-count').textContent = t('online', { count: users.length });
       const list = qs('#users-list');
       list.replaceChildren();
       for (const nickname of users) list.append(element('li', { className: 'list-group-item', text: nickname }));
@@ -114,10 +115,10 @@ export async function initLobby({ socket }) {
     try {
       const games = await socket.request('game:list');
       gamesBody.replaceChildren();
-      gameCount.textContent = String(games.length);
+      gameCount.textContent = t('gamesAvailable', { count: games.length });
       if (!games.length) {
         const row = element('tr');
-        const cell = element('td', { className: 'text-center text-body-secondary py-4', text: 'No games yet. Create the first one.', attributes: { colspan: '8' } });
+        const cell = element('td', { className: 'text-center text-body-secondary py-4 game-table-empty', text: t('noGamesYet'), attributes: { colspan: '8' } });
         row.append(cell);
         gamesBody.append(row);
         return;
@@ -130,19 +131,30 @@ export async function initLobby({ socket }) {
         const joinable = state === 'l' && playerCount < playerLimit;
         if (joinable) row.classList.add('game-table-row-joinable');
         const values = [
-          `#${game.gameId ?? game.gid}`,
-          game.host ?? game.H ?? '—',
-          gameStateLabel(state),
-          `${playerCount}/${playerLimit}`,
-          `${game.spectatorCount ?? game.V?.length ?? 0}/${game.spectatorLimit ?? game.go?.vL ?? 0}`,
-          game.hasPassword ?? game.hp ? 'Yes' : 'No',
-          (game.cardSetNames ?? []).join(', ') || 'Default'
+          { value: `#${game.gameId ?? game.gid}`, label: t('id'), isRowHeader: true },
+          { value: game.host ?? game.H ?? '—', label: t('host') },
+          { value: gameStateLabel(state), label: t('status') },
+          { value: `${playerCount}/${playerLimit}`, label: t('players') },
+          { value: `${game.spectatorCount ?? game.V?.length ?? 0}/${game.spectatorLimit ?? game.go?.vL ?? 0}`, label: t('spectators') },
+          { value: game.hasPassword ?? game.hp ? t('yes') : t('no'), label: t('password') },
+          { value: (game.cardSetNames ?? []).join(', ') || t('default'), label: t('cardSetsTable') }
         ];
-        for (const value of values) row.append(element('td', { text: value }));
-        const actions = element('td', { className: 'text-end text-nowrap' });
-        const join = element('button', { className: 'btn btn-sm btn-primary me-1', text: 'Join', attributes: { type: 'button', disabled: !joinable } });
+        for (const { value, label, isRowHeader } of values) {
+          const attributes = {
+            'data-label': label,
+            'aria-label': isRowHeader ? undefined : `${label}: ${value}`
+          };
+          if (isRowHeader) attributes.scope = 'row';
+          row.append(element(isRowHeader ? 'th' : 'td', {
+            className: isRowHeader ? 'game-table-id' : undefined,
+            text: value,
+            attributes
+          }));
+        }
+        const actions = element('td', { className: 'text-end text-nowrap game-table-actions', attributes: { 'data-label': t('actions') } });
+        const join = element('button', { className: 'btn btn-sm btn-primary me-1', text: t('join'), attributes: { type: 'button', disabled: !joinable } });
         join.addEventListener('click', () => joinGame(Number(game.gameId ?? game.gid), '', false));
-        const spectate = element('button', { className: 'btn btn-sm btn-outline-secondary', text: 'Watch', attributes: { type: 'button' } });
+        const spectate = element('button', { className: 'btn btn-sm btn-outline-secondary', text: t('watch'), attributes: { type: 'button' } });
         spectate.addEventListener('click', () => joinGame(Number(game.gameId ?? game.gid), '', true));
         actions.append(join, spectate);
         row.append(actions);
@@ -190,7 +202,7 @@ export async function initLobby({ socket }) {
       const body = await response.json();
       if (!response.ok || body.ok === false) throw body;
       customDeckTokens.push(body.deckToken);
-      showAlert(qs('#custom-deck-alert'), `${body.deckInfo?.name ?? 'Custom deck'} validated and ready to add.`, 'success');
+      showAlert(qs('#custom-deck-alert'), t('customDeckValidated', { name: body.deckInfo?.name ?? t('customDeck') }), 'success');
       form.reset();
     } catch (error) {
       showAlert(qs('#custom-deck-alert'), errorMessage(error));
@@ -207,6 +219,11 @@ export async function initLobby({ socket }) {
   socket.on('gameListRefresh', refreshGames);
   socket.on('newPlayer', refreshUsers);
   socket.on('playerLeave', refreshUsers);
+  window.addEventListener('localechange', () => {
+    refreshGames();
+    refreshUsers();
+    renderDecks(deckSearch?.value ?? '');
+  });
 
   socket.on('registered', async () => {
     await Promise.all([refreshGames(), refreshUsers(), loadDecks()]);

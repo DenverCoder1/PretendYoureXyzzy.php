@@ -214,7 +214,7 @@ final class GameServer
         }
 
         $nickname = $data['nickname'] ?? null;
-        if (!is_string($nickname) || preg_match('/^[A-Za-z_][A-Za-z0-9_]{2,29}$/', $nickname) !== 1) {
+        if (!is_string($nickname) || preg_match('/^[\p{L}_][\p{L}0-9_]{2,29}$/u', $nickname) !== 1) {
             throw new PyxException(ErrorCode::InvalidNick);
         }
         $capsThreshold = 10;

@@ -4,7 +4,7 @@ An in-memory, single-process multiplayer CAH-compatible game server with a nativ
 
 ## Requirements
 
-- PHP 8.5 (8.4 minimum) with curl, mbstring, pcntl, PDO MySQL, and posix
+- PHP 8.4 (8.4 minimum) with curl, mbstring, pcntl, PDO MySQL, and posix
 - Composer
 - MySQL 8.4
 - Apache 2.4 for production

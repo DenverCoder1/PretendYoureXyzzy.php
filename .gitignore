@@ -6,3 +6,4 @@
 /storage/run/*
 !storage/**/.gitkeep
 /.phpunit.cache/
+/public/assets/branding/

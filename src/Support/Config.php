@@ -83,6 +83,7 @@ final class Config
     {
         return [
             'wsUrl' => $this->string('WS_URL', '/ws'),
+            'logoPath' => $this->string('LOGO_PATH'),
             'globalChatEnabled' => $this->bool('GLOBAL_CHAT_ENABLED', true),
             'gameChatEnabled' => $this->bool('GAME_CHAT_ENABLED', true),
             'customDecksEnabled' => $this->bool('CUSTOM_DECKS_ENABLED', true),

@@ -36,6 +36,14 @@ body.game-panel-modal-open {
   letter-spacing: -.03em;
 }
 
+.navbar-brand-logo {
+  display: block;
+  inline-size: auto;
+  max-inline-size: min(100%, 5rem);
+  block-size: 2.75rem;
+  object-fit: contain;
+}
+
 .page-heading {
   letter-spacing: -.025em;
 }
@@ -320,6 +328,97 @@ button.playing-card {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+.lobby-table-scroll {
+  container-name: games-table;
+  container-type: inline-size;
+  max-inline-size: 100%;
+}
+
+.lobby-game-table {
+  min-inline-size: 760px;
+}
+
+.game-table-actions {
+  white-space: nowrap;
+}
+
+@container games-table (width < 700px) {
+  .lobby-game-table {
+    min-inline-size: 0;
+  }
+
+  .lobby-game-table thead {
+    display: none;
+  }
+
+  .lobby-game-table tbody {
+    display: block;
+  }
+
+  .lobby-game-table tbody tr {
+    display: block;
+    margin: .75rem;
+    border: 1px solid var(--pyx-border);
+    border-radius: .5rem;
+    background: #fff;
+    box-shadow: 0 .1rem .25rem rgb(0 0 0 / .04);
+  }
+
+  .lobby-game-table tbody tr.game-table-row-joinable {
+    border-inline-start: .35rem solid #198754;
+  }
+
+  .lobby-game-table tbody th,
+  .lobby-game-table tbody td {
+    display: grid;
+    grid-template-columns: min(7.5rem, 36%) minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: .65rem .75rem;
+    border: 0;
+    border-block-end: 1px solid var(--pyx-border);
+    background: transparent;
+  }
+
+  .lobby-game-table tbody th.game-table-id {
+    display: flex;
+    grid-template-columns: none;
+    min-block-size: 3rem;
+    font-size: 1.05rem;
+    border-radius: .5rem .5rem 0 0;
+    background: #f8f9fa;
+  }
+
+  .lobby-game-table tbody td::before {
+    content: attr(data-label);
+    color: #6c757d;
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+
+  .lobby-game-table tbody td.game-table-actions {
+    border-block-end: 0;
+  }
+
+  .lobby-game-table tbody td.game-table-empty {
+    display: block;
+  }
+
+  .lobby-game-table tbody td.game-table-empty::before {
+    content: none;
+  }
+
+  .lobby-game-table tbody td.game-table-actions::before {
+    align-self: start;
+  }
+
+  .game-table-actions .btn {
+    min-block-size: 44px;
+  }
 }
 
 .form-section + .form-section {

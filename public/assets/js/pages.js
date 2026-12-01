@@ -1,4 +1,5 @@
 import { element, errorMessage, formatNumber, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
+import { t } from './i18n.js';
 
 async function loadCardSets() {
   const response = await fetch('/api/cardsets.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
@@ -15,17 +16,17 @@ function initCardsets() {
     host.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase();
     const matches = sets.filter((set) => `${set.name} ${set.description}`.toLocaleLowerCase().includes(query));
-    if (!matches.length) return host.append(element('p', { className: 'text-body-secondary', text: 'No card sets found.' }));
+    if (!matches.length) return host.append(element('p', { className: 'text-body-secondary', text: t('noCardSetsFound') }));
     for (const set of matches) {
       const card = element('article', { className: 'col' });
       const body = element('div', { className: 'card h-100' });
       const content = element('div', { className: 'card-body d-flex flex-column' });
       content.append(
         element('h2', { className: 'h5 card-title', text: set.name }),
-        element('p', { className: 'card-text text-body-secondary flex-grow-1', text: set.description || 'No description.' }),
-        element('p', { className: 'small mb-3', text: `${formatNumber(set.blackCardsInDeck)} black · ${formatNumber(set.whiteCardsInDeck)} white · ${set.watermark ?? ''}` })
+        element('p', { className: 'card-text text-body-secondary flex-grow-1', text: set.description || t('noDescription') }),
+        element('p', { className: 'small mb-3', text: `${formatNumber(set.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(set.whiteCardsInDeck)} ${t('whiteCards')} · ${set.watermark ?? ''}` })
       );
-      const link = element('a', { className: 'btn btn-sm btn-outline-primary', text: 'Browse cards', attributes: { href: `/viewcards?cardSetId=${encodeURIComponent(set.id)}` } });
+      const link = element('a', { className: 'btn btn-sm btn-outline-primary', text: t('browseCards'), attributes: { href: `/viewcards?cardSetId=${encodeURIComponent(set.id)}` } });
       content.append(link);
       body.append(content);
       card.append(body);
@@ -37,6 +38,7 @@ function initCardsets() {
     render();
   }).catch((error) => showAlert(qs('#page-alert'), errorMessage(error)));
   search?.addEventListener('input', render);
+  window.addEventListener('localechange', render);
 }
 
 function initViewCards() {
@@ -61,10 +63,10 @@ function initViewCards() {
       const body = await response.json();
       if (!response.ok || body.ok === false) throw body;
       const cards = body.cards ?? body.data ?? [];
-      title.textContent = body.cardSet?.name ?? `Card Set ${cardSetId}`;
+      title.textContent = body.cardSet?.name ?? t('cardSetNumber', { id: cardSetId });
       host.replaceChildren();
-      for (const card of cards) host.append(renderCard(card, { black: kind.value === 'black' || card.type === 'black' || card.PK != null }));
-      pageLabel.textContent = `Page ${page}`;
+      for (const card of cards) host.append(renderCard(card, { black: kind.value === 'black' || card.type === 'black' || card.PK != null || card.pick != null }));
+      pageLabel.textContent = t('pageNumber', { page });
       previous.disabled = page <= 1;
       next.disabled = body.hasMore === false || (body.hasMore === undefined && cards.length < 100);
       const url = new URL(location);
@@ -80,6 +82,7 @@ function initViewCards() {
   previous?.addEventListener('click', () => { page -= 1; load(); });
   next?.addEventListener('click', () => { page += 1; load(); });
   kind?.addEventListener('change', () => { page = 1; load(); });
+  window.addEventListener('localechange', load);
   load();
 }
 
@@ -92,7 +95,7 @@ function initStats(socket) {
       const values = {
         users: stats.users ?? stats.userCount,
         games: stats.games ?? stats.gameCount,
-        uptime: stats.uptime ? `${Math.floor(stats.uptime / 3600)}h ${Math.floor((stats.uptime % 3600) / 60)}m` : '—',
+        uptime: stats.uptime ? `${t('hourShort', { count: Math.floor(stats.uptime / 3600) })} ${t('minuteShort', { count: Math.floor((stats.uptime % 3600) / 60) })}` : '—',
         memory: stats.memory ?? stats.memoryUse
       };
       for (const [name, value] of Object.entries(values)) {
@@ -109,6 +112,7 @@ function initStats(socket) {
   }
   form?.addEventListener('submit', (event) => { event.preventDefault(); refresh(); });
   socket.on('registered', refresh);
+  window.addEventListener('localechange', refresh);
 }
 
 function initAdmin(socket) {
@@ -126,7 +130,7 @@ function initAdmin(socket) {
       if (action === 'admin:verboseLog') data.enabled = form.elements.enabled.checked;
       const result = await socket.request(action, data);
       output.replaceChildren(element('pre', { className: 'mb-0 text-wrap', text: JSON.stringify(result ?? { ok: true }, null, 2) }));
-      showToast('Admin action completed.', 'success');
+      showToast(t('adminActionCompleted'), 'success');
     } catch (error) {
       showAlert(qs('#admin-alert'), errorMessage(error));
     } finally {
@@ -141,7 +145,7 @@ function initAdmin(socket) {
     try {
       await socket.request('chat', { message: form.elements.message.value.trim(), wall: true });
       form.reset();
-      showToast('Announcement sent.', 'success');
+      showToast(t('announcementSent'), 'success');
     } catch (error) {
       showAlert(qs('#admin-alert'), errorMessage(error));
     } finally {

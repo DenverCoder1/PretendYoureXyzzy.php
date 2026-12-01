@@ -36,6 +36,18 @@ async function initialiseSession() {
 }
 
 function applyConfig() {
+  const logoPath = typeof state.config.logoPath === 'string' ? state.config.logoPath.trim() : '';
+  for (const brand of document.querySelectorAll('[data-i18n="brand"]')) {
+    if (logoPath === '') {
+      brand.textContent = t('brand');
+      continue;
+    }
+    const image = document.createElement('img');
+    image.className = 'navbar-brand-logo';
+    image.src = logoPath;
+    image.alt = t('brandLogoAlt');
+    brand.replaceChildren(image);
+  }
   const customEnabled = state.config.customDecksEnabled ?? state.config.customDecks ?? true;
   for (const node of document.querySelectorAll('[data-feature="custom-decks"]')) node.hidden = !customEnabled;
   for (const node of document.querySelectorAll('[data-feature="custom-deck-url"]')) node.hidden = state.config.customDecksShowUrl === false;
@@ -98,8 +110,14 @@ function registrationForm(socket) {
       const alert = form.querySelector('[data-register-alert]');
       setBusy(form, true);
       try {
-        socket.updateRegistration(payload);
-        const result = await socket.request('register', payload);
+        let result;
+        if (socket.connected) {
+          socket.updateRegistration(payload);
+          result = await socket.request('register', payload);
+        } else {
+          result = await socket.start(payload, { propagateRegistrationError: true });
+        }
+        if (!result) throw new Error('registration_failed');
         localStorage.setItem('pyxNickname', nickname);
         if (result?.persistentId) localStorage.setItem('pyxPersistentId', result.persistentId);
         state.registered = result;
@@ -116,6 +134,10 @@ function registrationForm(socket) {
 }
 
 function showRegistration(socket) {
+  state.registered = null;
+  document.querySelectorAll('[data-requires-registration]').forEach((node) => { node.hidden = true; });
+  document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = ''; });
+  qs('#registered-nav')?.setAttribute('hidden', '');
   const inline = qs('#registration-panel');
   const modal = qs('#registration-modal');
   if (inline) inline.hidden = false;
@@ -139,7 +161,8 @@ function bindRegisteredView(socket) {
     showRegistration(socket);
   });
   socket.on('kicked', (data) => {
-    localStorage.removeItem('pyxNickname');
+    socket.suspend();
+    if (data?.reason !== 'SESSION_REPLACED') localStorage.removeItem('pyxNickname');
     const reasonKey = {
       SESSION_REPLACED: 'disconnectSessionReplaced',
       PING_TIMEOUT: 'disconnectPingTimeout',
@@ -185,7 +208,9 @@ async function boot() {
     registrationForm(socket);
     bindLogout(socket);
     socket.on('status', (status) => {
-      document.querySelectorAll('[data-realtime-control]').forEach((node) => { node.disabled = status !== 'connected'; });
+      document.querySelectorAll('[data-realtime-control]').forEach((node) => {
+        node.disabled = status !== 'connected' && !(status === 'disconnected' && node.closest('[data-register-form]'));
+      });
     });
 
     const nickname = localStorage.getItem('pyxNickname');

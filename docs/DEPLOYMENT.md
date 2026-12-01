@@ -62,11 +62,11 @@ Each extension must be shown. PHP must be 8.4 or newer.
 
 ```bash
 sudo a2enmod proxy proxy_http proxy_fcgi setenvif rewrite headers ssl
-sudo a2enconf php8.5-fpm
+sudo a2enconf php8.4-fpm
 apache2ctl -M | grep mpm
 ```
 
-The output must show `mpm_event`. Confirm PHP-FPM is active with `systemctl status php8.5-fpm`.
+The output must show `mpm_event`. Confirm PHP-FPM is active with `systemctl status php8.4-fpm`.
 
 ## 7. Deploy the code
 
@@ -191,7 +191,7 @@ cp .env.admin.example .env.admin
 php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 ```
 
-Edit `.env.local`: set `APP_URL=https://<domain>`, `ALLOWED_ORIGINS` to the same URL, `ADMIN_IPS=<your-public-ip>`, database values, and the generated `APP_SECRET`. Generate another secret for `ID_CODE_SALT`. Put administrative DB credentials in `.env.admin`.
+Edit `.env.local`: set `APP_URL=https://<domain>`, `ALLOWED_ORIGINS` to the same URL, `ADMIN_IPS=<your-public-ip>`, database values, and the generated `APP_SECRET`. Generate another secret for `ID_CODE_SALT`. Put administrative DB credentials in `.env.admin`. To use a custom navbar logo, copy it into the ignored `public/assets/branding/` directory and set `LOGO_PATH` to its public URL path (for example, `/assets/branding/logo.png`).
 
 ```bash
 sudo chown <user>:www-data .env.local
@@ -273,7 +273,7 @@ git pull --ff-only
 composer install --no-dev --optimize-autoloader
 php bin/migrate.php
 sudo systemctl restart pyx
-sudo systemctl reload php8.5-fpm
+sudo systemctl reload php8.4-fpm
 ```
 
 Restarting PYX ends all games and sessions. Never use Workerman's reload command.
@@ -286,7 +286,7 @@ Check out the previous known Git tag, run the update dependency/migration steps 
 
 - Daemon logs: `sudo journalctl -u pyx -f` and `storage/logs/workerman.log`
 - Apache logs: `/var/log/apache2/pyx-error.log` and `pyx-access.log`
-- PHP-FPM logs: `sudo journalctl -u php8.5-fpm -f`
+- PHP-FPM logs: `sudo journalctl -u php8.4-fpm -f`
 - MySQL: `sudo journalctl -u mysql` or the managed cluster's Insights/Logs pages
 
 Rotate local logs and retain the managed backups or tested off-server dumps. Keep encrypted, access-controlled copies of `.env.local` and `.env.admin`. Monitor disk, memory, daemon restarts, HTTP 5xx, WebSocket latency, and database connectivity. Regularly run OS updates and `composer audit`.

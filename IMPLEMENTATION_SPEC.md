@@ -7,7 +7,7 @@ This document describes every feature and system required to recreate the Preten
 - **Frontend:** HTML, CSS, vanilla JavaScript (ES modules), Bootstrap 5.3 with a custom flat modern look. No Node.js and no build step.
 - **Web server:** Apache 2.4 with PHP-FPM
 - **Real-time transport:** Native browser WebSocket, served by a PHP daemon built on **Workerman 5**
-- **Backend:** PHP 8.5 (minimum 8.4), Composer, no full-stack framework
+- **Backend:** PHP 8.4 (minimum 8.4), Composer, no full-stack framework
 - **Database:** MySQL 8.4 via PDO. DigitalOcean Managed MySQL is recommended; MySQL installed on the Droplet is a supported alternative.
 - **Documentation:** A deployment guide, including database setup on DigitalOcean, is a required deliverable (see [Section 23](#23-documentation-deliverables--deployment-guide))
 
@@ -911,7 +911,7 @@ final class Connection
 
 - Requires the `pdo_mysql` extension (Ubuntu package `php-mysql`).
 - `DB_SSL_CA` is required for a managed database, which accepts only encrypted connections. Never disable certificate verification to work around an error.
-- Use `Pdo\Mysql` constants. The older `PDO::MYSQL_ATTR_*` names are deprecated in PHP 8.5.
+- Use `Pdo\Mysql` constants. The older `PDO::MYSQL_ATTR_*` names are deprecated in PHP 8.4.
 - With `host=localhost`, PHP connects through the local Unix socket and ignores the port.
 - Use prepared statements everywhere. Bind `LIMIT` and `OFFSET` values with `PDO::PARAM_INT`.
 - The daemon opens a connection only to load cards, then closes it.
@@ -1007,6 +1007,7 @@ Commit only `.env.example` and `.env.admin.example`. Restart the daemon after ch
 | `TRUSTED_PROXIES` | `127.0.0.1,::1` | Proxies whose `X-Forwarded-For` is trusted |
 | `PING_TIMEOUT_SECONDS` | `60` | Disconnect / reconnect grace period |
 | `IDLE_TIMEOUT_SECONDS` | `3600` | No user action timeout |
+| `LOGO_PATH` | `""` | Public URL path to an optional navbar logo |
 
 ### Database
 
@@ -1199,7 +1200,7 @@ The project is not complete without these documents:
 6. **Enable Apache modules and PHP-FPM:**
    ```bash
    sudo a2enmod proxy proxy_http proxy_fcgi setenvif rewrite headers ssl
-   sudo a2enconf php8.5-fpm
+   sudo a2enconf php8.4-fpm
    apache2ctl -M | grep mpm   # expect mpm_event
    ```
 7. **Deploy the code:** clone to `/var/www/pyx`, run `composer install --no-dev --optimize-autoloader` as a non-root user, set ownership so code is read-only to `www-data` and `storage/` is writable.
@@ -1362,9 +1363,9 @@ Play and judge timers are multiplied by the `timerMultiplier` factor. `"Unlimite
 
 | Layer | Choice | Notes |
 |---|---|---|
-| OS | Ubuntu 26.04 LTS | Ships PHP 8.5; available as a DigitalOcean image |
+| OS | Ubuntu 26.04 LTS | Ships PHP 8.4; available as a DigitalOcean image |
 | Web server | Apache 2.4 (`mpm_event`) | `mod_proxy_http` handles the WebSocket upgrade |
-| Language | PHP 8.5 (min 8.4) | Distribution packages, PHP-FPM + CLI |
+| Language | PHP 8.4 (min 8.4) | Distribution packages, PHP-FPM + CLI |
 | Real-time | `workerman/workerman` ^5.2 | Pure PHP; needs `pcntl` and `posix` |
 | Configuration | `vlucas/phpdotenv` ^5.6 | |
 | Database | MySQL 8.4 via PDO `pdo_mysql` | DigitalOcean Managed MySQL, or on the Droplet |

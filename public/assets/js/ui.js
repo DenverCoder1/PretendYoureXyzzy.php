@@ -205,17 +205,19 @@ export function renderCard(card, { black = false, back = false, interactive = fa
     className: `playing-card${black ? ' black' : ''}${back ? ' back' : ''}`,
     attributes: interactive ? { type: 'button' } : {}
   });
-  let text = decodeHtmlEntities(back ? backText : card?.T);
+  let text = decodeHtmlEntities(back ? backText : card?.T ?? card?.text);
   if (black && !back) text = text.replace(/_+/g, '________');
   node.append(element('span', { text }));
   if (!back) {
     const meta = [];
     if (black) {
-      if (card?.PK) meta.push(t('pick', { count: card.PK }));
-      if (card?.D) meta.push(t('draw', { count: card.D }));
+      const pick = card?.PK ?? card?.pick;
+      const draw = card?.D ?? card?.draw;
+      if (pick) meta.push(t('pick', { count: pick }));
+      if (draw) meta.push(t('draw', { count: draw }));
     }
     if (meta.length) node.append(element('span', { className: 'small mt-3', text: meta.join(' · ') }));
-    node.append(element('span', { className: 'card-watermark mt-3', text: decodeHtmlEntities(card?.W) }));
+    node.append(element('span', { className: 'card-watermark mt-3', text: decodeHtmlEntities(card?.W ?? card?.watermark) }));
   }
   return node;
 }

@@ -60,6 +60,25 @@ final class SupportTest extends TestCase
         }
     }
 
+    public function testPublicConfigIncludesLogoPath(): void
+    {
+        $key = 'LOGO_PATH';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = '/assets/branding/logo.png';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertSame('/assets/branding/logo.png', $config->public()['logoPath']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
     public function testPublicConfigRejectsMalformedPresetDeckUrls(): void
     {
         $key = 'PRESET_DECK_URLS';

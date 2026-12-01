@@ -34,7 +34,7 @@
                 "-dxdebug.mode=debug",
                 "-dxdebug.start_with_request=yes",
                 "-S",
-                "localhost:8800",
+                "localhost:8000",
                 "-t",
                 "public",
                 "public/router.php"

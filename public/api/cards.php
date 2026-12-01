@@ -19,7 +19,32 @@ try {
         $config->string('DB_HOST'), $config->int('DB_PORT', 3306), $config->string('DB_NAME', 'pyx'),
         $config->string('DB_USER'), $config->string('DB_PASSWORD'), $config->string('DB_SSL_CA')
     );
-    Http::json(['ok' => true, 'cards' => (new CardRepository($pdo))->cards($setId, $kind, $page, 100)]);
+    $repository = new CardRepository($pdo);
+    $includeInactive = $config->bool('INCLUDE_INACTIVE_CARDSETS', true);
+    $cardSet = $repository->set($setId, $includeInactive);
+    if ($cardSet === null) {
+        Http::json(['ok' => false, 'error' => ErrorCode::BadRequest->value], 400);
+    }
+
+    $cards = $repository->cards($setId, $kind, $page, 101);
+    $hasMore = count($cards) > 100;
+    if ($hasMore) {
+        array_pop($cards);
+    }
+    $cards = array_map(static function (array $card) use ($cardSet, $kind): array {
+        $card += [
+            'cid' => $card['id'],
+            'T' => $card['text'],
+            'W' => $cardSet['watermark'],
+            'type' => $kind,
+        ];
+        if ($kind === 'black') {
+            $card += ['PK' => $card['pick'], 'D' => $card['draw']];
+        }
+        return $card;
+    }, $cards);
+
+    Http::json(['ok' => true, 'cardSet' => $cardSet, 'cards' => $cards, 'hasMore' => $hasMore]);
 } catch (Throwable $error) {
     error_log($error->getMessage());
     Http::json(['ok' => false, 'error' => ErrorCode::ServerError->value], 503);

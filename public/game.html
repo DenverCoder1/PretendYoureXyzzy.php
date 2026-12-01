@@ -122,7 +122,7 @@
   <div class="modal fade" id="registration-modal" tabindex="-1" aria-labelledby="registration-title" aria-hidden="true">
     <div class="modal-dialog"><form class="modal-content" data-register-form>
       <div class="modal-header"><h2 class="modal-title fs-5" id="registration-title" data-i18n="registerToContinue">Register to continue</h2></div>
-      <div class="modal-body"><div data-register-alert></div><label class="form-label" for="game-nickname" data-i18n="nickname">Nickname</label><input class="form-control mb-3" id="game-nickname" name="nickname" required minlength="3" maxlength="30" pattern="[A-Za-z_][A-Za-z0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="game-id-code" data-i18n="identificationCodeOptional">Identification code (optional)</label><input class="form-control" id="game-id-code" name="idCode" minlength="8" maxlength="100" autocomplete="off"></div>
+      <div class="modal-body"><div data-register-alert></div><label class="form-label" for="game-nickname" data-i18n="nickname">Nickname</label><input class="form-control mb-3" id="game-nickname" name="nickname" required minlength="3" maxlength="30" pattern="[\p{L}_][\p{L}0-9_]{2,29}" autocomplete="nickname"><label class="form-label" for="game-id-code" data-i18n="identificationCodeOptional">Identification code (optional)</label><input class="form-control" id="game-id-code" name="idCode" minlength="8" maxlength="100" autocomplete="off"></div>
       <div class="modal-footer"><button class="btn btn-primary" type="submit" data-realtime-control data-i18n="continue">Continue</button></div>
     </form></div>
   </div>
