@@ -264,7 +264,7 @@ Failing to meet these thresholds returns `NOT_ENOUGH_CARDS`.
   - `id` (positive integer for built-in decks)
   - `name`
   - `description`
-  - `watermark` (5-char uppercase alphanumeric string shown on cards)
+  - `watermark` (1–20 Unicode characters: letters, spaces, or punctuation, shown on cards)
   - `blackCardsInDeck` count
   - `whiteCardsInDeck` count
   - `isBaseDeck` boolean (base/starter decks)
@@ -310,7 +310,7 @@ Custom decks use **negative IDs** internally (to distinguish from DB decks). The
 The JSON must include:
 - `name` (non-empty string)
 - `description` (string, may be empty)
-- `watermark`: exactly **5 uppercase alphanumeric characters** (e.g., `"MYDK1"`)
+- `watermark`: **1 to 20 characters**, containing only letters, spaces, or punctuation in any language (e.g., `"My Deck!"`, `"我的卡组"`)
 
 See [Section 19](#19-custom-deck-json-format) for the full JSON format.
 
@@ -821,13 +821,15 @@ CREATE TABLE IF NOT EXISTS card_sets (
   id          INT          NOT NULL AUTO_INCREMENT,
   name        VARCHAR(255) NOT NULL,
   description TEXT         NOT NULL DEFAULT (''),
-  watermark   VARCHAR(5)   NOT NULL,
+  watermark   VARCHAR(20)  NOT NULL,
   weight      INT          NOT NULL DEFAULT 0,
   base_deck   BOOLEAN      NOT NULL DEFAULT FALSE,
   active      BOOLEAN      NOT NULL DEFAULT TRUE,
   PRIMARY KEY (id),
   UNIQUE KEY card_sets_name_watermark (name, watermark)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+ALTER TABLE card_sets MODIFY COLUMN watermark VARCHAR(20) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS black_cards (
   id          INT  NOT NULL AUTO_INCREMENT,
@@ -951,7 +953,7 @@ Custom decks follow the **Cardcast JSON format** (compatible with the original P
 {
   "name": "My Custom Deck",
   "description": "A description of the deck.",
-  "watermark": "MYDK1",
+  "watermark": "My Deck!",
   "calls": [
     { "text": ["Why is ", " better than ", "?"] },
     { "text": ["I like my coffee like I like my ", "."] },
@@ -981,8 +983,9 @@ Example: `["Why is ", " better than ", "?"]` → PICK 2, rendered as "Why is ___
 
 ### Watermark Requirement
 
-- Must be exactly **5 characters**, **uppercase letters A-Z and digits 0-9** only.
-- Example: `"MYDK1"`, `"CUST0"`, `"XYZZY"`
+- Must contain **1 to 20 characters**, counted as Unicode code points.
+- Only letters, spaces, and punctuation are allowed, including letters from any language. Combining marks used by supported scripts are allowed.
+- Examples: `"My Deck!"`, `"Café — Amis"`, `"我的卡组"`
 
 ---
 

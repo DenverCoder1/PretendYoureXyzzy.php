@@ -331,7 +331,7 @@ final class GameDomainTest extends TestCase
         for ($id = 1; $id <= $whiteCount; $id++) {
             $white[] = new WhiteCard($id, "White $id", 'WHITE');
         }
-        return new CardSet(1, 'Test deck', '', 'TEST1', $black, $white, true);
+        return new CardSet(1, 'Test deck', '', 'TEST', $black, $white, true);
     }
 }
 

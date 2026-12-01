@@ -21,8 +21,8 @@ final readonly class CardSet
         if ($name === '') {
             throw new InvalidArgumentException('A card set name is required.');
         }
-        if (preg_match('/^[A-Z0-9]{5}$/', $watermark) !== 1) {
-            throw new InvalidArgumentException('A card set watermark must be five uppercase alphanumeric characters.');
+        if (!Watermark::isValid($watermark)) {
+            throw new InvalidArgumentException('A card set watermark must contain 1 to 20 letters, spaces, or punctuation characters.');
         }
         foreach ($blackCards as $card) {
             if (!$card instanceof BlackCard) {

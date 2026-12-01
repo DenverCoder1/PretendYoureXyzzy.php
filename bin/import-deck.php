@@ -5,6 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use Dotenv\Dotenv;
+use Pyx\Deck\Watermark;
 use Pyx\Db\Connection;
 use Pyx\Support\DeckLoader;
 
@@ -21,7 +22,8 @@ foreach (['.env.local', '.env.admin'] as $file) {
 $get = static fn (string $key, string $default = ''): string => (string) ($_ENV[$key] ?? getenv($key) ?: $default);
 $json = file_get_contents($argv[1]);
 $deck = json_decode($json === false ? '' : $json, true, 512, JSON_THROW_ON_ERROR);
-if (!is_array($deck) || !isset($deck['name'], $deck['watermark'], $deck['calls'], $deck['responses'])) {
+if (!is_array($deck) || !isset($deck['name'], $deck['watermark'], $deck['calls'], $deck['responses'])
+    || !is_string($deck['watermark']) || !Watermark::isValid($deck['watermark'])) {
     throw new InvalidArgumentException('Invalid custom deck JSON.');
 }
 $base = in_array('--base', $argv, true);

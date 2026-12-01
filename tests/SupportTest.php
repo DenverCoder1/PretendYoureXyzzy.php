@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Pyx\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Pyx\Deck\CardSet;
 use Pyx\Support\Config;
 use Pyx\Support\DeckLoader;
 
@@ -20,7 +22,7 @@ final class SupportTest extends TestCase
         $deck = DeckLoader::normalize(json_encode([
             'name' => '<b>Deck</b>',
             'description' => '<script>alert(1)</script>',
-            'watermark' => 'TEST1',
+            'watermark' => 'My Deck!',
             'calls' => [['text' => ['Prompt &quot;<x>&quot; _', '.']]],
             'responses' => [['text' => ['&lt;img src=x&gt;']]],
         ], JSON_THROW_ON_ERROR));
@@ -28,14 +30,50 @@ final class SupportTest extends TestCase
         self::assertSame('<b>Deck</b>', $deck['name']);
         self::assertSame('Prompt "<x>" ________.', $deck['calls'][0]['text'][0] . $deck['calls'][0]['text'][1]);
         self::assertSame('<img src=x>', $deck['responses'][0]['text'][0]);
+    }
 
+    public function testNormalizeAcceptsMultilingualWatermarksUpToTwentyCharacters(): void
+    {
+        foreach (['Café — Amis', '我的卡组', 'हिन्दी कार्ड!'] as $watermark) {
+            $deck = DeckLoader::normalize(json_encode([
+                'name' => 'International',
+                'watermark' => $watermark,
+                'calls' => [],
+                'responses' => [],
+            ], JSON_THROW_ON_ERROR));
+
+            self::assertSame($watermark, $deck['watermark']);
+        }
+    }
+
+    #[DataProvider('invalidWatermarks')]
+    public function testNormalizeRejectsInvalidWatermarks(string $watermark): void
+    {
         $this->expectException(\InvalidArgumentException::class);
         DeckLoader::normalize(json_encode([
             'name' => 'Bad',
-            'watermark' => 'bad',
+            'watermark' => $watermark,
             'calls' => [],
             'responses' => [],
         ], JSON_THROW_ON_ERROR));
+    }
+
+    /** @return list<array{string}> */
+    public static function invalidWatermarks(): array
+    {
+        return [
+            'empty' => [''],
+            'too long' => [str_repeat('a', 21)],
+            'digit' => ['Deck 2'],
+            'symbol' => ['Deck! 💩'],
+            'line break' => ["Deck\nName"],
+        ];
+    }
+
+    public function testCardSetEnforcesTheSameWatermarkRule(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new CardSet(1, 'Bad', '', 'Deck 2', [], []);
     }
 
     public function testPublicConfigParsesPresetDeckUrls(): void

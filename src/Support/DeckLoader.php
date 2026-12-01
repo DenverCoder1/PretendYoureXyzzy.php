@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Pyx\Support;
 
+use Pyx\Deck\Watermark;
+
 final class DeckLoader
 {
     private const BLANK = '________';
@@ -43,8 +45,9 @@ final class DeckLoader
         }
         $name = trim((string) $input['name']);
         $description = (string) ($input['description'] ?? '');
-        $watermark = (string) $input['watermark'];
-        if ($name === '' || !preg_match('/^[A-Z0-9]{5}$/', $watermark) || !is_array($input['calls']) || !is_array($input['responses'])) {
+        $watermark = $input['watermark'];
+        if ($name === '' || !is_string($watermark) || !Watermark::isValid($watermark)
+            || !is_array($input['calls']) || !is_array($input['responses'])) {
             throw new \InvalidArgumentException('Invalid deck metadata.');
         }
 
