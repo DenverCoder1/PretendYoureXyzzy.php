@@ -300,7 +300,7 @@ Rotate local logs and retain the managed backups or tested off-server dumps. Kee
 | Closed during handshake | `ALLOWED_ORIGINS` or `APP_SECRET` mismatch |
 | Regular disconnects | Apache timeout is shorter than heartbeat; use the supplied `timeout=120` |
 | Stops accepting connections | `MaxRequestWorkers` too low; enable/load `mpm-pyx.conf` |
-| Everyone/nobody is admin | Check real client IP and `TRUSTED_PROXIES` |
+| Everyone/nobody is admin | Check the real client IP, `TRUSTED_PROXIES`, and `RESTRICT_ADMIN_IPS` / `ADMIN_IPS` |
 | PHP source downloads | PHP-FPM Apache configuration is not enabled |
 | `could not find driver` | Install `php-mysql` and restart PHP-FPM |
 | Database timeout | Wrong host/port or Droplet missing from trusted sources |

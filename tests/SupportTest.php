@@ -158,6 +158,7 @@ final class SupportTest extends TestCase
     {
         $keys = [
             'ADMIN_IPS' => '127.0.0.1',
+            'RESTRICT_ADMIN_IPS' => 'true',
             'ADMIN_PASSWORD' => 'correct horse battery staple',
         ];
         $previous = [];
@@ -199,6 +200,7 @@ final class SupportTest extends TestCase
     {
         $keys = [
             'ADMIN_IPS' => '127.0.0.1',
+            'RESTRICT_ADMIN_IPS' => 'true',
             'ADMIN_PASSWORD' => 'secret',
         ];
         $previous = [];
@@ -222,6 +224,39 @@ final class SupportTest extends TestCase
                     self::assertFalse($session->isAdmin);
                 }
             }
+        } finally {
+            foreach ($previous as $key => [$hadValue, $value]) {
+                if ($hadValue) {
+                    $_ENV[$key] = $value;
+                } else {
+                    unset($_ENV[$key]);
+                }
+            }
+        }
+    }
+
+    public function testAdminLoginCanDisableIpRestriction(): void
+    {
+        $keys = [
+            'ADMIN_IPS' => '127.0.0.1',
+            'RESTRICT_ADMIN_IPS' => 'false',
+            'ADMIN_PASSWORD' => 'secret',
+        ];
+        $previous = [];
+        foreach ($keys as $key => $value) {
+            $previous[$key] = [array_key_exists($key, $_ENV), $_ENV[$key] ?? null];
+            $_ENV[$key] = $value;
+        }
+
+        try {
+            $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+            $dispatch = new \ReflectionMethod($server, 'dispatch');
+            $session = new UserSession('remote', 'session', 'cookie', 'persistent', '', false, '192.0.2.1', time());
+
+            $result = $dispatch->invoke($server, $session, 'admin:login', ['password' => 'secret']);
+
+            self::assertTrue($session->isAdmin);
+            self::assertTrue($result['isAdmin']);
         } finally {
             foreach ($previous as $key => [$hadValue, $value]) {
                 if ($hadValue) {

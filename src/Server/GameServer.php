@@ -277,7 +277,8 @@ final class GameServer
         $expected = $this->config->string('ADMIN_PASSWORD');
         if (!is_string($password)
             || $expected === ''
-            || !in_array($session->ip, $this->config->list('ADMIN_IPS'), true)
+            || ($this->config->bool('RESTRICT_ADMIN_IPS', true)
+                && !in_array($session->ip, $this->config->list('ADMIN_IPS'), true))
             || !hash_equals($expected, $password)) {
             throw new PyxException(ErrorCode::AccessDenied);
         }

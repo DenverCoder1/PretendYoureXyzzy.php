@@ -616,7 +616,7 @@ Game chat:
 
 ## 15. Admin Controls
 
-Admins must connect from an allowed IP address (`ADMIN_IPS`) and authenticate with `ADMIN_PASSWORD`.
+By default, admins must connect from an allowed IP address (`ADMIN_IPS`) and authenticate with `ADMIN_PASSWORD`. Set `RESTRICT_ADMIN_IPS=false` to authenticate from any IP with the password alone.
 
 ### Real Client IP Behind Apache (Required)
 
@@ -1037,6 +1037,7 @@ Commit only `.env.example` and `.env.admin.example`. Restart the daemon after ch
 | `GLOBAL_CHAT_ENABLED` | `true` | Enable/disable global chat |
 | `GAME_CHAT_ENABLED` | `true` | Enable/disable in-game chat |
 | `ADMIN_IPS` | `127.0.0.1,::1` | Comma-separated admin IPs. In production, set to your own public IP. |
+| `RESTRICT_ADMIN_IPS` | `true` | Require an IP in `ADMIN_IPS` in addition to the admin password. |
 | `ADMIN_PASSWORD` | — | Strong password required to unlock the admin panel and stats |
 | `BANNED_NICKS` | `""` | Comma-separated reserved/banned nicknames |
 | `SHADOW_BAN_PATTERNS` | `""` | Comma-separated shadow-ban strings |
