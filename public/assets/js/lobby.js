@@ -68,7 +68,7 @@ export async function initLobby({ socket }) {
   async function refreshUsers() {
     try {
       users = await socket.request('users:list');
-      qs('#users-count').textContent = t('online', { count: users.length });
+      qs('#users-count').textContent = t('online', { count: formatNumber(users.length) });
       const list = qs('#users-list');
       list.replaceChildren();
       for (const nickname of users) list.append(element('li', { className: 'list-group-item', text: nickname }));
@@ -115,7 +115,7 @@ export async function initLobby({ socket }) {
     try {
       const games = await socket.request('game:list');
       gamesBody.replaceChildren();
-      gameCount.textContent = t('gamesAvailable', { count: games.length });
+      gameCount.textContent = t('gamesAvailable', { count: formatNumber(games.length) });
       if (!games.length) {
         const row = element('tr');
         const cell = element('td', { className: 'text-center text-body-secondary py-4 game-table-empty', text: t('noGamesYet'), attributes: { colspan: '8' } });
