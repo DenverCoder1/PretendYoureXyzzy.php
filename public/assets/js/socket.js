@@ -1,5 +1,5 @@
-import { t } from './i18n.js';
-import { saveSession } from './session.js';
+import { t } from 'pyx/i18n';
+import { saveSession } from 'pyx/session';
 
 const DEFAULT_TIMEOUT = 15_000;
 

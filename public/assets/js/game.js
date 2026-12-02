@@ -1,6 +1,6 @@
-import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
-import { localizedUrl, t } from './i18n.js';
-import { savedSession } from './session.js';
+import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from 'pyx/ui';
+import { localizedUrl, t } from 'pyx/i18n';
+import { savedSession } from 'pyx/session';
 
 const STATUS_LABELS = {
   sh: 'host',

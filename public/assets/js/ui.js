@@ -1,4 +1,4 @@
-import { locale, t, translationKey } from './i18n.js';
+import { locale, t, translationKey } from 'pyx/i18n';
 
 const ERROR_MESSAGES = {
   ad: 'errorAccessDenied',

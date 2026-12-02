@@ -1,10 +1,10 @@
-import { SocketClient } from './socket.js';
-import { errorMessage, qs, setBusy, showAlert, showToast } from './ui.js';
-import { initLobby } from './lobby.js';
-import { initGame } from './game.js';
-import { initPages } from './pages.js';
-import { initI18n, localizedUrl, t } from './i18n.js';
-import { clearSession, savedSession, saveSession } from './session.js';
+import { SocketClient } from 'pyx/socket';
+import { errorMessage, qs, setBusy, showAlert, showToast } from 'pyx/ui';
+import { initLobby } from 'pyx/lobby';
+import { initGame } from 'pyx/game';
+import { initPages } from 'pyx/pages';
+import { initI18n, localizedUrl, t } from 'pyx/i18n';
+import { clearSession, savedSession, saveSession } from 'pyx/session';
 
 const state = {
   config: {},

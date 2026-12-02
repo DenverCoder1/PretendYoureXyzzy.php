@@ -1,5 +1,5 @@
-import { element, errorMessage, formatNumber, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
-import { localizedUrl, t } from './i18n.js';
+import { element, errorMessage, formatNumber, qs, renderCard, setBusy, showAlert, showToast } from 'pyx/ui';
+import { localizedUrl, t } from 'pyx/i18n';
 
 async function loadCardSets() {
   const response = await fetch('/api/cardsets.php', { credentials: 'same-origin', headers: { Accept: 'application/json' } });

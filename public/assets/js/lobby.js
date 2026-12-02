@@ -1,5 +1,5 @@
-import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from './ui.js';
-import { localizedUrl, t } from './i18n.js';
+import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from 'pyx/ui';
+import { localizedUrl, t } from 'pyx/i18n';
 
 function gameStateLabel(state) {
   return state === 'l' ? t('notStarted') : t('inProgress');

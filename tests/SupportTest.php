@@ -23,6 +23,27 @@ use Workerman\Connection\TcpConnection;
 
 final class SupportTest extends TestCase
 {
+    public function testAssetUrlsAreContentVersioned(): void
+    {
+        $root = sys_get_temp_dir() . '/pyx-assets-' . bin2hex(random_bytes(6));
+        self::assertTrue(mkdir($root . '/assets', 0777, true));
+        file_put_contents($root . '/assets/app.css', 'body { color: navy; }');
+        require_once dirname(__DIR__) . '/views/components/assets.php';
+
+        try {
+            self::assertSame(
+                '/assets/app.css?v=' . substr(hash('sha256', 'body { color: navy; }'), 0, 12),
+                pyxAssetUrl('/assets/app.css', $root)
+            );
+            $this->expectException(\RuntimeException::class);
+            pyxAssetUrl('/assets/missing.css', $root);
+        } finally {
+            unlink($root . '/assets/app.css');
+            rmdir($root . '/assets');
+            rmdir($root);
+        }
+    }
+
     public function testClientIpUsesOnlyTheUntrustedEndOfForwardedChain(): void
     {
         self::assertSame(

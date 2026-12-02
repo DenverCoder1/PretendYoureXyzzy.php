@@ -1,4 +1,5 @@
 /vendor/
+/.env
 /.env.local
 /.env.admin
 /storage/decks/*.json

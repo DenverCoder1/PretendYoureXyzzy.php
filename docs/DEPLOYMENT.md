@@ -276,6 +276,10 @@ sudo systemctl restart pyx
 sudo systemctl reload php8.4-fpm
 ```
 
+Static CSS and JavaScript URLs are versioned from their contents. The refreshed
+HTML therefore points browsers and CDNs at the new assets automatically; do not
+purge the CDN or ask players to hard-refresh after an update.
+
 Restarting PYX ends all games and sessions. Never use Workerman's reload command.
 
 ## 16. Rollback
