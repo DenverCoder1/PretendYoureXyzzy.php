@@ -46,10 +46,40 @@ const ERROR_MESSAGES = {
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const emojiPattern = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3)/u;
+const letterPattern = /\p{Letter}/u;
+const rtlLetterPattern = /[\p{Script=Adlam}\p{Script=Arabic}\p{Script=Avestan}\p{Script=Hanifi_Rohingya}\p{Script=Hebrew}\p{Script=Imperial_Aramaic}\p{Script=Inscriptional_Pahlavi}\p{Script=Inscriptional_Parthian}\p{Script=Kharoshthi}\p{Script=Manichaean}\p{Script=Mandaic}\p{Script=Mende_Kikakui}\p{Script=Nabataean}\p{Script=Nko}\p{Script=Old_North_Arabian}\p{Script=Old_South_Arabian}\p{Script=Palmyrene}\p{Script=Phoenician}\p{Script=Psalter_Pahlavi}\p{Script=Samaritan}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Yezidi}]/u;
+let automaticDirectionSupported;
 
 function isSingleEmoji(value) {
   const segments = graphemeSegmenter.segment(value);
   return [...segments].length === 1 && emojiPattern.test(value);
+}
+
+function inferTextDirection(value) {
+  for (const character of String(value)) {
+    if (letterPattern.test(character)) return rtlLetterPattern.test(character) ? 'rtl' : 'ltr';
+  }
+  return 'auto';
+}
+
+function supportsAutomaticDirection() {
+  if (!document.body || typeof getComputedStyle !== 'function') return false;
+  const documentIsRtl = document.documentElement.dir === 'rtl';
+  const probe = element('span', {
+    text: documentIsRtl ? 'A' : 'א',
+    attributes: { dir: 'auto' }
+  });
+  probe.style.position = 'absolute';
+  probe.style.visibility = 'hidden';
+  document.body.append(probe);
+  const direction = getComputedStyle(probe).direction;
+  probe.remove();
+  return direction === (documentIsRtl ? 'ltr' : 'rtl');
+}
+
+function textDirection(value) {
+  automaticDirectionSupported ??= supportsAutomaticDirection();
+  return automaticDirectionSupported ? 'auto' : inferTextDirection(value);
 }
 
 export function errorMessage(error) {
@@ -235,7 +265,7 @@ export function renderCard(card, { black = false, back = false, interactive = fa
   });
   let text = decodeHtmlEntities(back ? backText : card?.T ?? card?.text);
   if (black && !back) text = text.replace(/_+/g, '________');
-  node.append(element('span', { text }));
+  node.append(element('span', { text, attributes: { dir: textDirection(text) } }));
   if (!back) {
     const meta = [];
     if (black) {
