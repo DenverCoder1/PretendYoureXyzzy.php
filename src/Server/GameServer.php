@@ -654,26 +654,6 @@ final class GameServer
                 $this->cardSets[$this->integer($data, "deckId")] ??
                 throw new PyxException(ErrorCode::CustomSetCannotFind);
         } elseif (
-            isset($data["code"]) &&
-            is_string($data["code"]) &&
-            \Pyx\Deck\Code::isValid($data["code"])
-        ) {
-            $matches = array_values(
-                array_filter(
-                    $this->cardSets,
-                    static fn(CardSet $set): bool => mb_strtolower(
-                        $set->code,
-                        "UTF-8",
-                    ) === mb_strtolower($data["code"], "UTF-8"),
-                ),
-            );
-            if (count($matches) > 1) {
-                throw new PyxException(ErrorCode::AmbiguousCode);
-            }
-            $deck =
-                $matches[0] ??
-                throw new PyxException(ErrorCode::CustomSetCannotFind);
-        } elseif (
             isset($data["deckToken"]) &&
             is_string($data["deckToken"]) &&
             preg_match('/^[a-f0-9]{64}$/', $data["deckToken"])

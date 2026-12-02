@@ -91,9 +91,12 @@ require dirname(__DIR__) . "/views/components/navigation.php";
           ) ?><span data-i18n="gameCardSets">Game card sets</span></h2><p class="text-body-secondary" id="game-decks-readonly-note" data-i18n="hostCanEditCardSets" hidden>Only the host can add or remove card sets.</p><div id="deck-alert"></div>
           <ul class="list-group mb-3" id="game-decks"></ul>
           <div id="deck-management-controls">
-            <label class="form-label" for="add-deck-code" data-i18n="cardSetCode">Card set code</label>
+            <label class="form-label" for="add-core-deck" data-i18n="coreCardSet">Core card set</label>
             <form class="input-group" id="add-deck-form">
-              <input class="form-control" id="add-deck-code" name="code" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
+              <select class="form-select" id="add-core-deck" name="deckId" required>
+                <option value="" disabled selected data-i18n="selectCoreCardSet">Select a core card set</option>
+              </select>
+              <button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
             </form>
             <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
               <form class="mt-3" id="add-custom-deck-form">

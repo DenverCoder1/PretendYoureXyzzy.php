@@ -37,7 +37,7 @@ vendor/bin/phpunit
 
 The daemon intentionally owns all live state in one process. Restarting it ends every session and game. See [the production deployment guide](docs/DEPLOYMENT.md).
 
-Hosts can add card sets by code in the game lobby. A matching built-in set is used first; if none exists, the server looks up an alphanumeric code on crcast. crcast lookups require custom decks to be enabled and both crcast API URLs to match `ALLOWED_DECK_URLS`. Built-in codes must be unambiguous; resolve duplicate codes in the database before using them here.
+Hosts can add internal card sets from a dropdown in the game lobby. Custom deck forms provide separate CrCast and ManyDecks code tabs to avoid collisions. These lookups require custom decks to be enabled and the corresponding API URLs to match `ALLOWED_DECK_URLS`. CrCast uses separate metadata and card URLs; ManyDecks uses `https://decks.rereadgames.com/api/decks/{code}`.
 
 To run the formatter, install prettier, @prettier/plugin-php with npm or yarn, and then use the command below.
 

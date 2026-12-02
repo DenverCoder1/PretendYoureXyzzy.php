@@ -2,7 +2,6 @@ import { locale, t, translationKey } from "pyx/i18n";
 
 const ERROR_MESSAGES = {
   ad: "errorAccessDenied",
-  ambc: "errorAmbiguousCode",
   as: "errorAlreadyStarted",
   aS: "errorAlreadyStopped",
   bo: "errorBadOp",
@@ -172,11 +171,14 @@ export function customDeckPayload(form) {
   const field =
     source === "json"
       ? form.elements.json
-      : source === "code"
-        ? form.elements.code
+      : source === "crcast" || source === "manydecks"
+        ? activePanel.querySelector('[name="code"]')
         : form.elements.url;
   const value = field?.value.trim() ?? "";
-  return value ? { [source]: value } : null;
+  if (!value) return null;
+  return source === "crcast" || source === "manydecks"
+    ? { code: value, source }
+    : { [source]: value };
 }
 
 export function showToast(message, type = "primary") {

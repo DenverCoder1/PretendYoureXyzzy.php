@@ -40,6 +40,7 @@ export async function initGame({ socket, state: appState }) {
   let timerEndsAt = 0;
   let blankQueue = [];
   let blankTexts = {};
+  let coreDecks = [];
   const deckList = qs("#game-decks");
   const gameShell = qs(".game-shell");
   const gameStage = qs("#game-stage");
@@ -577,6 +578,7 @@ export async function initGame({ socket, state: appState }) {
   function renderDecks() {
     deckList.replaceChildren();
     const names = info.cardSets ?? info.ccs ?? [];
+    renderCoreDeckOptions(names);
     if (!names.length) {
       deckList.append(
         element("li", {
@@ -617,6 +619,39 @@ export async function initGame({ socket, state: appState }) {
     }
   }
 
+  function renderCoreDeckOptions(selectedDecks) {
+    const select = qs("#add-core-deck");
+    if (!select) return;
+    const selectedIds = new Set(
+      selectedDecks.map((deck) => Number(deck.id ?? deck)),
+    );
+    const previousValue = select.value;
+    const availableDecks = coreDecks.filter(
+      (deck) => !selectedIds.has(Number(deck.id)),
+    );
+    select.replaceChildren(
+      element("option", {
+        text: t(
+          availableDecks.length
+            ? "selectCoreCardSet"
+            : "noCoreCardSetsAvailable",
+        ),
+        attributes: { value: "", disabled: "", selected: "" },
+      }),
+      ...availableDecks.map((deck) =>
+        element("option", {
+          text: deck.name,
+          attributes: { value: deck.id },
+        }),
+      ),
+    );
+    if (availableDecks.some((deck) => String(deck.id) === previousValue))
+      select.value = previousValue;
+    select.disabled = !availableDecks.length || !isHost();
+    const submit = select.form?.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = select.disabled;
+  }
+
   function startTimer(milliseconds) {
     window.clearInterval(timerInterval);
     const display = qs("#round-timer");
@@ -647,6 +682,11 @@ export async function initGame({ socket, state: appState }) {
     renderDecks();
   }
 
+  async function loadCoreDecks() {
+    coreDecks = await socket.request("deck:list");
+    renderDecks();
+  }
+
   async function refreshCards() {
     cards = await socket.request("game:cards", { gameId });
     renderBlackCard();
@@ -668,7 +708,12 @@ export async function initGame({ socket, state: appState }) {
 
   async function refresh() {
     try {
-      await Promise.all([refreshInfo(), refreshCards(), refreshScores()]);
+      await Promise.all([
+        refreshInfo(),
+        refreshCards(),
+        refreshScores(),
+        loadCoreDecks(),
+      ]);
       renderHeader();
       renderScores();
       renderBlackCard();
@@ -738,30 +783,11 @@ export async function initGame({ socket, state: appState }) {
     const form = event.currentTarget;
     setBusy(form, true);
     try {
-      const code = form.elements.code.value.trim();
-      let deck;
-      try {
-        deck = await socket.request("deck:add", { gameId, code });
-      } catch (error) {
-        if (error?.error !== "cscf") throw error;
-        const response = await fetch("/api/decks.php", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({ code }),
-        });
-        const body = await response.json();
-        if (!response.ok || body.ok === false) throw body;
-        deck = await socket.request("deck:add", {
-          gameId,
-          deckToken: body.deckToken,
-        });
-      }
+      const deck = await socket.request("deck:add", {
+        gameId,
+        deckId: Number(form.elements.deckId.value),
+      });
       await refreshInfo();
-      form.reset();
       showAlert(
         qs("#deck-alert"),
         t("deckAdded", { name: deck.name }),
@@ -771,6 +797,7 @@ export async function initGame({ socket, state: appState }) {
       showAlert(qs("#deck-alert"), errorMessage(error));
     } finally {
       setBusy(form, false);
+      renderDecks();
     }
   });
 

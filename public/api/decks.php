@@ -28,6 +28,14 @@ if (!$config->bool("CUSTOM_DECKS_ENABLED", true)) {
 }
 
 $body = Http::jsonBody();
+$codeSource = $body["source"] ?? "crcast";
+if (
+    isset($body["code"]) &&
+    (!is_string($codeSource) ||
+        !in_array($codeSource, ["crcast", "manydecks"], true))
+) {
+    Http::json(["ok" => false, "error" => ErrorCode::BadRequest->value], 422);
+}
 $ip = $_SERVER["REMOTE_ADDR"] ?? "unknown";
 $rateKey = sha1($ip);
 $rateFile = dirname(__DIR__, 2) . "/storage/run/deck-rate-" . $rateKey;
@@ -54,7 +62,8 @@ $source =
         : (isset($body["json"]) && is_string($body["json"])
             ? "json:" . hash("sha256", $body["json"])
             : (isset($body["code"]) && is_string($body["code"])
-                ? "crcast:" . strtoupper($body["code"])
+                ? ($codeSource === "manydecks" ? "manydecks:" : "crcast:") .
+                    strtoupper($body["code"])
                 : ""));
 $cachePath =
     $source === ""
@@ -97,7 +106,9 @@ try {
             : (isset($body["json"]) && is_string($body["json"])
                 ? DeckLoader::normalize($body["json"])
                 : (isset($body["code"]) && is_string($body["code"])
-                    ? DeckLoader::fetchCrcast($body["code"], $config)
+                    ? ($codeSource === "manydecks"
+                        ? DeckLoader::fetchManyDecks($body["code"], $config)
+                        : DeckLoader::fetchCrcast($body["code"], $config))
                     : throw new InvalidArgumentException()));
     if (
         strlen(json_encode($normalized, JSON_UNESCAPED_UNICODE) ?: "") >

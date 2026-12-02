@@ -20,7 +20,10 @@ $fieldPrefix = htmlspecialchars(
 <div data-deck-source-tabs>
     <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" role="tablist" aria-label="Custom deck source" data-i18n-aria="customDeckSource">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="<?= $fieldPrefix ?>-code-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-code-panel" data-deck-source-tab="code" aria-controls="<?= $fieldPrefix ?>-code-panel" aria-selected="true" tabindex="0" data-i18n="crcastCodeTab">crcast.cc</button>
+            <button class="nav-link active" id="<?= $fieldPrefix ?>-crcast-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-crcast-panel" data-deck-source-tab="crcast" aria-controls="<?= $fieldPrefix ?>-crcast-panel" aria-selected="true" tabindex="0" data-i18n="crcastCodeTab">CrCast</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="<?= $fieldPrefix ?>-manydecks-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-manydecks-panel" data-deck-source-tab="manydecks" aria-controls="<?= $fieldPrefix ?>-manydecks-panel" aria-selected="false" tabindex="-1" data-i18n="manyDecksCodeTab">ManyDecks</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="<?= $fieldPrefix ?>-url-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-url-panel" data-deck-source-tab="url" data-feature="custom-deck-url" aria-controls="<?= $fieldPrefix ?>-url-panel" aria-selected="false" tabindex="-1" data-i18n="deckJsonUrlTab">JSON URL</button>
@@ -30,12 +33,19 @@ $fieldPrefix = htmlspecialchars(
         </li>
     </ul>
     <div class="tab-content">
-        <div class="tab-pane fade show active" id="<?= $fieldPrefix ?>-code-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-code-tab" data-deck-source="code">
+        <div class="tab-pane fade show active" id="<?= $fieldPrefix ?>-crcast-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-crcast-tab" data-deck-source="crcast">
             <label class="form-label" for="<?= $fieldPrefix ?>-crcast-code">
                 <span data-i18n="crcastCode">CrCast code</span>
                 (<a href="https://cast.clrtd.com/" target="_blank" rel="noopener noreferrer">cast.clrtd.com</a>)
             </label>
             <input class="form-control" id="<?= $fieldPrefix ?>-crcast-code" name="code" type="text" maxlength="20" pattern="[A-Za-z0-9]{1,20}" placeholder="KWRQ0" autocapitalize="characters" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="tab-pane fade" id="<?= $fieldPrefix ?>-manydecks-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-manydecks-tab" data-deck-source="manydecks">
+            <label class="form-label" for="<?= $fieldPrefix ?>-manydecks-code">
+                <span data-i18n="manyDecksCode">ManyDecks code</span>
+                (<a href="https://decks.rereadgames.com/" target="_blank" rel="noopener noreferrer">decks.rereadgames.com</a>)
+            </label>
+            <input class="form-control" id="<?= $fieldPrefix ?>-manydecks-code" name="code" type="text" maxlength="20" pattern="[A-Za-z0-9]{1,20}" placeholder="GR45Z" autocapitalize="characters" autocorrect="off" spellcheck="false">
         </div>
         <div class="tab-pane fade" id="<?= $fieldPrefix ?>-url-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-url-tab" data-deck-source="url" data-feature="custom-deck-url">
             <label class="form-label" for="<?= $fieldPrefix ?>-url" data-i18n="deckJsonUrl">Deck JSON URL</label>

@@ -168,7 +168,90 @@ final class SupportTest extends TestCase
         }
     }
 
-    public function testAddingBuiltInDeckByCodeAndHandlingAmbiguity(): void
+    public function testManyDecksCardsAreNormalized(): void
+    {
+        $deck = DeckLoader::normalizeManyDecks("gr45z", [
+            "name" => "ManyDecks Example",
+            "calls" => [
+                [["Why is ", [], "?"]],
+                [["Choose ", [], " and ", []], ["Then wait."]],
+            ],
+            "responses" => ["Tea &amp; biscuits"],
+        ]);
+
+        self::assertSame("GR45Z", $deck["code"]);
+        self::assertSame("ManyDecks Example", $deck["name"]);
+        self::assertSame(["Why is ", "?"], $deck["calls"][0]["text"]);
+        self::assertSame(
+            ["Choose ", " and ", "\nThen wait."],
+            $deck["calls"][1]["text"],
+        );
+        self::assertSame([["text" => ["Tea & biscuits"]]], $deck["responses"]);
+    }
+
+    public function testManyDecksUrlsExposeTheirCode(): void
+    {
+        $parse = new \ReflectionMethod(
+            DeckLoader::class,
+            "manyDecksCodeFromUrl",
+        );
+
+        self::assertSame(
+            "GR45Z",
+            $parse->invoke(
+                null,
+                "https://decks.rereadgames.com/api/decks/GR45Z",
+            ),
+        );
+        self::assertSame(
+            "GR45Z",
+            $parse->invoke(
+                null,
+                "https://decks.rereadgames.com/api/decks/GR45Z/",
+            ),
+        );
+        self::assertNull(
+            $parse->invoke(
+                null,
+                "https://decks.rereadgames.com/api/decks/GR45Z/cards",
+            ),
+        );
+        self::assertNull(
+            $parse->invoke(
+                null,
+                "https://decks.rereadgames.com/api/decks/GR45Z?download=1",
+            ),
+        );
+    }
+
+    public function testManyDecksRejectsInvalidCardShapes(): void
+    {
+        foreach (
+            [
+                ["name" => "Missing cards", "calls" => []],
+                [
+                    "name" => "Bad call",
+                    "calls" => [[["Text", "not a placeholder", 1]]],
+                    "responses" => [],
+                ],
+                [
+                    "name" => "Bad response",
+                    "calls" => [],
+                    "responses" => [["not", "a string"]],
+                ],
+            ]
+            as $deck
+        ) {
+            try {
+                DeckLoader::normalizeManyDecks("GR45Z", $deck);
+                self::fail("Invalid ManyDecks response was accepted.");
+            } catch (\InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+    public function testAddingBuiltInDeckById(): void
     {
         $server = new GameServer(
             Config::load(dirname(__DIR__), false),
@@ -201,26 +284,22 @@ final class SupportTest extends TestCase
         );
         $add = new \ReflectionMethod($server, "addDeck");
 
-        $result = $add->invoke($server, $game, $session, ["code" => "kwrq0"]);
+        $result = $add->invoke($server, $game, $session, ["deckId" => 1]);
         self::assertSame(1, $result["id"]);
         self::assertSame([1], $game->options()->cardSetIds);
 
         try {
-            $add->invoke($server, $game, $session, ["code" => "MISSING"]);
-            self::fail("Missing code was accepted.");
+            $add->invoke($server, $game, $session, ["code" => "KWRQ0"]);
+            self::fail("Code lookup was accepted.");
         } catch (PyxException $error) {
-            self::assertSame(ErrorCode::CustomSetCannotFind, $error->error);
+            self::assertSame(ErrorCode::BadRequest, $error->error);
         }
 
-        $sets->setValue($server, [
-            1 => new CardSet(1, "First", "", "KWRQ0", [], []),
-            2 => new CardSet(2, "Second", "", "kwrq0", [], []),
-        ]);
         try {
-            $add->invoke($server, $game, $session, ["code" => "KWRQ0"]);
-            self::fail("Ambiguous code was accepted.");
+            $add->invoke($server, $game, $session, ["deckId" => 999]);
+            self::fail("Missing deck ID was accepted.");
         } catch (PyxException $error) {
-            self::assertSame(ErrorCode::AmbiguousCode, $error->error);
+            self::assertSame(ErrorCode::CustomSetCannotFind, $error->error);
         }
         self::assertSame([1], $game->options()->cardSetIds);
     }

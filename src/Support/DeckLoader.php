@@ -120,6 +120,10 @@ final class DeckLoader
         if ($code !== null) {
             return self::fetchCrcast($code, $config);
         }
+        $code = self::manyDecksCodeFromUrl($url);
+        if ($code !== null) {
+            return self::fetchManyDecks($code, $config);
+        }
         return self::normalize(self::fetchBody($url, $config));
     }
 
@@ -141,6 +145,34 @@ final class DeckLoader
         if (
             preg_match(
                 "#\A/v1/cc/decks/([A-Za-z0-9]{1,20})(?:/cards)?/?\z#",
+                (string) ($parts["path"] ?? ""),
+                $matches,
+            ) !== 1
+        ) {
+            return null;
+        }
+        return $matches[1];
+    }
+
+    private static function manyDecksCodeFromUrl(string $url): ?string
+    {
+        $parts = parse_url($url);
+        if (
+            !is_array($parts) ||
+            strtolower((string) ($parts["scheme"] ?? "")) !== "https" ||
+            strtolower((string) ($parts["host"] ?? "")) !==
+                "decks.rereadgames.com" ||
+            isset($parts["user"]) ||
+            isset($parts["pass"]) ||
+            isset($parts["query"]) ||
+            isset($parts["fragment"]) ||
+            isset($parts["port"])
+        ) {
+            return null;
+        }
+        if (
+            preg_match(
+                "#\A/api/decks/([A-Za-z0-9]{1,20})/?\z#",
                 (string) ($parts["path"] ?? ""),
                 $matches,
             ) !== 1
@@ -202,6 +234,94 @@ final class DeckLoader
                     "code" => $crcastCode,
                     "calls" => $cards["calls"],
                     "responses" => $cards["responses"],
+                ],
+                JSON_THROW_ON_ERROR,
+            ),
+        );
+    }
+
+    /** @return array<string,mixed> */
+    public static function fetchManyDecks(string $code, Config $config): array
+    {
+        if (preg_match("/\A[A-Za-z0-9]{1,20}\z/", $code) !== 1) {
+            throw new \InvalidArgumentException("Invalid ManyDecks code.");
+        }
+        $deck = json_decode(
+            self::fetchBody(
+                "https://decks.rereadgames.com/api/decks/" .
+                    rawurlencode($code),
+                $config,
+            ),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+        return self::normalizeManyDecks($code, $deck);
+    }
+
+    /** @return array<string,mixed> */
+    public static function normalizeManyDecks(string $code, mixed $deck): array
+    {
+        if (
+            !is_array($deck) ||
+            !isset($deck["name"], $deck["calls"], $deck["responses"]) ||
+            !is_array($deck["calls"]) ||
+            !is_array($deck["responses"])
+        ) {
+            throw new \InvalidArgumentException(
+                "Invalid ManyDecks deck response.",
+            );
+        }
+
+        $calls = [];
+        foreach ($deck["calls"] as $call) {
+            if (!is_array($call) || !array_is_list($call)) {
+                throw new \InvalidArgumentException(
+                    "Invalid ManyDecks black card.",
+                );
+            }
+            $parts = [""];
+            foreach ($call as $lineIndex => $line) {
+                if (!is_array($line) || !array_is_list($line)) {
+                    throw new \InvalidArgumentException(
+                        "Invalid ManyDecks card line.",
+                    );
+                }
+                if ($lineIndex > 0) {
+                    $parts[array_key_last($parts)] .= "\n";
+                }
+                foreach ($line as $segment) {
+                    if (is_string($segment)) {
+                        $parts[array_key_last($parts)] .= $segment;
+                    } elseif (is_array($segment) && $segment === []) {
+                        $parts[] = "";
+                    } else {
+                        throw new \InvalidArgumentException(
+                            "Invalid ManyDecks card segment.",
+                        );
+                    }
+                }
+            }
+            $calls[] = ["text" => $parts];
+        }
+
+        $responses = [];
+        foreach ($deck["responses"] as $response) {
+            if (!is_string($response) || $response === "") {
+                throw new \InvalidArgumentException(
+                    "Invalid ManyDecks white card.",
+                );
+            }
+            $responses[] = ["text" => [$response]];
+        }
+
+        return self::normalize(
+            json_encode(
+                [
+                    "name" => $deck["name"],
+                    "code" => strtoupper($code),
+                    "calls" => $calls,
+                    "responses" => $responses,
                 ],
                 JSON_THROW_ON_ERROR,
             ),

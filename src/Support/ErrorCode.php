@@ -6,7 +6,6 @@ namespace Pyx\Support;
 enum ErrorCode: string
 {
     case AccessDenied = "ad";
-    case AmbiguousCode = "ambc";
     case AlreadyStarted = "as";
     case AlreadyStopped = "aS";
     case BadOp = "bo";
