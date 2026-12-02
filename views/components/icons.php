@@ -41,6 +41,14 @@ function getIcon(string $name, string $size = '1em'): string
     return formatIcon($svg, $size, $directional);
 }
 
+/**
+ * Formats an SVG icon with the specified size and optional directional class.
+ * 
+ * @param string $svg The SVG markup for the icon.
+ * @param string $size The size of the icon (default is '1em').
+ * @param bool $directional Whether to add the directional class (default is false).
+ * @return string The formatted SVG icon.
+ */
 function formatIcon(string $svg, string $size = '1em', bool $directional = false): string
 {
     $escapedSize = htmlspecialchars($size, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
