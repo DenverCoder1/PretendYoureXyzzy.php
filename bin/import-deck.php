@@ -5,7 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use Dotenv\Dotenv;
-use Pyx\Deck\Watermark;
+use Pyx\Deck\Code;
 use Pyx\Db\Connection;
 use Pyx\Support\DeckLoader;
 
@@ -22,8 +22,8 @@ foreach (['.env.local', '.env.admin'] as $file) {
 $get = static fn (string $key, string $default = ''): string => (string) ($_ENV[$key] ?? getenv($key) ?: $default);
 $json = file_get_contents($argv[1]);
 $deck = json_decode($json === false ? '' : $json, true, 512, JSON_THROW_ON_ERROR);
-if (!is_array($deck) || !isset($deck['name'], $deck['watermark'], $deck['calls'], $deck['responses'])
-    || !is_string($deck['watermark']) || !Watermark::isValid($deck['watermark'])) {
+if (!is_array($deck) || !isset($deck['name'], $deck['code'], $deck['calls'], $deck['responses'])
+    || !is_string($deck['code']) || !Code::isValid($deck['code'])) {
     throw new InvalidArgumentException('Invalid custom deck JSON.');
 }
 $base = in_array('--base', $argv, true);
@@ -36,12 +36,12 @@ foreach ($argv as $arg) {
 $pdo = Connection::open($get('DB_HOST'), (int) $get('DB_PORT', '3306'), $get('DB_NAME', 'pyx'), $get('DB_ADMIN_USER'), $get('DB_ADMIN_PASSWORD'), $get('DB_SSL_CA'));
 $pdo->beginTransaction();
 try {
-    $select = $pdo->prepare('SELECT id FROM card_sets WHERE name = ? AND watermark = ? FOR UPDATE');
-    $select->execute([$deck['name'], $deck['watermark']]);
+    $select = $pdo->prepare('SELECT id FROM card_sets WHERE name = ? AND code = ? FOR UPDATE');
+    $select->execute([$deck['name'], $deck['code']]);
     $id = $select->fetchColumn();
     if ($id === false) {
-        $insert = $pdo->prepare('INSERT INTO card_sets (name, description, watermark, weight, base_deck) VALUES (?, ?, ?, ?, ?)');
-        $insert->execute([$deck['name'], (string) ($deck['description'] ?? ''), $deck['watermark'], $weight, (int) $base]);
+        $insert = $pdo->prepare('INSERT INTO card_sets (name, description, code, weight, base_deck) VALUES (?, ?, ?, ?, ?)');
+        $insert->execute([$deck['name'], (string) ($deck['description'] ?? ''), $deck['code'], $weight, (int) $base]);
         $id = (int) $pdo->lastInsertId();
     } else {
         $id = (int) $id;

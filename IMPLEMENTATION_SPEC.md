@@ -265,7 +265,7 @@ Failing to meet these thresholds returns `NOT_ENOUGH_CARDS`.
   - `id` (positive integer for built-in decks)
   - `name`
   - `description`
-  - `watermark` (1–20 Unicode characters: letters, spaces, or punctuation, shown on cards)
+  - `code` (1–20 Unicode characters: letters, spaces, or punctuation, shown on cards)
   - `blackCardsInDeck` count
   - `whiteCardsInDeck` count
   - `isBaseDeck` boolean (base/starter decks)
@@ -311,7 +311,7 @@ Custom decks use **negative IDs** internally (to distinguish from DB decks). The
 The JSON must include:
 - `name` (non-empty string)
 - `description` (string, may be empty)
-- `watermark`: **1 to 20 characters**, containing only letters, spaces, or punctuation in any language (e.g., `"My Deck!"`, `"我的卡组"`)
+- `code`: **1 to 20 characters**, containing only letters, spaces, or punctuation in any language (e.g., `"My Deck!"`, `"我的卡组"`)
 
 See [Section 19](#19-custom-deck-json-format) for the full JSON format.
 
@@ -329,14 +329,14 @@ Each black card has:
 - `text`: prompt text with `_` (underscore) as blank placeholders
 - `pick`: number of white cards a player must play (1, 2, or 3)
 - `draw`: number of extra white cards dealt to each player for this round (`pick - 1`, capped; 0 for PICK 1)
-- `watermark`: deck identifier shown on card
+- `code`: deck identifier shown on card
 
 ### White Cards
 
 Each white card has:
 - `id`: unique integer
 - `text`: response text (HTML-safe)
-- `watermark`: deck identifier
+- `code`: deck identifier
 - `isWriteIn`: boolean; `true` for blank cards that require player-entered text
 
 ### Blank (Write-In) Cards
@@ -701,7 +701,7 @@ A small class, with no dependencies, that provides:
 | `game:scores` | `gameId` | Get current scores and statuses |
 | `game:play` | `gameId`, `cardId`, `cardText?` | Play a white card |
 | `game:judge` | `gameId`, `cardId` | Judge selects winning card |
-| `deck:add` | `gameId`, `deckId?`, `watermark?`, `deckToken?` | Add a built-in card set by ID or watermark, or a custom set by token |
+| `deck:add` | `gameId`, `deckId?`, `code?`, `deckToken?` | Add a built-in card set by ID or code, or a custom set by token |
 | `deck:remove` | `gameId`, `deckId` | Remove a card set from a game |
 | `deck:list` | — | List all available built-in card sets |
 | `server:stats` | — | Users, games, uptime, memory use (admin only) |
@@ -823,15 +823,15 @@ CREATE TABLE IF NOT EXISTS card_sets (
   id          INT          NOT NULL AUTO_INCREMENT,
   name        VARCHAR(255) NOT NULL,
   description TEXT         NOT NULL DEFAULT (''),
-  watermark   VARCHAR(20)  NOT NULL,
+  code   VARCHAR(20)  NOT NULL,
   weight      INT          NOT NULL DEFAULT 0,
   base_deck   BOOLEAN      NOT NULL DEFAULT FALSE,
   active      BOOLEAN      NOT NULL DEFAULT TRUE,
   PRIMARY KEY (id),
-  UNIQUE KEY card_sets_name_watermark (name, watermark)
+  UNIQUE KEY card_sets_name_code (name, code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-ALTER TABLE card_sets MODIFY COLUMN watermark VARCHAR(20) NOT NULL;
+ALTER TABLE card_sets MODIFY COLUMN code VARCHAR(20) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS black_cards (
   id          INT  NOT NULL AUTO_INCREMENT,
@@ -871,7 +871,7 @@ The running application only reads card data, so it gets no write access. `pyx_a
 
 ### Seeding Card Data
 
-`php bin/import-deck.php deck.json [--base] [--weight=N]` imports a file in the [Section 19](#19-custom-deck-json-format) format into these tables inside one transaction. A deck with the same name and watermark is updated in place (its cards are replaced), never duplicated. Restart the daemon or run `admin:reloadCards` afterwards.
+`php bin/import-deck.php deck.json [--base] [--weight=N]` imports a file in the [Section 19](#19-custom-deck-json-format) format into these tables inside one transaction. A deck with the same name and code is updated in place (its cards are replaced), never duplicated. Restart the daemon or run `admin:reloadCards` afterwards.
 
 ### Connecting from PHP (`src/Db/Connection.php`)
 
@@ -955,7 +955,7 @@ Custom decks follow the **Cardcast JSON format** (compatible with the original P
 {
   "name": "My Custom Deck",
   "description": "A description of the deck.",
-  "watermark": "My Deck!",
+  "code": "My Deck!",
   "calls": [
     { "text": ["Why is ", " better than ", "?"] },
     { "text": ["I like my coffee like I like my ", "."] },
@@ -983,7 +983,7 @@ Example: `["Why is ", " better than ", "?"]` → PICK 2, rendered as "Why is ___
 - Each entry in `responses` is an object with a `text` array containing a **single string**.
 - Empty text entries are ignored.
 
-### Watermark Requirement
+### Code Requirement
 
 - Must contain **1 to 20 characters**, counted as Unicode code points.
 - Only letters, spaces, and punctuation are allowed, including letters from any language. Combining marks used by supported scripts are allowed.

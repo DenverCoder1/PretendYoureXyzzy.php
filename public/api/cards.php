@@ -35,7 +35,7 @@ try {
         $card += [
             'cid' => $card['id'],
             'T' => $card['text'],
-            'W' => $cardSet['watermark'],
+            'C' => $cardSet['code'],
             'type' => $kind,
         ];
         if ($kind === 'black') {

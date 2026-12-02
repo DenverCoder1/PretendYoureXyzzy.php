@@ -12,7 +12,7 @@ final readonly class CardSet
         public int $id,
         public string $name,
         public string $description,
-        public string $watermark,
+        public string $code,
         public array $blackCards,
         public array $whiteCards,
         public bool $isBaseDeck = false,
@@ -21,8 +21,8 @@ final readonly class CardSet
         if ($name === '') {
             throw new InvalidArgumentException('A card set name is required.');
         }
-        if (!Watermark::isValid($watermark)) {
-            throw new InvalidArgumentException('A card set watermark must contain 1 to 20 letters, numbers, spaces, or punctuation characters.');
+        if (!Code::isValid($code)) {
+            throw new InvalidArgumentException('A card set code must contain 1 to 20 letters, numbers, spaces, or punctuation characters.');
         }
         foreach ($blackCards as $card) {
             if (!$card instanceof BlackCard) {
@@ -36,14 +36,14 @@ final readonly class CardSet
         }
     }
 
-    /** @return array{id:int,name:string,description:string,watermark:string,blackCardsInDeck:int,whiteCardsInDeck:int,isBaseDeck:bool,weight:int} */
+    /** @return array{id:int,name:string,description:string,code:string,blackCardsInDeck:int,whiteCardsInDeck:int,isBaseDeck:bool,weight:int} */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'watermark' => $this->watermark,
+            'code' => $this->code,
             'blackCardsInDeck' => count($this->blackCards),
             'whiteCardsInDeck' => count($this->whiteCards),
             'isBaseDeck' => $this->isBaseDeck,

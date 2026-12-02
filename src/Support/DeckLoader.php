@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Pyx\Support;
 
-use Pyx\Deck\Watermark;
+use Pyx\Deck\Code;
 
 final class DeckLoader
 {
@@ -40,13 +40,13 @@ final class DeckLoader
     public static function normalize(string $raw): array
     {
         $input = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($input) || !isset($input['name'], $input['watermark'], $input['calls'], $input['responses'])) {
+        if (!is_array($input) || !isset($input['name'], $input['code'], $input['calls'], $input['responses'])) {
             throw new \InvalidArgumentException('Invalid deck shape.');
         }
         $name = trim((string) $input['name']);
         $description = (string) ($input['description'] ?? '');
-        $watermark = $input['watermark'];
-        if ($name === '' || !is_string($watermark) || !Watermark::isValid($watermark)
+        $code = $input['code'];
+        if ($name === '' || !is_string($code) || !Code::isValid($code)
             || !is_array($input['calls']) || !is_array($input['responses'])) {
             throw new \InvalidArgumentException('Invalid deck metadata.');
         }
@@ -80,7 +80,7 @@ final class DeckLoader
         return [
             'name' => self::cleanText($name),
             'description' => self::cleanText($description),
-            'watermark' => $watermark,
+            'code' => $code,
             'calls' => $calls,
             'responses' => $responses,
         ];
@@ -89,14 +89,14 @@ final class DeckLoader
     /** @return array<string,mixed> */
     public static function fetch(string $url, Config $config): array
     {
-        $watermark = self::crcastWatermarkFromUrl($url);
-        if ($watermark !== null) {
-            return self::fetchCrcast($watermark, $config);
+        $code = self::crcastCodeFromUrl($url);
+        if ($code !== null) {
+            return self::fetchCrcast($code, $config);
         }
         return self::normalize(self::fetchBody($url, $config));
     }
 
-    private static function crcastWatermarkFromUrl(string $url): ?string
+    private static function crcastCodeFromUrl(string $url): ?string
     {
         $parts = parse_url($url);
         if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
@@ -112,31 +112,32 @@ final class DeckLoader
     }
 
     /** @return array<string,mixed> */
-    public static function fetchCrcast(string $watermark, Config $config): array
+    public static function fetchCrcast(string $code, Config $config): array
     {
-        if (preg_match('/\A[A-Za-z0-9]{1,20}\z/', $watermark) !== 1) {
-            throw new \InvalidArgumentException('Invalid crcast watermark.');
+        if (preg_match('/\A[A-Za-z0-9]{1,20}\z/', $code) !== 1) {
+            throw new \InvalidArgumentException('Invalid crcast code.');
         }
-        $url = 'https://api.crcast.cc/v1/cc/decks/' . rawurlencode($watermark);
+        $url = 'https://api.crcast.cc/v1/cc/decks/' . rawurlencode($code);
         $metadata = json_decode(self::fetchBody($url, $config), true, 512, JSON_THROW_ON_ERROR);
         $cards = json_decode(self::fetchBody($url . '/cards', $config), true, 512, JSON_THROW_ON_ERROR);
-        return self::normalizeCrcast($watermark, $metadata, $cards);
+        return self::normalizeCrcast($code, $metadata, $cards);
     }
 
     /** @return array<string,mixed> */
-    public static function normalizeCrcast(string $watermark, mixed $metadata, mixed $cards): array
+    public static function normalizeCrcast(string $code, mixed $metadata, mixed $cards): array
     {
+        $crcastCode = is_array($metadata) ? ($metadata['code'] ?? $metadata['watermark'] ?? null) : null;
         if (!is_array($metadata) || !is_array($cards)
             || ($metadata['error'] ?? null) !== 0 || ($cards['error'] ?? null) !== 0
-            || !isset($metadata['watermark']) || !is_string($metadata['watermark'])
-            || strcasecmp($watermark, $metadata['watermark']) !== 0
+            || !is_string($crcastCode)
+            || strcasecmp($code, $crcastCode) !== 0
             || !isset($cards['calls'], $cards['responses'])) {
             throw new \InvalidArgumentException('Invalid crcast deck response.');
         }
         return self::normalize(json_encode([
             'name' => $metadata['name'] ?? null,
             'description' => $metadata['description'] ?? '',
-            'watermark' => $metadata['watermark'],
+            'code' => $crcastCode,
             'calls' => $cards['calls'],
             'responses' => $cards['responses'],
         ], JSON_THROW_ON_ERROR));

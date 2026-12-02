@@ -547,17 +547,17 @@ export async function initGame({ socket, state: appState }) {
     const form = event.currentTarget;
     setBusy(form, true);
     try {
-      const watermark = form.elements.watermark.value.trim();
+      const code = form.elements.code.value.trim();
       let deck;
       try {
-        deck = await socket.request('deck:add', { gameId, watermark });
+        deck = await socket.request('deck:add', { gameId, code });
       } catch (error) {
         if (error?.error !== 'cscf') throw error;
         const response = await fetch('/api/decks.php', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ watermark })
+          body: JSON.stringify({ code })
         });
         const body = await response.json();
         if (!response.ok || body.ok === false) throw body;

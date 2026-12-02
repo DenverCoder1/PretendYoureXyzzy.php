@@ -2,7 +2,7 @@ import { locale, t, translationKey } from './i18n.js';
 
 const ERROR_MESSAGES = {
   ad: 'errorAccessDenied',
-  ambw: 'errorAmbiguousWatermark',
+  ambc: 'errorAmbiguousCode',
   as: 'errorAlreadyStarted',
   aS: 'errorAlreadyStopped',
   bo: 'errorBadOp',
@@ -136,8 +136,8 @@ export function customDeckPayload(form) {
   const source = activePanel.dataset.deckSource;
   const field = source === 'json'
     ? form.elements.json
-    : source === 'watermark'
-      ? form.elements.watermark
+    : source === 'code'
+      ? form.elements.code
       : form.elements.url;
   const value = field?.value.trim() ?? '';
   return value ? { [source]: value } : null;
@@ -245,7 +245,7 @@ export function renderCard(card, { black = false, back = false, interactive = fa
       if (draw) meta.push(t('draw', { count: draw }));
     }
     if (meta.length) node.append(element('span', { className: 'small mt-3', text: meta.join(' · ') }));
-    node.append(element('span', { className: 'card-watermark mt-3', text: decodeHtmlEntities(card?.W ?? card?.watermark) }));
+    node.append(element('span', { className: 'card-code mt-3', text: decodeHtmlEntities(card?.C ?? card?.code) }));
   }
   return node;
 }

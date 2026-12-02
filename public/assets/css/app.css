@@ -545,7 +545,7 @@ button.playing-card:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-.card-watermark {
+.card-code {
   align-self: end;
   font-size: .7rem;
   font-weight: 700;

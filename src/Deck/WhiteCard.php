@@ -8,7 +8,7 @@ final readonly class WhiteCard
     public function __construct(
         public int $id,
         public string $text,
-        public string $watermark,
+        public string $code,
         public bool $isWriteIn = false,
     ) {
     }
@@ -19,21 +19,21 @@ final readonly class WhiteCard
             throw new \LogicException('Only write-in cards can be assigned custom text.');
         }
 
-        return new self($this->id, $text, $this->watermark, true);
+        return new self($this->id, $text, $this->code, true);
     }
 
     public function clearWriteIn(): self
     {
-        return $this->isWriteIn ? new self($this->id, '', $this->watermark, true) : $this;
+        return $this->isWriteIn ? new self($this->id, '', $this->code, true) : $this;
     }
 
-    /** @return array{cid:int,T:string,W:string,wi:bool} */
+    /** @return array{cid:int,T:string,C:string,wi:bool} */
     public function toArray(): array
     {
         return [
             'cid' => $this->id,
             'T' => $this->text,
-            'W' => $this->watermark,
+            'C' => $this->code,
             'wi' => $this->isWriteIn,
         ];
     }

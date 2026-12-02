@@ -21,18 +21,18 @@ final class CardLoader
             $cards = $repository->cardsInSet($id);
             $black = array_map(
                 static fn (array $card): BlackCard => new BlackCard(
-                    (int) $card['id'], (string) $card['text'], (int) $card['pick'], (int) $card['draw'], (string) $meta['watermark']
+                    (int) $card['id'], (string) $card['text'], (int) $card['pick'], (int) $card['draw'], (string) $meta['code']
                 ),
                 $cards['black']
             );
             $white = array_map(
                 static fn (array $card): WhiteCard => new WhiteCard(
-                    (int) $card['id'], (string) $card['text'], (string) $meta['watermark']
+                    (int) $card['id'], (string) $card['text'], (string) $meta['code']
                 ),
                 $cards['white']
             );
             $catalog[$id] = new CardSet(
-                $id, (string) $meta['name'], (string) $meta['description'], (string) $meta['watermark'],
+                $id, (string) $meta['name'], (string) $meta['description'], (string) $meta['code'],
                 $black, $white, (bool) $meta['baseDeck'], (int) $meta['weight']
             );
         }

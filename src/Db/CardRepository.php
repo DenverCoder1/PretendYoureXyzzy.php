@@ -14,7 +14,7 @@ final class CardRepository
     {
         $where = $includeInactive ? '' : ' WHERE active = 1';
         return $this->pdo->query(
-            "SELECT s.id, s.name, s.description, s.watermark, s.weight, s.base_deck AS baseDeck,\n"
+            "SELECT s.id, s.name, s.description, s.code, s.weight, s.base_deck AS baseDeck,\n"
             . "(SELECT COUNT(*) FROM black_cards b WHERE b.card_set_id = s.id) AS blackCardsInDeck,\n"
             . "(SELECT COUNT(*) FROM white_cards w WHERE w.card_set_id = s.id) AS whiteCardsInDeck\n"
             . "FROM card_sets s{$where} ORDER BY s.weight DESC, s.name"
@@ -26,7 +26,7 @@ final class CardRepository
     {
         $where = $includeInactive ? '' : ' AND active = 1';
         $statement = $this->pdo->prepare(
-            "SELECT s.id, s.name, s.description, s.watermark, s.weight, s.base_deck AS baseDeck,\n"
+            "SELECT s.id, s.name, s.description, s.code, s.weight, s.base_deck AS baseDeck,\n"
             . "(SELECT COUNT(*) FROM black_cards b WHERE b.card_set_id = s.id) AS blackCardsInDeck,\n"
             . "(SELECT COUNT(*) FROM white_cards w WHERE w.card_set_id = s.id) AS whiteCardsInDeck\n"
             . "FROM card_sets s WHERE s.id = ?{$where}"

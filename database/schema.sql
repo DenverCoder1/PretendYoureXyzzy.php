@@ -2,15 +2,15 @@ CREATE TABLE IF NOT EXISTS card_sets (
   id INT NOT NULL AUTO_INCREMENT,
   name VARCHAR(255) NOT NULL,
   description TEXT NOT NULL DEFAULT (''),
-  watermark VARCHAR(20) NOT NULL,
+  code VARCHAR(20) NOT NULL,
   weight INT NOT NULL DEFAULT 0,
   base_deck BOOLEAN NOT NULL DEFAULT FALSE,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   PRIMARY KEY (id),
-  UNIQUE KEY card_sets_name_watermark (name, watermark)
+  UNIQUE KEY card_sets_name_code (name, code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-ALTER TABLE card_sets MODIFY COLUMN watermark VARCHAR(20) NOT NULL;
+ALTER TABLE card_sets MODIFY COLUMN code VARCHAR(20) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS black_cards (
   id INT NOT NULL AUTO_INCREMENT,

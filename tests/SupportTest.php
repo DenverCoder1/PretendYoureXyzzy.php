@@ -51,14 +51,14 @@ final class SupportTest extends TestCase
             'responses' => [['text' => ['Tea &amp; biscuits']]],
         ]);
 
-        self::assertSame('KWRQ0', $deck['watermark']);
+        self::assertSame('KWRQ0', $deck['code']);
         self::assertSame([['text' => ['Why ', '?']]], $deck['calls']);
         self::assertSame([['text' => ['Tea & biscuits']]], $deck['responses']);
     }
 
-    public function testCrcastDeckAndCardsUrlsExposeTheirWatermark(): void
+    public function testCrcastDeckAndCardsUrlsExposeTheirCode(): void
     {
-        $parse = new \ReflectionMethod(DeckLoader::class, 'crcastWatermarkFromUrl');
+        $parse = new \ReflectionMethod(DeckLoader::class, 'crcastCodeFromUrl');
 
         self::assertSame(
             'KWRQ0',
@@ -76,12 +76,12 @@ final class SupportTest extends TestCase
         );
     }
 
-    public function testCrcastRejectsErrorsAndMismatchedWatermarks(): void
+    public function testCrcastRejectsErrorsAndMismatchedCodes(): void
     {
         foreach ([
             [['error' => 112], ['error' => 0, 'calls' => [], 'responses' => []]],
-            [['error' => 0, 'watermark' => 'OTHER'], ['error' => 0, 'calls' => [], 'responses' => []]],
-            [['error' => 0, 'watermark' => 'KWRQ0'], ['error' => 112]],
+            [['error' => 0, 'code' => 'OTHER'], ['error' => 0, 'calls' => [], 'responses' => []]],
+            [['error' => 0, 'code' => 'KWRQ0'], ['error' => 112]],
         ] as [$metadata, $cards]) {
             try {
                 DeckLoader::normalizeCrcast('KWRQ0', $metadata, $cards);
@@ -92,7 +92,7 @@ final class SupportTest extends TestCase
         }
     }
 
-    public function testAddingBuiltInDeckByWatermarkAndHandlingAmbiguity(): void
+    public function testAddingBuiltInDeckByCodeAndHandlingAmbiguity(): void
     {
         $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
         $sets = new \ReflectionProperty($server, 'cardSets');
@@ -104,13 +104,13 @@ final class SupportTest extends TestCase
         $session = new UserSession('Host', 'session', 'cookie', 'persistent', '', false, '127.0.0.1', time());
         $add = new \ReflectionMethod($server, 'addDeck');
 
-        $result = $add->invoke($server, $game, $session, ['watermark' => 'kwrq0']);
+        $result = $add->invoke($server, $game, $session, ['code' => 'kwrq0']);
         self::assertSame(1, $result['id']);
         self::assertSame([1], $game->options()->cardSetIds);
 
         try {
-            $add->invoke($server, $game, $session, ['watermark' => 'MISSING']);
-            self::fail('Missing watermark was accepted.');
+            $add->invoke($server, $game, $session, ['code' => 'MISSING']);
+            self::fail('Missing code was accepted.');
         } catch (PyxException $error) {
             self::assertSame(ErrorCode::CustomSetCannotFind, $error->error);
         }
@@ -120,20 +120,20 @@ final class SupportTest extends TestCase
             2 => new CardSet(2, 'Second', '', 'kwrq0', [], []),
         ]);
         try {
-            $add->invoke($server, $game, $session, ['watermark' => 'KWRQ0']);
-            self::fail('Ambiguous watermark was accepted.');
+            $add->invoke($server, $game, $session, ['code' => 'KWRQ0']);
+            self::fail('Ambiguous code was accepted.');
         } catch (PyxException $error) {
-            self::assertSame(ErrorCode::AmbiguousWatermark, $error->error);
+            self::assertSame(ErrorCode::AmbiguousCode, $error->error);
         }
         self::assertSame([1], $game->options()->cardSetIds);
     }
 
-    public function testNormalizeCleansCustomContentAndRejectsBadWatermarks(): void
+    public function testNormalizeCleansCustomContentAndRejectsBadCodes(): void
     {
         $deck = DeckLoader::normalize(json_encode([
             'name' => '<b>Deck</b>',
             'description' => '<script>alert(1)</script>',
-            'watermark' => 'My Deck!',
+            'code' => 'My Deck!',
             'calls' => [['text' => ['Prompt &quot;<x>&quot; _', '.']]],
             'responses' => [['text' => ['&lt;img src=x&gt;']]],
         ], JSON_THROW_ON_ERROR));
@@ -143,34 +143,34 @@ final class SupportTest extends TestCase
         self::assertSame('<img src=x>', $deck['responses'][0]['text'][0]);
     }
 
-    public function testNormalizeAcceptsMultilingualWatermarksUpToTwentyCharacters(): void
+    public function testNormalizeAcceptsMultilingualCodesUpToTwentyCharacters(): void
     {
-        foreach (['Café — Amis', '我的卡组', 'हिन्दी कार्ड!', 'KWRQ0'] as $watermark) {
+        foreach (['Café — Amis', '我的卡组', 'हिन्दी कार्ड!', 'KWRQ0'] as $code) {
             $deck = DeckLoader::normalize(json_encode([
                 'name' => 'International',
-                'watermark' => $watermark,
+                'code' => $code,
                 'calls' => [],
                 'responses' => [],
             ], JSON_THROW_ON_ERROR));
 
-            self::assertSame($watermark, $deck['watermark']);
+            self::assertSame($code, $deck['code']);
         }
     }
 
-    #[DataProvider('invalidWatermarks')]
-    public function testNormalizeRejectsInvalidWatermarks(string $watermark): void
+    #[DataProvider('invalidCodes')]
+    public function testNormalizeRejectsInvalidCodes(string $code): void
     {
         $this->expectException(\InvalidArgumentException::class);
         DeckLoader::normalize(json_encode([
             'name' => 'Bad',
-            'watermark' => $watermark,
+            'code' => $code,
             'calls' => [],
             'responses' => [],
         ], JSON_THROW_ON_ERROR));
     }
 
     /** @return list<array{string}> */
-    public static function invalidWatermarks(): array
+    public static function invalidCodes(): array
     {
         return [
             'empty' => [''],
@@ -180,7 +180,7 @@ final class SupportTest extends TestCase
         ];
     }
 
-    public function testCardSetEnforcesTheSameWatermarkRule(): void
+    public function testCardSetEnforcesTheSameCodeRule(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new CardSet(1, 'Bad', '', 'Deck! 💩', [], []);

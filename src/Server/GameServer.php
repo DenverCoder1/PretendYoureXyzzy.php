@@ -460,13 +460,13 @@ final class GameServer
     {
         if (isset($data['deckId'])) {
             $deck = $this->cardSets[$this->integer($data, 'deckId')] ?? throw new PyxException(ErrorCode::CustomSetCannotFind);
-        } elseif (isset($data['watermark']) && is_string($data['watermark']) && \Pyx\Deck\Watermark::isValid($data['watermark'])) {
+        } elseif (isset($data['code']) && is_string($data['code']) && \Pyx\Deck\Code::isValid($data['code'])) {
             $matches = array_values(array_filter(
                 $this->cardSets,
-                static fn (CardSet $set): bool => mb_strtolower($set->watermark, 'UTF-8') === mb_strtolower($data['watermark'], 'UTF-8'),
+                static fn (CardSet $set): bool => mb_strtolower($set->code, 'UTF-8') === mb_strtolower($data['code'], 'UTF-8'),
             ));
             if (count($matches) > 1) {
-                throw new PyxException(ErrorCode::AmbiguousWatermark);
+                throw new PyxException(ErrorCode::AmbiguousCode);
             }
             $deck = $matches[0] ?? throw new PyxException(ErrorCode::CustomSetCannotFind);
         } elseif (isset($data['deckToken']) && is_string($data['deckToken']) && preg_match('/^[a-f0-9]{64}$/', $data['deckToken'])) {
@@ -498,12 +498,12 @@ final class GameServer
             foreach ($data['calls'] as $call) {
                 $segments = $call['text'];
                 $pick = count($segments) - 1;
-                $black[] = new BlackCard($cardId--, \Pyx\Support\DeckLoader::callText($segments), $pick, max(0, $pick - 1), $data['watermark']);
+                $black[] = new BlackCard($cardId--, \Pyx\Support\DeckLoader::callText($segments), $pick, max(0, $pick - 1), $data['code']);
             }
             foreach ($data['responses'] as $response) {
-                $white[] = new WhiteCard($cardId--, $response['text'][0], $data['watermark']);
+                $white[] = new WhiteCard($cardId--, $response['text'][0], $data['code']);
             }
-            $set = new CardSet($id, $data['name'], $data['description'], $data['watermark'], $black, $white);
+            $set = new CardSet($id, $data['name'], $data['description'], $data['code'], $black, $white);
             $this->customDecks[$token] = ['expires' => (int) filemtime($path), 'id' => $id, 'set' => $set];
             return $set;
         } catch (\Throwable $error) {

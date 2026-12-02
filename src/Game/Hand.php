@@ -52,7 +52,7 @@ final class Hand
         return count($this->cards);
     }
 
-    /** @return list<array{cid:int,T:string,W:string,wi:bool}> */
+    /** @return list<array{cid:int,T:string,C:string,wi:bool}> */
     public function toArray(): array
     {
         return array_map(static fn (WhiteCard $card): array => $card->toArray(), $this->cards());

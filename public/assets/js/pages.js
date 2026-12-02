@@ -8,11 +8,11 @@ async function loadCardSets() {
   return Array.isArray(body) ? body : body.cardSets ?? body.data ?? [];
 }
 
-function watermarkBadge(watermark) {
+function codeBadge(code) {
   const label = element('span', { className: 'badge text-bg-secondary' });
   label.append(
     document.createTextNode(''),
-    element('bdi', { text: watermark })
+    element('bdi', { text: code })
   );
   return label;
 }
@@ -32,7 +32,7 @@ function initCardsets() {
       const content = element('div', { className: 'card-body d-flex flex-column' });
       const heading = element('div', { className: 'cardset-heading' });
       heading.append(element('h2', { className: 'h5 card-title text-break', text: set.name }));
-      if (set.watermark) heading.append(watermarkBadge(set.watermark));
+      if (set.code) heading.append(codeBadge(set.code));
       content.append(
         heading,
         element('p', { className: 'card-text text-body-secondary flex-grow-1', text: set.description || t('noDescription') }),
@@ -58,7 +58,7 @@ function initViewCards() {
   const params = new URLSearchParams(location.search);
   const cardSetId = Number(params.get('cardSetId') || 0);
   const title = qs('#cards-title');
-  const watermark = qs('#cards-watermark');
+  const code = qs('#cards-code');
   const kind = qs('#cards-kind');
   const previous = qs('#cards-previous');
   const next = qs('#cards-next');
@@ -77,7 +77,7 @@ function initViewCards() {
       if (!response.ok || body.ok === false) throw body;
       const cards = body.cards ?? body.data ?? [];
       title.textContent = body.cardSet?.name ?? t('cardSetNumber', { id: cardSetId });
-      watermark.replaceChildren(...(body.cardSet?.watermark ? [watermarkBadge(body.cardSet.watermark)] : []));
+      code.replaceChildren(...(body.cardSet?.code ? [codeBadge(body.cardSet.code)] : []));
       host.replaceChildren();
       for (const card of cards) host.append(renderCard(card, { black: kind.value === 'black' || card.type === 'black' || card.PK != null || card.pick != null }));
       pageLabel.textContent = t('pageNumber', { page });

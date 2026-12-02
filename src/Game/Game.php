@@ -430,13 +430,13 @@ final class Game
         return $scores;
     }
 
-    /** @return list<array{cid:int,T:string,W:string,wi:bool}> */
+    /** @return list<array{cid:int,T:string,C:string,wi:bool}> */
     public function hand(string $nickname): array
     {
         return $this->playerForAction($nickname)->hand->toArray();
     }
 
-    /** @return list<list<array{cid:int,T:string,W:string,wi:bool}>> */
+    /** @return list<list<array{cid:int,T:string,C:string,wi:bool}>> */
     public function revealedCardSets(): array
     {
         if ($this->state === GameState::ROUND_OVER) {

@@ -16,7 +16,7 @@ $fieldPrefix = htmlspecialchars((string) $customDeckFieldPrefix, ENT_QUOTES, 'UT
 <div data-deck-source-tabs>
     <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3" role="tablist" aria-label="Custom deck source" data-i18n-aria="customDeckSource">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="<?= $fieldPrefix ?>-watermark-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-watermark-panel" data-deck-source-tab="watermark" aria-controls="<?= $fieldPrefix ?>-watermark-panel" aria-selected="true" tabindex="0" data-i18n="crcastWatermarkTab">crcast.cc</button>
+            <button class="nav-link active" id="<?= $fieldPrefix ?>-code-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-code-panel" data-deck-source-tab="code" aria-controls="<?= $fieldPrefix ?>-code-panel" aria-selected="true" tabindex="0" data-i18n="crcastCodeTab">crcast.cc</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="<?= $fieldPrefix ?>-url-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#<?= $fieldPrefix ?>-url-panel" data-deck-source-tab="url" data-feature="custom-deck-url" aria-controls="<?= $fieldPrefix ?>-url-panel" aria-selected="false" tabindex="-1" data-i18n="deckJsonUrlTab">JSON URL</button>
@@ -26,12 +26,12 @@ $fieldPrefix = htmlspecialchars((string) $customDeckFieldPrefix, ENT_QUOTES, 'UT
         </li>
     </ul>
     <div class="tab-content">
-        <div class="tab-pane fade show active" id="<?= $fieldPrefix ?>-watermark-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-watermark-tab" data-deck-source="watermark">
-            <label class="form-label" for="<?= $fieldPrefix ?>-crcast-watermark">
-                <span data-i18n="crcastWatermark">CRCAST watermark</span>
+        <div class="tab-pane fade show active" id="<?= $fieldPrefix ?>-code-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-code-tab" data-deck-source="code">
+            <label class="form-label" for="<?= $fieldPrefix ?>-crcast-code">
+                <span data-i18n="crcastCode">CRCAST code</span>
                 (<a href="https://cast.clrtd.com/" target="_blank" rel="noopener noreferrer">cast.clrtd.com</a>)
             </label>
-            <input class="form-control" id="<?= $fieldPrefix ?>-crcast-watermark" name="watermark" type="text" maxlength="20" pattern="[A-Za-z0-9]{1,20}" placeholder="KWRQ0" autocapitalize="characters" autocorrect="off" spellcheck="false">
+            <input class="form-control" id="<?= $fieldPrefix ?>-crcast-code" name="code" type="text" maxlength="20" pattern="[A-Za-z0-9]{1,20}" placeholder="KWRQ0" autocapitalize="characters" autocorrect="off" spellcheck="false">
         </div>
         <div class="tab-pane fade" id="<?= $fieldPrefix ?>-url-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-url-tab" data-deck-source="url" data-feature="custom-deck-url">
             <label class="form-label" for="<?= $fieldPrefix ?>-url" data-i18n="deckJsonUrl">Deck JSON URL</label>

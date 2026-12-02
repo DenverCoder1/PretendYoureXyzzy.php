@@ -51,9 +51,9 @@ require dirname(__DIR__) . '/views/components/navigation.php';
         <section class="app-panel mt-4 p-3" id="deck-management" hidden aria-labelledby="decks-title">
           <h2 class="h5" id="decks-title" data-i18n="gameCardSets">Game card sets</h2><div id="deck-alert"></div>
           <ul class="list-group mb-3" id="game-decks"></ul>
-          <label class="form-label" for="add-deck-watermark" data-i18n="cardSetWatermark">Card set watermark</label>
+          <label class="form-label" for="add-deck-code" data-i18n="cardSetCode">Card set code</label>
           <form class="input-group" id="add-deck-form">
-            <input class="form-control" id="add-deck-watermark" name="watermark" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
+            <input class="form-control" id="add-deck-code" name="code" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
           </form>
           <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
             <form class="mt-3" id="add-custom-deck-form">
