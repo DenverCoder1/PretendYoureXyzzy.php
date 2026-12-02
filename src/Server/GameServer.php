@@ -460,6 +460,15 @@ final class GameServer
     {
         if (isset($data['deckId'])) {
             $deck = $this->cardSets[$this->integer($data, 'deckId')] ?? throw new PyxException(ErrorCode::CustomSetCannotFind);
+        } elseif (isset($data['watermark']) && is_string($data['watermark']) && \Pyx\Deck\Watermark::isValid($data['watermark'])) {
+            $matches = array_values(array_filter(
+                $this->cardSets,
+                static fn (CardSet $set): bool => mb_strtolower($set->watermark, 'UTF-8') === mb_strtolower($data['watermark'], 'UTF-8'),
+            ));
+            if (count($matches) > 1) {
+                throw new PyxException(ErrorCode::AmbiguousWatermark);
+            }
+            $deck = $matches[0] ?? throw new PyxException(ErrorCode::CustomSetCannotFind);
         } elseif (isset($data['deckToken']) && is_string($data['deckToken']) && preg_match('/^[a-f0-9]{64}$/', $data['deckToken'])) {
             $deck = $this->customDeck($data['deckToken']);
         } else {

@@ -6,6 +6,12 @@ namespace Pyx\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pyx\Deck\CardSet;
+use Pyx\Game\Clock;
+use Pyx\Game\EventPublisher;
+use Pyx\Game\Game;
+use Pyx\Game\GameOptions;
+use Pyx\Game\Randomizer;
+use Pyx\Game\TimerScheduler;
 use Pyx\Server\ClientIp;
 use Pyx\Server\GameServer;
 use Pyx\Server\UserSession;
@@ -35,6 +41,93 @@ final class SupportTest extends TestCase
         self::assertSame('Where is my super suit?', DeckLoader::callText(['Where is my super suit?', '']));
     }
 
+    public function testCrcastMetadataAndCardsAreNormalizedTogether(): void
+    {
+        $deck = DeckLoader::normalizeCrcast('kwrq0', [
+            'error' => 0, 'name' => 'Example', 'description' => 'Deck', 'watermark' => 'KWRQ0',
+        ], [
+            'error' => 0,
+            'calls' => [['text' => ['Why ', '?']]],
+            'responses' => [['text' => ['Tea &amp; biscuits']]],
+        ]);
+
+        self::assertSame('KWRQ0', $deck['watermark']);
+        self::assertSame([['text' => ['Why ', '?']]], $deck['calls']);
+        self::assertSame([['text' => ['Tea & biscuits']]], $deck['responses']);
+    }
+
+    public function testCrcastDeckAndCardsUrlsExposeTheirWatermark(): void
+    {
+        $parse = new \ReflectionMethod(DeckLoader::class, 'crcastWatermarkFromUrl');
+
+        self::assertSame(
+            'KWRQ0',
+            $parse->invoke(null, 'https://api.crcast.cc/v1/cc/decks/KWRQ0/cards')
+        );
+        self::assertSame(
+            'KWRQ0',
+            $parse->invoke(null, 'https://api.crcast.cc/v1/cc/decks/KWRQ0')
+        );
+        self::assertNull(
+            $parse->invoke(null, 'https://example.com/v1/cc/decks/KWRQ0/cards')
+        );
+        self::assertNull(
+            $parse->invoke(null, 'https://api.crcast.cc/v1/cc/decks/KWRQ0/cards?download=1')
+        );
+    }
+
+    public function testCrcastRejectsErrorsAndMismatchedWatermarks(): void
+    {
+        foreach ([
+            [['error' => 112], ['error' => 0, 'calls' => [], 'responses' => []]],
+            [['error' => 0, 'watermark' => 'OTHER'], ['error' => 0, 'calls' => [], 'responses' => []]],
+            [['error' => 0, 'watermark' => 'KWRQ0'], ['error' => 112]],
+        ] as [$metadata, $cards]) {
+            try {
+                DeckLoader::normalizeCrcast('KWRQ0', $metadata, $cards);
+                self::fail('Invalid crcast response was accepted.');
+            } catch (\InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+    public function testAddingBuiltInDeckByWatermarkAndHandlingAmbiguity(): void
+    {
+        $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+        $sets = new \ReflectionProperty($server, 'cardSets');
+        $sets->setValue($server, [1 => new CardSet(1, 'First', '', 'KWRQ0', [], [])]);
+        $clock = $this->createStub(Clock::class);
+        $clock->method('now')->willReturn(1.0);
+        $game = new Game(1, 'Host', new GameOptions(), $this->createStub(Randomizer::class),
+            $this->createStub(EventPublisher::class), $this->createStub(TimerScheduler::class), $clock);
+        $session = new UserSession('Host', 'session', 'cookie', 'persistent', '', false, '127.0.0.1', time());
+        $add = new \ReflectionMethod($server, 'addDeck');
+
+        $result = $add->invoke($server, $game, $session, ['watermark' => 'kwrq0']);
+        self::assertSame(1, $result['id']);
+        self::assertSame([1], $game->options()->cardSetIds);
+
+        try {
+            $add->invoke($server, $game, $session, ['watermark' => 'MISSING']);
+            self::fail('Missing watermark was accepted.');
+        } catch (PyxException $error) {
+            self::assertSame(ErrorCode::CustomSetCannotFind, $error->error);
+        }
+
+        $sets->setValue($server, [
+            1 => new CardSet(1, 'First', '', 'KWRQ0', [], []),
+            2 => new CardSet(2, 'Second', '', 'kwrq0', [], []),
+        ]);
+        try {
+            $add->invoke($server, $game, $session, ['watermark' => 'KWRQ0']);
+            self::fail('Ambiguous watermark was accepted.');
+        } catch (PyxException $error) {
+            self::assertSame(ErrorCode::AmbiguousWatermark, $error->error);
+        }
+        self::assertSame([1], $game->options()->cardSetIds);
+    }
+
     public function testNormalizeCleansCustomContentAndRejectsBadWatermarks(): void
     {
         $deck = DeckLoader::normalize(json_encode([
@@ -52,7 +145,7 @@ final class SupportTest extends TestCase
 
     public function testNormalizeAcceptsMultilingualWatermarksUpToTwentyCharacters(): void
     {
-        foreach (['Café — Amis', '我的卡组', 'हिन्दी कार्ड!'] as $watermark) {
+        foreach (['Café — Amis', '我的卡组', 'हिन्दी कार्ड!', 'KWRQ0'] as $watermark) {
             $deck = DeckLoader::normalize(json_encode([
                 'name' => 'International',
                 'watermark' => $watermark,
@@ -82,7 +175,6 @@ final class SupportTest extends TestCase
         return [
             'empty' => [''],
             'too long' => [str_repeat('a', 21)],
-            'digit' => ['Deck 2'],
             'symbol' => ['Deck! 💩'],
             'line break' => ["Deck\nName"],
         ];
@@ -91,7 +183,7 @@ final class SupportTest extends TestCase
     public function testCardSetEnforcesTheSameWatermarkRule(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        new CardSet(1, 'Bad', '', 'Deck 2', [], []);
+        new CardSet(1, 'Bad', '', 'Deck! 💩', [], []);
     }
 
     public function testPublicConfigParsesPresetDeckUrls(): void

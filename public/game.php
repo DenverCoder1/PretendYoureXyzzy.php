@@ -16,7 +16,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
       <div id="app-error"></div><div id="game-alert"></div>
       <header class="game-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span></h1></div>
-        <div class="game-header-actions d-flex flex-wrap align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><button class="btn btn-outline-primary" id="game-panel-toggle" type="button" aria-controls="game-side-panel" aria-expanded="false" data-i18n="chatAndScores">Chat &amp; scores</button><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button" data-i18n="startGame">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button" data-i18n="stopGame">Stop game</button></div><button class="btn btn-outline-secondary" id="leave-game" type="button" data-i18n="leaveGame">Leave game</button></div>
+        <div class="game-header-actions d-flex flex-wrap align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><button class="btn btn-outline-primary" id="game-panel-toggle" type="button" aria-controls="game-side-panel" aria-expanded="false" data-i18n="chatAndScores">Chat &amp; scores</button><div id="host-controls" hidden><button class="btn btn-primary" id="start-game" type="button" data-i18n="startGame">Start game</button><button class="btn btn-outline-danger" id="stop-game" type="button" data-i18n="stopGame">Stop game</button></div><button class="btn btn-outline-danger" id="leave-game" type="button" data-i18n="leaveGame">Leave game</button></div>
       </header>
 
       <div class="game-activity-banner mb-3" id="game-activity-banner" data-tone="waiting" role="status" aria-live="polite" aria-atomic="true">
@@ -51,14 +51,15 @@ require dirname(__DIR__) . '/views/components/navigation.php';
         <section class="app-panel mt-4 p-3" id="deck-management" hidden aria-labelledby="decks-title">
           <h2 class="h5" id="decks-title" data-i18n="gameCardSets">Game card sets</h2><div id="deck-alert"></div>
           <ul class="list-group mb-3" id="game-decks"></ul>
+          <label class="form-label" for="add-deck-watermark" data-i18n="cardSetWatermark">Card set watermark</label>
           <form class="input-group" id="add-deck-form">
-            <label class="visually-hidden" for="add-deck-id" data-i18n="builtInDeckId">Built-in deck ID</label><input class="form-control" id="add-deck-id" name="deckId" type="number" min="1" placeholder="Card set ID" data-i18n-placeholder="cardSetId" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
+            <input class="form-control" id="add-deck-watermark" name="watermark" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
           </form>
           <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
             <form class="mt-3" id="add-custom-deck-form">
               <?php $customDeckFieldPrefix = 'game-deck'; ?>
               <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
-              <button class="btn btn-outline-primary" type="submit" data-i18n="validateAndAdd">Validate and add</button>
+              <button class="btn btn-outline-primary mt-3" type="submit" data-i18n="validateAndAdd">Validate and add</button>
             </form>
           </details>
         </section>

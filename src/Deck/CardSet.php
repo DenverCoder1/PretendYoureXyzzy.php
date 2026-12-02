@@ -22,7 +22,7 @@ final readonly class CardSet
             throw new InvalidArgumentException('A card set name is required.');
         }
         if (!Watermark::isValid($watermark)) {
-            throw new InvalidArgumentException('A card set watermark must contain 1 to 20 letters, spaces, or punctuation characters.');
+            throw new InvalidArgumentException('A card set watermark must contain 1 to 20 letters, numbers, spaces, or punctuation characters.');
         }
         foreach ($blackCards as $card) {
             if (!$card instanceof BlackCard) {

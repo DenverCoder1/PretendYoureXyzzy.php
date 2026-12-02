@@ -8,7 +8,6 @@ $reactions = [
     ['emoji' => '😍', 'key' => 'reactionHeartEyes', 'label' => 'Heart eyes'],
     ['emoji' => '😮', 'key' => 'reactionShocked', 'label' => 'Shocked'],
     ['emoji' => '😢', 'key' => 'reactionSad', 'label' => 'Crying'],
-    ['emoji' => '🥰', 'key' => 'reactionLoved', 'label' => 'Feeling loved'],
 ];
 ?>
               <div class="chat-reactions mt-2" role="group" data-i18n-aria="quickReactions" aria-label="Quick reactions">

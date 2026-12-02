@@ -1,4 +1,4 @@
-import { bindPresetDeck, createChat, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
+import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, getGameId, qs, renderCard, setBusy, showAlert, showToast } from './ui.js';
 import { localizedUrl, t } from './i18n.js';
 import { savedSession } from './session.js';
 
@@ -291,7 +291,12 @@ export async function initGame({ socket, state: appState }) {
       if (selectionIndex >= 0) {
         button.classList.add('selected');
         button.setAttribute('aria-pressed', 'true');
-        button.append(element('span', { className: 'badge text-bg-primary', text: requiredPick() === 1 ? t('selected') : `#${selectionIndex + 1}` }));
+        if (requiredPick() > 1) {
+          button.append(element('span', {
+            className: 'selected-card-status',
+            text: `#${selectionIndex + 1} · ${t('notSubmitted')}`
+          }));
+        }
       } else if (!played) {
         button.setAttribute('aria-pressed', 'false');
       }
@@ -519,9 +524,25 @@ export async function initGame({ socket, state: appState }) {
     const form = event.currentTarget;
     setBusy(form, true);
     try {
-      await socket.request('deck:add', { gameId, deckId: Number(form.elements.deckId.value) });
+      const watermark = form.elements.watermark.value.trim();
+      let deck;
+      try {
+        deck = await socket.request('deck:add', { gameId, watermark });
+      } catch (error) {
+        if (error?.error !== 'cscf') throw error;
+        const response = await fetch('/api/decks.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ watermark })
+        });
+        const body = await response.json();
+        if (!response.ok || body.ok === false) throw body;
+        deck = await socket.request('deck:add', { gameId, deckToken: body.deckToken });
+      }
       await refreshInfo();
       form.reset();
+      showAlert(qs('#deck-alert'), t('deckAdded', { name: deck.name }), 'success');
     } catch (error) {
       showAlert(qs('#deck-alert'), errorMessage(error));
     } finally {
@@ -532,9 +553,8 @@ export async function initGame({ socket, state: appState }) {
   qs('#add-custom-deck-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const url = form.elements.url.value.trim();
-    const json = form.elements.json.value.trim();
-    if (!url && !json) {
+    const payload = customDeckPayload(form);
+    if (!payload) {
       showAlert(qs('#deck-alert'), t('enterDeckSource'), 'warning');
       return;
     }
@@ -544,7 +564,7 @@ export async function initGame({ socket, state: appState }) {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(url ? { url } : { json })
+        body: JSON.stringify(payload)
       });
       const body = await response.json();
       if (!response.ok || body.ok === false) throw body;

@@ -33,6 +33,8 @@ vendor/bin/phpunit
 
 The daemon intentionally owns all live state in one process. Restarting it ends every session and game. See [the production deployment guide](docs/DEPLOYMENT.md).
 
+Hosts can add card sets by watermark in the game lobby. A matching built-in set is used first; if none exists, the server looks up an alphanumeric watermark on crcast. crcast lookups require custom decks to be enabled and both crcast API URLs to match `ALLOWED_DECK_URLS`. Built-in watermarks must be unambiguous; resolve duplicate watermarks in the database before using them here.
+
 ## Language URLs
 
 Use `?lang=en` for English or `?lang=he` for Hebrew on any page, for example `http://localhost:8000/?lang=he`. The language toggle updates the URL, and subsequent in-site navigation keeps the selected language.

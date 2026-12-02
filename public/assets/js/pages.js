@@ -8,6 +8,15 @@ async function loadCardSets() {
   return Array.isArray(body) ? body : body.cardSets ?? body.data ?? [];
 }
 
+function watermarkBadge(watermark) {
+  const label = element('span', { className: 'badge text-bg-secondary' });
+  label.append(
+    document.createTextNode(''),
+    element('bdi', { text: watermark })
+  );
+  return label;
+}
+
 function initCardsets() {
   const host = qs('#cardset-list');
   const search = qs('#cardset-search');
@@ -21,10 +30,13 @@ function initCardsets() {
       const card = element('article', { className: 'col' });
       const body = element('div', { className: 'card h-100' });
       const content = element('div', { className: 'card-body d-flex flex-column' });
+      const heading = element('div', { className: 'cardset-heading' });
+      heading.append(element('h2', { className: 'h5 card-title text-break', text: set.name }));
+      if (set.watermark) heading.append(watermarkBadge(set.watermark));
       content.append(
-        element('h2', { className: 'h5 card-title', text: set.name }),
+        heading,
         element('p', { className: 'card-text text-body-secondary flex-grow-1', text: set.description || t('noDescription') }),
-        element('p', { className: 'small mb-3', text: `${formatNumber(set.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(set.whiteCardsInDeck)} ${t('whiteCards')} · ${set.watermark ?? ''}` })
+        element('p', { className: 'small mb-3', text: `${formatNumber(set.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(set.whiteCardsInDeck)} ${t('whiteCards')}` })
       );
       const link = element('a', { className: 'btn btn-sm btn-outline-primary', text: t('browseCards'), attributes: { href: localizedUrl(`/viewcards?cardSetId=${encodeURIComponent(set.id)}`) } });
       content.append(link);
@@ -46,6 +58,7 @@ function initViewCards() {
   const params = new URLSearchParams(location.search);
   const cardSetId = Number(params.get('cardSetId') || 0);
   const title = qs('#cards-title');
+  const watermark = qs('#cards-watermark');
   const kind = qs('#cards-kind');
   const previous = qs('#cards-previous');
   const next = qs('#cards-next');
@@ -64,6 +77,7 @@ function initViewCards() {
       if (!response.ok || body.ok === false) throw body;
       const cards = body.cards ?? body.data ?? [];
       title.textContent = body.cardSet?.name ?? t('cardSetNumber', { id: cardSetId });
+      watermark.replaceChildren(...(body.cardSet?.watermark ? [watermarkBadge(body.cardSet.watermark)] : []));
       host.replaceChildren();
       for (const card of cards) host.append(renderCard(card, { black: kind.value === 'black' || card.type === 'black' || card.PK != null || card.pick != null }));
       pageLabel.textContent = t('pageNumber', { page });

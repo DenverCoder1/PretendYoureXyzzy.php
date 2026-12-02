@@ -2,6 +2,7 @@ import { locale, t, translationKey } from './i18n.js';
 
 const ERROR_MESSAGES = {
   ad: 'errorAccessDenied',
+  ambw: 'errorAmbiguousWatermark',
   as: 'errorAlreadyStarted',
   aS: 'errorAlreadyStopped',
   bo: 'errorBadOp',
@@ -114,10 +115,24 @@ export function bindPresetDeck(form, alert) {
       showAlert(alert, t('selectPresetRequired'), 'warning');
       return;
     }
+    form.querySelector('[data-deck-source-tab="url"]')?.click();
     form.elements.url.value = select.value;
     if (form.elements.json) form.elements.json.value = '';
     form.requestSubmit();
   });
+}
+
+export function customDeckPayload(form) {
+  const activePanel = form?.querySelector('.tab-pane.active[data-deck-source]');
+  if (!activePanel) return null;
+  const source = activePanel.dataset.deckSource;
+  const field = source === 'json'
+    ? form.elements.json
+    : source === 'watermark'
+      ? form.elements.watermark
+      : form.elements.url;
+  const value = field?.value.trim() ?? '';
+  return value ? { [source]: value } : null;
 }
 
 export function showToast(message, type = 'primary') {

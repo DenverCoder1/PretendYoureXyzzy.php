@@ -1,4 +1,4 @@
-import { bindPresetDeck, createChat, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from './ui.js';
+import { bindPresetDeck, createChat, customDeckPayload, element, errorMessage, formatNumber, qs, setBusy, showAlert, showToast } from './ui.js';
 import { localizedUrl, t } from './i18n.js';
 
 function gameStateLabel(state) {
@@ -21,7 +21,8 @@ function gameOptionsFromForm(form) {
 export async function initLobby({ socket }) {
   let decks = [];
   let users = [];
-  let customDeckTokens = [];
+  const customDecks = [];
+  const selectedBuiltInDecks = new Set();
   let pendingJoin = null;
   const gamesBody = qs('#games-body');
   const gameCount = qs('#game-count');
@@ -35,7 +36,10 @@ export async function initLobby({ socket }) {
     if (!deckList) return;
     deckList.replaceChildren();
     const query = filter.trim().toLocaleLowerCase();
-    const filtered = decks.filter((deck) => String(deck.name ?? '').toLocaleLowerCase().includes(query));
+    const filtered = [
+      ...decks.map((deck) => ({ ...deck, custom: false })),
+      ...customDecks.map((deck) => ({ ...deck, custom: true }))
+    ].filter((deck) => String(deck.name ?? '').toLocaleLowerCase().includes(query));
     if (!filtered.length) {
       deckList.append(element('p', { className: 'text-body-secondary small mb-0', text: t('noCardSetsMatch') }));
       return;
@@ -44,13 +48,30 @@ export async function initLobby({ socket }) {
       const label = element('label', { className: 'list-group-item d-flex gap-2 align-items-start' });
       const input = element('input', {
         className: 'form-check-input flex-shrink-0',
-        attributes: { type: 'checkbox', name: 'cardSetIds', value: deck.id, checked: Boolean(deck.isBaseDeck) }
+        attributes: {
+          type: 'checkbox',
+          name: deck.custom ? 'customDeckToken' : 'cardSetIds',
+          value: deck.custom ? deck.token : deck.id,
+          checked: deck.custom ? deck.selected : selectedBuiltInDecks.has(deck.id)
+        }
       });
       const content = element('span');
+      const heading = element('strong', { className: 'd-block', text: deck.name });
+      if (deck.custom) heading.append(element('span', { className: 'badge text-bg-secondary custom-deck-badge', text: t('customDeck') }));
       content.append(
-        element('strong', { className: 'd-block', text: deck.name }),
+        heading,
         element('small', { className: 'text-body-secondary', text: `${formatNumber(deck.blackCardsInDeck)} ${t('blackCards')} · ${formatNumber(deck.whiteCardsInDeck)} ${t('whiteCards')}` })
       );
+      input.addEventListener('change', () => {
+        if (deck.custom) {
+          const customDeck = customDecks.find((item) => item.token === deck.token);
+          if (customDeck) customDeck.selected = input.checked;
+        } else if (input.checked) {
+          selectedBuiltInDecks.add(deck.id);
+        } else {
+          selectedBuiltInDecks.delete(deck.id);
+        }
+      });
       label.append(input, content);
       deckList.append(label);
     }
@@ -59,6 +80,9 @@ export async function initLobby({ socket }) {
   async function loadDecks() {
     try {
       decks = await socket.request('deck:list');
+      if (!selectedBuiltInDecks.size) {
+        for (const deck of decks) if (deck.isBaseDeck) selectedBuiltInDecks.add(deck.id);
+      }
       renderDecks(deckSearch?.value ?? '');
     } catch (error) {
       showAlert(qs('#create-game-alert'), errorMessage(error), 'warning');
@@ -174,9 +198,9 @@ export async function initLobby({ socket }) {
       const result = await socket.request('game:create', { options: gameOptionsFromForm(createForm) });
       const gameId = result?.gameId ?? result?.gid;
       if (!gameId) throw new Error('missing_game_id');
-      for (const deckToken of customDeckTokens) {
-        await socket.request('deck:add', { gameId, deckToken });
-      }
+      await Promise.all(customDecks
+        .filter((customDeck) => customDeck.selected)
+        .map((customDeck) => socket.request('deck:add', { gameId, deckToken: customDeck.token })));
       location.assign(localizedUrl(`/game/${encodeURIComponent(gameId)}`));
     } catch (error) {
       showAlert(qs('#create-game-alert'), errorMessage(error));
@@ -188,20 +212,26 @@ export async function initLobby({ socket }) {
   qs('#custom-deck-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const url = form.elements.url.value.trim();
-    const json = form.elements.json.value.trim();
-    if (!url && !json) return showAlert(qs('#custom-deck-alert'), errorMessage({ error: 'missing_deck_source' }), 'warning');
+    const payload = customDeckPayload(form);
+    if (!payload) return showAlert(qs('#custom-deck-alert'), errorMessage({ error: 'missing_deck_source' }), 'warning');
     setBusy(form, true);
     try {
       const response = await fetch('/api/decks.php', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(url ? { url } : { json })
+        body: JSON.stringify(payload)
       });
       const body = await response.json();
       if (!response.ok || body.ok === false) throw body;
-      customDeckTokens.push(body.deckToken);
+      const existing = customDecks.find((deck) => deck.token === body.deckToken);
+      if (existing) {
+        existing.selected = true;
+      } else {
+        customDecks.push({ ...body.deckInfo, token: body.deckToken, selected: true });
+      }
+      if (deckSearch) deckSearch.value = '';
+      renderDecks(deckSearch?.value ?? '');
       showAlert(qs('#custom-deck-alert'), t('customDeckValidated', { name: body.deckInfo?.name ?? t('customDeck') }), 'success');
       form.reset();
     } catch (error) {

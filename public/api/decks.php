@@ -33,7 +33,9 @@ file_put_contents($rateFile, json_encode($rate), LOCK_EX);
 
 $source = isset($body['url']) && is_string($body['url'])
     ? 'url:' . $body['url']
-    : (isset($body['json']) && is_string($body['json']) ? 'json:' . hash('sha256', $body['json']) : '');
+    : (isset($body['json']) && is_string($body['json'])
+        ? 'json:' . hash('sha256', $body['json'])
+        : (isset($body['watermark']) && is_string($body['watermark']) ? 'crcast:' . strtoupper($body['watermark']) : ''));
 $cachePath = $source === '' ? '' : dirname(__DIR__, 2) . '/storage/run/deck-request-' . hash('sha256', $source) . '.json';
 if ($cachePath !== '' && is_file($cachePath)) {
     $cached = json_decode((string) file_get_contents($cachePath), true);
@@ -53,13 +55,17 @@ if ($cachePath !== '' && is_file($cachePath)) {
 try {
     $normalized = isset($body['url']) && is_string($body['url'])
         ? DeckLoader::fetch($body['url'], $config)
-        : (isset($body['json']) && is_string($body['json']) ? DeckLoader::normalize($body['json']) : throw new InvalidArgumentException());
+        : (isset($body['json']) && is_string($body['json'])
+            ? DeckLoader::normalize($body['json'])
+            : (isset($body['watermark']) && is_string($body['watermark'])
+                ? DeckLoader::fetchCrcast($body['watermark'], $config)
+                : throw new InvalidArgumentException()));
     if (strlen(json_encode($normalized, JSON_UNESCAPED_UNICODE) ?: '') > $config->int('MAX_DECK_BYTES', 1048576)) {
         throw new InvalidArgumentException('Deck is too large.');
     }
     $token = hash('sha256', json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     $path = dirname(__DIR__, 2) . '/storage/decks/' . $token . '.json';
-    $ttl = array_key_exists('url', $body) ? 900 : 43200;
+    $ttl = array_key_exists('url', $body) || array_key_exists('watermark', $body) ? 900 : 43200;
     $temp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
     file_put_contents($temp, json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), LOCK_EX);
     rename($temp, $path);

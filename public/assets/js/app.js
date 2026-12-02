@@ -53,6 +53,12 @@ function applyConfig() {
   for (const node of document.querySelectorAll('[data-feature="custom-decks"]')) node.hidden = !customEnabled;
   for (const node of document.querySelectorAll('[data-feature="custom-deck-url"]')) node.hidden = state.config.customDecksShowUrl === false;
   for (const node of document.querySelectorAll('[data-feature="custom-deck-json"]')) node.hidden = state.config.customDecksShowJson === false;
+  for (const container of document.querySelectorAll('[data-deck-source-tabs]')) {
+    const selected = container.querySelector('[role="tab"][aria-selected="true"]');
+    if (!selected?.hidden) continue;
+    const firstAvailable = [...container.querySelectorAll('[role="tab"]')].find((tab) => !tab.hidden);
+    if (firstAvailable) bootstrap.Tab.getOrCreateInstance(firstAvailable).show();
+  }
   for (const node of document.querySelectorAll('[data-feature="global-chat"]')) node.hidden = state.config.globalChatEnabled === false;
   for (const node of document.querySelectorAll('[data-feature="game-chat"]')) node.hidden = state.config.gameChatEnabled === false;
   for (const node of document.querySelectorAll('[data-feature="blank-cards"]')) node.hidden = state.config.allowBlankCards === false;

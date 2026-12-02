@@ -89,6 +89,61 @@ final class DeckLoader
     /** @return array<string,mixed> */
     public static function fetch(string $url, Config $config): array
     {
+        $watermark = self::crcastWatermarkFromUrl($url);
+        if ($watermark !== null) {
+            return self::fetchCrcast($watermark, $config);
+        }
+        return self::normalize(self::fetchBody($url, $config));
+    }
+
+    private static function crcastWatermarkFromUrl(string $url): ?string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'api.crcast.cc'
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query'])
+            || isset($parts['fragment']) || isset($parts['port'])) {
+            return null;
+        }
+        if (preg_match('#\A/v1/cc/decks/([A-Za-z0-9]{1,20})(?:/cards)?/?\z#', (string) ($parts['path'] ?? ''), $matches) !== 1) {
+            return null;
+        }
+        return $matches[1];
+    }
+
+    /** @return array<string,mixed> */
+    public static function fetchCrcast(string $watermark, Config $config): array
+    {
+        if (preg_match('/\A[A-Za-z0-9]{1,20}\z/', $watermark) !== 1) {
+            throw new \InvalidArgumentException('Invalid crcast watermark.');
+        }
+        $url = 'https://api.crcast.cc/v1/cc/decks/' . rawurlencode($watermark);
+        $metadata = json_decode(self::fetchBody($url, $config), true, 512, JSON_THROW_ON_ERROR);
+        $cards = json_decode(self::fetchBody($url . '/cards', $config), true, 512, JSON_THROW_ON_ERROR);
+        return self::normalizeCrcast($watermark, $metadata, $cards);
+    }
+
+    /** @return array<string,mixed> */
+    public static function normalizeCrcast(string $watermark, mixed $metadata, mixed $cards): array
+    {
+        if (!is_array($metadata) || !is_array($cards)
+            || ($metadata['error'] ?? null) !== 0 || ($cards['error'] ?? null) !== 0
+            || !isset($metadata['watermark']) || !is_string($metadata['watermark'])
+            || strcasecmp($watermark, $metadata['watermark']) !== 0
+            || !isset($cards['calls'], $cards['responses'])) {
+            throw new \InvalidArgumentException('Invalid crcast deck response.');
+        }
+        return self::normalize(json_encode([
+            'name' => $metadata['name'] ?? null,
+            'description' => $metadata['description'] ?? '',
+            'watermark' => $metadata['watermark'],
+            'calls' => $cards['calls'],
+            'responses' => $cards['responses'],
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    private static function fetchBody(string $url, Config $config): string
+    {
         $parts = parse_url($url);
         if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) || !isset($parts['host']) || isset($parts['user'], $parts['pass'])) {
             throw new \InvalidArgumentException('Invalid deck URL.');
@@ -126,7 +181,7 @@ final class DeckLoader
         if ($response === false || $error !== '' || $status < 200 || $status >= 300 || strlen($body) > $limit) {
             throw new \RuntimeException('Unable to fetch deck.');
         }
-        return self::normalize($body);
+        return $body;
     }
 
     /** @return list<string> */

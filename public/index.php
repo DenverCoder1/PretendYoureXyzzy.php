@@ -99,7 +99,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
                 <div id="custom-deck-alert"></div>
                 <?php $customDeckFieldPrefix = 'custom-deck'; ?>
                 <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
-                <button class="btn btn-outline-primary" type="submit" data-i18n="validateAndAdd">Validate custom deck</button>
+                <button class="btn btn-outline-primary mt-3" type="submit" data-i18n="validateAndAdd">Validate custom deck</button>
               </form>
             </details>
           </div>

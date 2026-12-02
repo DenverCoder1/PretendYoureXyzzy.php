@@ -701,7 +701,7 @@ A small class, with no dependencies, that provides:
 | `game:scores` | `gameId` | Get current scores and statuses |
 | `game:play` | `gameId`, `cardId`, `cardText?` | Play a white card |
 | `game:judge` | `gameId`, `cardId` | Judge selects winning card |
-| `deck:add` | `gameId`, `deckId?`, `deckToken?` | Add a card set to a game |
+| `deck:add` | `gameId`, `deckId?`, `watermark?`, `deckToken?` | Add a built-in card set by ID or watermark, or a custom set by token |
 | `deck:remove` | `gameId`, `deckId` | Remove a card set from a game |
 | `deck:list` | — | List all available built-in card sets |
 | `server:stats` | — | Users, games, uptime, memory use (admin only) |
