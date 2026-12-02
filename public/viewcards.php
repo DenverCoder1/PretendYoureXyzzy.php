@@ -2,13 +2,13 @@
 declare(strict_types=1);
 
 $page = [
-    'name' => 'viewcards',
-    'active' => 'cardsets',
-    'titleKey' => 'viewCardsTitle',
-    'title' => "Browse Cards · Pretend You're Xyzzy",
+    "name" => "viewcards",
+    "active" => "cardsets",
+    "titleKey" => "viewCardsTitle",
+    "title" => "Browse Cards · Pretend You're Xyzzy",
 ];
-require dirname(__DIR__) . '/views/components/head.php';
-require dirname(__DIR__) . '/views/components/navigation.php';
+require dirname(__DIR__) . "/views/components/head.php";
+require dirname(__DIR__) . "/views/components/navigation.php";
 ?>
   <main class="container py-4" id="main">
     <div id="app-error"></div><div id="page-alert"></div>
@@ -16,4 +16,4 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     <section class="card-grid mb-4" id="cards-list" aria-label="Cards"></section>
     <nav class="d-flex justify-content-between align-items-center" aria-label="Card pagination" data-i18n-aria="cardPagination"><button class="btn btn-outline-primary" id="cards-previous" type="button" data-i18n="previous">Previous</button><span id="cards-page" data-i18n="page">Page 1</span><button class="btn btn-outline-primary" id="cards-next" type="button" data-i18n="next">Next</button></nav>
   </main>
-<?php require dirname(__DIR__) . '/views/components/footer.php'; ?>
+<?php require dirname(__DIR__) . "/views/components/footer.php"; ?>

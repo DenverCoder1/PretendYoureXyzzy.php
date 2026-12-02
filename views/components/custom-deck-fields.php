@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
-$fieldPrefix = htmlspecialchars((string) $customDeckFieldPrefix, ENT_QUOTES, 'UTF-8');
+$fieldPrefix = htmlspecialchars(
+    (string) $customDeckFieldPrefix,
+    ENT_QUOTES,
+    "UTF-8",
+);
 ?>
 <div class="mb-3" data-feature="preset-decks" hidden>
     <label class="form-label" for="<?= $fieldPrefix ?>-preset" data-i18n="presetCardSet">Preset card set</label>

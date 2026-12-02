@@ -18,20 +18,26 @@ final readonly class CardSet
         public bool $isBaseDeck = false,
         public int $weight = 0,
     ) {
-        if ($name === '') {
-            throw new InvalidArgumentException('A card set name is required.');
+        if ($name === "") {
+            throw new InvalidArgumentException("A card set name is required.");
         }
         if (!Code::isValid($code)) {
-            throw new InvalidArgumentException('A card set code must contain 1 to 20 letters, numbers, spaces, or punctuation characters.');
+            throw new InvalidArgumentException(
+                "A card set code must contain 1 to 20 letters, numbers, spaces, or punctuation characters.",
+            );
         }
         foreach ($blackCards as $card) {
-            if (!$card instanceof BlackCard) {
-                throw new \TypeError('All black cards must be BlackCard instances.');
+            if (!($card instanceof BlackCard)) {
+                throw new \TypeError(
+                    "All black cards must be BlackCard instances.",
+                );
             }
         }
         foreach ($whiteCards as $card) {
-            if (!$card instanceof WhiteCard) {
-                throw new \TypeError('All white cards must be WhiteCard instances.');
+            if (!($card instanceof WhiteCard)) {
+                throw new \TypeError(
+                    "All white cards must be WhiteCard instances.",
+                );
             }
         }
     }
@@ -40,14 +46,14 @@ final readonly class CardSet
     public function toArray(): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'description' => $this->description,
-            'code' => $this->code,
-            'blackCardsInDeck' => count($this->blackCards),
-            'whiteCardsInDeck' => count($this->whiteCards),
-            'isBaseDeck' => $this->isBaseDeck,
-            'weight' => $this->weight,
+            "id" => $this->id,
+            "name" => $this->name,
+            "description" => $this->description,
+            "code" => $this->code,
+            "blackCardsInDeck" => count($this->blackCards),
+            "whiteCardsInDeck" => count($this->whiteCards),
+            "isBaseDeck" => $this->isBaseDeck,
+            "weight" => $this->weight,
         ];
     }
 }

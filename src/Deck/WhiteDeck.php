@@ -13,8 +13,10 @@ final class WhiteDeck
     private array $discard = [];
 
     /** @param list<WhiteCard> $cards */
-    public function __construct(array $cards, private readonly Randomizer $randomizer)
-    {
+    public function __construct(
+        array $cards,
+        private readonly Randomizer $randomizer,
+    ) {
         $this->cards = $this->validateUnique($cards);
         $this->shuffle();
     }
@@ -27,15 +29,20 @@ final class WhiteDeck
             $this->cards = $this->discard;
             $this->discard = [];
             if ($this->cards === []) {
-                throw new DeckExhausted('The white deck has no drawable cards.');
+                throw new DeckExhausted(
+                    "The white deck has no drawable cards.",
+                );
             }
             $this->shuffle();
             $reshuffled = true;
         }
         return [
-            'card' => array_pop($this->cards)
-                ?? throw new DeckExhausted('The white deck has no drawable cards.'),
-            'reshuffled' => $reshuffled,
+            "card" =>
+                array_pop($this->cards) ??
+                throw new DeckExhausted(
+                    "The white deck has no drawable cards.",
+                ),
+            "reshuffled" => $reshuffled,
         ];
     }
 
@@ -54,8 +61,10 @@ final class WhiteDeck
     {
         $ids = [];
         foreach ($cards as $card) {
-            if (!$card instanceof WhiteCard || isset($ids[$card->id])) {
-                throw new \InvalidArgumentException('White card IDs must be unique integers.');
+            if (!($card instanceof WhiteCard) || isset($ids[$card->id])) {
+                throw new \InvalidArgumentException(
+                    "White card IDs must be unique integers.",
+                );
             }
             $ids[$card->id] = true;
         }

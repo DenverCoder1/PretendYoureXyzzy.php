@@ -1,53 +1,57 @@
-import { locale, t, translationKey } from 'pyx/i18n';
+import { locale, t, translationKey } from "pyx/i18n";
 
 const ERROR_MESSAGES = {
-  ad: 'errorAccessDenied',
-  ambc: 'errorAmbiguousCode',
-  as: 'errorAlreadyStarted',
-  aS: 'errorAlreadyStopped',
-  bo: 'errorBadOp',
-  br: 'errorBadRequest',
-  'B&': 'errorBanned',
-  cjag: 'errorCannotJoinAnotherGame',
-  CL: 'errorCapslock',
-  cscf: 'errorCustomSetCannotFind',
-  dnhc: 'errorDoNotHaveCard',
-  gf: 'errorGameFull',
-  ic: 'errorInvalidCard',
-  ig: 'errorInvalidGame',
-  iid: 'errorInvalidIdCode',
-  in: 'errorInvalidNick',
-  mtl: 'errorMessageTooLong',
-  niu: 'errorNickInUse',
-  ncs: 'errorNoCardSpecified',
-  nec: 'errorNotEnoughCards',
-  nep: 'errorNotEnoughPlayers',
-  ngh: 'errorNotGameHost',
-  nitg: 'errorNotInThatGame',
-  nj: 'errorNotJudge',
-  nr: 'errorNotRegistered',
-  nyt: 'errorNotYourTurn',
-  pac: 'errorPlayedAllCards',
-  rm: 'errorRepeatMessage',
-  serr: 'errorServer',
-  se: 'errorSessionExpired',
-  tf: 'errorTooFast',
-  tmg: 'errorTooManyGames',
-  tmu: 'errorTooManyUsers',
-  wp: 'errorWrongPassword',
-  invalid_response: 'errorInvalidResponse',
-  malformed_json: 'errorMalformedJson',
-  socket_reconnecting: 'errorSocketReconnecting',
-  request_timeout: 'errorRequestTimeout',
-  missing_game_id: 'errorMissingGameId',
-  missing_deck_source: 'errorMissingDeckSource',
-  choose_card_set: 'errorChooseCardSet'
+  ad: "errorAccessDenied",
+  ambc: "errorAmbiguousCode",
+  as: "errorAlreadyStarted",
+  aS: "errorAlreadyStopped",
+  bo: "errorBadOp",
+  br: "errorBadRequest",
+  "B&": "errorBanned",
+  cjag: "errorCannotJoinAnotherGame",
+  CL: "errorCapslock",
+  cscf: "errorCustomSetCannotFind",
+  dnhc: "errorDoNotHaveCard",
+  gf: "errorGameFull",
+  ic: "errorInvalidCard",
+  ig: "errorInvalidGame",
+  iid: "errorInvalidIdCode",
+  in: "errorInvalidNick",
+  mtl: "errorMessageTooLong",
+  niu: "errorNickInUse",
+  ncs: "errorNoCardSpecified",
+  nec: "errorNotEnoughCards",
+  nep: "errorNotEnoughPlayers",
+  ngh: "errorNotGameHost",
+  nitg: "errorNotInThatGame",
+  nj: "errorNotJudge",
+  nr: "errorNotRegistered",
+  nyt: "errorNotYourTurn",
+  pac: "errorPlayedAllCards",
+  rm: "errorRepeatMessage",
+  serr: "errorServer",
+  se: "errorSessionExpired",
+  tf: "errorTooFast",
+  tmg: "errorTooManyGames",
+  tmu: "errorTooManyUsers",
+  wp: "errorWrongPassword",
+  invalid_response: "errorInvalidResponse",
+  malformed_json: "errorMalformedJson",
+  socket_reconnecting: "errorSocketReconnecting",
+  request_timeout: "errorRequestTimeout",
+  missing_game_id: "errorMissingGameId",
+  missing_deck_source: "errorMissingDeckSource",
+  choose_card_set: "errorChooseCardSet",
 };
 
-const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-const emojiPattern = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3)/u;
+const graphemeSegmenter = new Intl.Segmenter(undefined, {
+  granularity: "grapheme",
+});
+const emojiPattern =
+  /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3)/u;
 const letterPattern = /\p{Letter}/u;
-const rtlLetterPattern = /[\p{Script=Adlam}\p{Script=Arabic}\p{Script=Avestan}\p{Script=Hanifi_Rohingya}\p{Script=Hebrew}\p{Script=Imperial_Aramaic}\p{Script=Inscriptional_Pahlavi}\p{Script=Inscriptional_Parthian}\p{Script=Kharoshthi}\p{Script=Manichaean}\p{Script=Mandaic}\p{Script=Mende_Kikakui}\p{Script=Nabataean}\p{Script=Nko}\p{Script=Old_North_Arabian}\p{Script=Old_South_Arabian}\p{Script=Palmyrene}\p{Script=Phoenician}\p{Script=Psalter_Pahlavi}\p{Script=Samaritan}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Yezidi}]/u;
+const rtlLetterPattern =
+  /[\p{Script=Adlam}\p{Script=Arabic}\p{Script=Avestan}\p{Script=Hanifi_Rohingya}\p{Script=Hebrew}\p{Script=Imperial_Aramaic}\p{Script=Inscriptional_Pahlavi}\p{Script=Inscriptional_Parthian}\p{Script=Kharoshthi}\p{Script=Manichaean}\p{Script=Mandaic}\p{Script=Mende_Kikakui}\p{Script=Nabataean}\p{Script=Nko}\p{Script=Old_North_Arabian}\p{Script=Old_South_Arabian}\p{Script=Palmyrene}\p{Script=Phoenician}\p{Script=Psalter_Pahlavi}\p{Script=Samaritan}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Yezidi}]/u;
 let automaticDirectionSupported;
 
 function isSingleEmoji(value) {
@@ -57,36 +61,37 @@ function isSingleEmoji(value) {
 
 function inferTextDirection(value) {
   for (const character of String(value)) {
-    if (letterPattern.test(character)) return rtlLetterPattern.test(character) ? 'rtl' : 'ltr';
+    if (letterPattern.test(character))
+      return rtlLetterPattern.test(character) ? "rtl" : "ltr";
   }
-  return 'auto';
+  return "auto";
 }
 
 function supportsAutomaticDirection() {
-  if (!document.body || typeof getComputedStyle !== 'function') return false;
-  const documentIsRtl = document.documentElement.dir === 'rtl';
-  const probe = element('span', {
-    text: documentIsRtl ? 'A' : 'א',
-    attributes: { dir: 'auto' }
+  if (!document.body || typeof getComputedStyle !== "function") return false;
+  const documentIsRtl = document.documentElement.dir === "rtl";
+  const probe = element("span", {
+    text: documentIsRtl ? "A" : "א",
+    attributes: { dir: "auto" },
   });
-  probe.style.position = 'absolute';
-  probe.style.visibility = 'hidden';
+  probe.style.position = "absolute";
+  probe.style.visibility = "hidden";
   document.body.append(probe);
   const direction = getComputedStyle(probe).direction;
   probe.remove();
-  return direction === (documentIsRtl ? 'ltr' : 'rtl');
+  return direction === (documentIsRtl ? "ltr" : "rtl");
 }
 
 function textDirection(value) {
   automaticDirectionSupported ??= supportsAutomaticDirection();
-  return automaticDirectionSupported ? 'auto' : inferTextDirection(value);
+  return automaticDirectionSupported ? "auto" : inferTextDirection(value);
 }
 
 export function errorMessage(error) {
-  if (error && typeof error === 'object') {
+  if (error && typeof error === "object") {
     error = error.error ?? error.message ?? error.code;
   }
-  return t(ERROR_MESSAGES[error] ?? 'errorServer');
+  return t(ERROR_MESSAGES[error] ?? "errorServer");
 }
 
 export function qs(selector, root = document) {
@@ -101,7 +106,7 @@ export function element(tag, options = {}) {
   if (options.attributes) {
     for (const [name, value] of Object.entries(options.attributes)) {
       if (value === false || value === null || value === undefined) continue;
-      node.setAttribute(name, value === true ? '' : String(value));
+      node.setAttribute(name, value === true ? "" : String(value));
     }
   }
   return node;
@@ -109,34 +114,34 @@ export function element(tag, options = {}) {
 
 export function setBusy(form, busy) {
   if (!form) return;
-  form.setAttribute('aria-busy', String(busy));
-  const controls = form.querySelectorAll('button, input, select, textarea');
+  form.setAttribute("aria-busy", String(busy));
+  const controls = form.querySelectorAll("button, input, select, textarea");
   for (const control of controls) control.disabled = busy;
 }
 
-export function announce(message, type = 'info') {
-  const region = qs('#live-region');
+export function announce(message, type = "info") {
+  const region = qs("#live-region");
   if (!region) return;
   const key = translationKey(message);
   if (key) region.dataset.i18nDynamic = key;
   else delete region.dataset.i18nDynamic;
-  region.textContent = '';
+  region.textContent = "";
   window.setTimeout(() => {
-    region.className = `visually-hidden text-${type === 'danger' ? 'danger' : 'body'}`;
+    region.className = `visually-hidden text-${type === "danger" ? "danger" : "body"}`;
     region.textContent = message;
   }, 10);
 }
 
-export function showAlert(container, message, type = 'danger') {
+export function showAlert(container, message, type = "danger") {
   if (!container) {
     announce(message, type);
     return;
   }
   container.replaceChildren();
-  const alert = element('div', {
+  const alert = element("div", {
     className: `alert alert-${type} py-2 mb-2`,
     text: message,
-    attributes: { role: type === 'danger' ? 'alert' : 'status' }
+    attributes: { role: type === "danger" ? "alert" : "status" },
   });
   const key = translationKey(message);
   if (key) alert.dataset.i18nDynamic = key;
@@ -144,56 +149,67 @@ export function showAlert(container, message, type = 'danger') {
 }
 
 export function bindPresetDeck(form, alert) {
-  const button = form?.querySelector('[data-preset-deck-load]');
-  const select = form?.querySelector('[data-preset-deck-select]');
+  const button = form?.querySelector("[data-preset-deck-load]");
+  const select = form?.querySelector("[data-preset-deck-select]");
   if (!form || !button || !select) return;
 
-  button.addEventListener('click', () => {
+  button.addEventListener("click", () => {
     if (!select.value) {
-      showAlert(alert, t('selectPresetRequired'), 'warning');
+      showAlert(alert, t("selectPresetRequired"), "warning");
       return;
     }
     form.querySelector('[data-deck-source-tab="url"]')?.click();
     form.elements.url.value = select.value;
-    if (form.elements.json) form.elements.json.value = '';
+    if (form.elements.json) form.elements.json.value = "";
     form.requestSubmit();
   });
 }
 
 export function customDeckPayload(form) {
-  const activePanel = form?.querySelector('.tab-pane.active[data-deck-source]');
+  const activePanel = form?.querySelector(".tab-pane.active[data-deck-source]");
   if (!activePanel) return null;
   const source = activePanel.dataset.deckSource;
-  const field = source === 'json'
-    ? form.elements.json
-    : source === 'code'
-      ? form.elements.code
-      : form.elements.url;
-  const value = field?.value.trim() ?? '';
+  const field =
+    source === "json"
+      ? form.elements.json
+      : source === "code"
+        ? form.elements.code
+        : form.elements.url;
+  const value = field?.value.trim() ?? "";
   return value ? { [source]: value } : null;
 }
 
-export function showToast(message, type = 'primary') {
-  const host = qs('#toast-host');
+export function showToast(message, type = "primary") {
+  const host = qs("#toast-host");
   if (!host) return announce(message, type);
-  const toast = element('div', {
+  const toast = element("div", {
     className: `toast align-items-center text-bg-${type} border-0`,
-    attributes: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }
+    attributes: {
+      role: "status",
+      "aria-live": "polite",
+      "aria-atomic": "true",
+    },
   });
-  const wrapper = element('div', { className: 'd-flex' });
-  const body = element('div', { className: 'toast-body', text: message });
+  const wrapper = element("div", { className: "d-flex" });
+  const body = element("div", { className: "toast-body", text: message });
   const key = translationKey(message);
   if (key) body.dataset.i18nDynamic = key;
   wrapper.append(body);
-  const close = element('button', {
-    className: 'btn-close btn-close-white me-2 m-auto',
-    attributes: { type: 'button', 'data-bs-dismiss': 'toast', 'aria-label': t('close') }
+  const close = element("button", {
+    className: "btn-close btn-close-white me-2 m-auto",
+    attributes: {
+      type: "button",
+      "data-bs-dismiss": "toast",
+      "aria-label": t("close"),
+    },
   });
   wrapper.append(close);
   toast.append(wrapper);
   host.append(toast);
   const instance = bootstrap.Toast.getOrCreateInstance(toast, { delay: 4000 });
-  toast.addEventListener('hidden.bs.toast', () => toast.remove(), { once: true });
+  toast.addEventListener("hidden.bs.toast", () => toast.remove(), {
+    once: true,
+  });
   instance.show();
 }
 
@@ -202,8 +218,12 @@ export function formatNumber(value) {
 }
 
 function decodeHtmlEntities(value) {
-  const text = String(value ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  return new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '';
+  const text = String(value ?? "")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+  return (
+    new DOMParser().parseFromString(text, "text/html").body.textContent ?? ""
+  );
 }
 
 export function getGameId(path = location.pathname) {
@@ -211,21 +231,28 @@ export function getGameId(path = location.pathname) {
   return match ? Number(match[1]) : null;
 }
 
-export function createChat(socket, { formId, logId, event = 'chat', payload = () => ({}) }) {
+export function createChat(
+  socket,
+  { formId, logId, event = "chat", payload = () => ({}) },
+) {
   const form = qs(formId);
   const log = qs(logId);
   if (!form || !log) return { append() {}, clear() {} };
 
   const append = (data) => {
-    const line = element('div', { className: 'chat-line px-2 py-2 small' });
-    if (data.wall) line.dataset.wall = 'true';
-    const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? t('server')}` });
-    const message = String(data.message ?? '');
-    const body = element('span', {
-      className: isSingleEmoji(message) ? 'chat-message chat-message-emoji-only' : 'chat-message',
-      text: message
+    const line = element("div", { className: "chat-line px-2 py-2 small" });
+    if (data.wall) line.dataset.wall = "true";
+    const who = element("strong", {
+      text: `${data.sigil ?? ""}${data.from ?? t("server")}`,
     });
-    line.append(who, document.createTextNode(': '), body);
+    const message = String(data.message ?? "");
+    const body = element("span", {
+      className: isSingleEmoji(message)
+        ? "chat-message chat-message-emoji-only"
+        : "chat-message",
+      text: message,
+    });
+    line.append(who, document.createTextNode(": "), body);
     log.append(line);
     while (log.children.length > 150) log.firstElementChild.remove();
     log.scrollTop = log.scrollHeight;
@@ -234,17 +261,21 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
   const send = async (message, { clear = false } = {}) => {
     setBusy(form, true);
     try {
-      await socket.request(event, { ...payload(), message, wall: Boolean(form.elements.wall?.checked) });
+      await socket.request(event, {
+        ...payload(),
+        message,
+        wall: Boolean(form.elements.wall?.checked),
+      });
       if (clear) form.reset();
     } catch (error) {
-      showToast(errorMessage(error), 'danger');
+      showToast(errorMessage(error), "danger");
     } finally {
       setBusy(form, false);
     }
   };
 
   socket.on(event, append);
-  form.addEventListener('submit', async (submitEvent) => {
+  form.addEventListener("submit", async (submitEvent) => {
     submitEvent.preventDefault();
     if (!form.reportValidity()) return;
     const message = form.elements.message.value.trim();
@@ -252,30 +283,48 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
     await send(message, { clear: true });
     form.elements.message.focus();
   });
-  form.querySelectorAll('[data-chat-reaction]').forEach((button) => {
-    button.addEventListener('click', () => send(button.dataset.chatReaction));
+  form.querySelectorAll("[data-chat-reaction]").forEach((button) => {
+    button.addEventListener("click", () => send(button.dataset.chatReaction));
   });
   return { append, clear: () => log.replaceChildren() };
 }
 
-export function renderCard(card, { black = false, back = false, interactive = false, backText = t('brand') } = {}) {
-  const node = element(interactive ? 'button' : 'div', {
-    className: `playing-card${black ? ' black' : ''}${back ? ' back' : ''}`,
-    attributes: interactive ? { type: 'button' } : {}
+export function renderCard(
+  card,
+  {
+    black = false,
+    back = false,
+    interactive = false,
+    backText = t("brand"),
+  } = {},
+) {
+  const node = element(interactive ? "button" : "div", {
+    className: `playing-card${black ? " black" : ""}${back ? " back" : ""}`,
+    attributes: interactive ? { type: "button" } : {},
   });
-  let text = decodeHtmlEntities(back ? backText : card?.T ?? card?.text);
-  if (black && !back) text = text.replace(/_+/g, '________');
-  node.append(element('span', { text, attributes: { dir: textDirection(text) } }));
+  let text = decodeHtmlEntities(back ? backText : (card?.T ?? card?.text));
+  if (black && !back) text = text.replace(/_+/g, "________");
+  node.append(
+    element("span", { text, attributes: { dir: textDirection(text) } }),
+  );
   if (!back) {
     const meta = [];
     if (black) {
       const pick = card?.PK ?? card?.pick;
       const draw = card?.D ?? card?.draw;
-      if (pick) meta.push(t('pick', { count: pick }));
-      if (draw) meta.push(t('draw', { count: draw }));
+      if (pick) meta.push(t("pick", { count: pick }));
+      if (draw) meta.push(t("draw", { count: draw }));
     }
-    if (meta.length) node.append(element('span', { className: 'small mt-3', text: meta.join(' · ') }));
-    node.append(element('span', { className: 'card-code mt-3', text: decodeHtmlEntities(card?.C ?? card?.code) }));
+    if (meta.length)
+      node.append(
+        element("span", { className: "small mt-3", text: meta.join(" · ") }),
+      );
+    node.append(
+      element("span", {
+        className: "card-code mt-3",
+        text: decodeHtmlEntities(card?.C ?? card?.code),
+      }),
+    );
   }
   return node;
 }

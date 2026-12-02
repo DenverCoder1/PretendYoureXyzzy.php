@@ -37,11 +37,13 @@ final class UserSession
 
     public function sigil(): string
     {
-        return $this->isAdmin ? '@' : ($this->idCode !== '' ? '+' : '');
+        return $this->isAdmin ? "@" : ($this->idCode !== "" ? "+" : "");
     }
 
-    public function connect(string $clientId, TcpConnection $connection): ?TcpConnection
-    {
+    public function connect(
+        string $clientId,
+        TcpConnection $connection,
+    ): ?TcpConnection {
         $previous = $this->connections[$clientId] ?? null;
         $this->connections[$clientId] = $connection;
         return $previous !== $connection ? $previous : null;

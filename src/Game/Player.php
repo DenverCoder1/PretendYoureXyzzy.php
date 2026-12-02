@@ -13,8 +13,8 @@ final class Player
 
     public function __construct(public readonly string $nickname)
     {
-        if ($nickname === '') {
-            throw new \InvalidArgumentException('A nickname is required.');
+        if ($nickname === "") {
+            throw new \InvalidArgumentException("A nickname is required.");
         }
         $this->hand = new Hand();
     }

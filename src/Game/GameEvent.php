@@ -11,6 +11,5 @@ final readonly class GameEvent
         public string $name,
         public array $data = [],
         public ?array $recipients = null,
-    ) {
-    }
+    ) {}
 }

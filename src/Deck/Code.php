@@ -12,15 +12,16 @@ final class Code
 
     /**
      * Checks if the given code is valid.
-     * 
+     *
      * Codes must be at most 20 characters long and can only contain letters, marks, punctuation, numbers, and space characters.
-     * 
+     *
      * @param string $code The code to validate.
      * @return bool True if the code is valid, false otherwise.
      */
     public static function isValid(string $code): bool
     {
-        return mb_strlen($code, 'UTF-8') <= self::MAX_LENGTH
-            && preg_match('/\A[\p{L}\p{M}\p{P}\p{Zs}\p{N}]{1,20}\z/u', $code) === 1;
+        return mb_strlen($code, "UTF-8") <= self::MAX_LENGTH &&
+            preg_match("/\A[\p{L}\p{M}\p{P}\p{Zs}\p{N}]{1,20}\z/u", $code) ===
+                1;
     }
 }

@@ -17,23 +17,35 @@ final class CardLoader
         $repository = new CardRepository($pdo);
         $catalog = [];
         foreach ($repository->sets($includeInactive) as $meta) {
-            $id = (int) $meta['id'];
+            $id = (int) $meta["id"];
             $cards = $repository->cardsInSet($id);
             $black = array_map(
-                static fn (array $card): BlackCard => new BlackCard(
-                    (int) $card['id'], (string) $card['text'], (int) $card['pick'], (int) $card['draw'], (string) $meta['code']
+                static fn(array $card): BlackCard => new BlackCard(
+                    (int) $card["id"],
+                    (string) $card["text"],
+                    (int) $card["pick"],
+                    (int) $card["draw"],
+                    (string) $meta["code"],
                 ),
-                $cards['black']
+                $cards["black"],
             );
             $white = array_map(
-                static fn (array $card): WhiteCard => new WhiteCard(
-                    (int) $card['id'], (string) $card['text'], (string) $meta['code']
+                static fn(array $card): WhiteCard => new WhiteCard(
+                    (int) $card["id"],
+                    (string) $card["text"],
+                    (string) $meta["code"],
                 ),
-                $cards['white']
+                $cards["white"],
             );
             $catalog[$id] = new CardSet(
-                $id, (string) $meta['name'], (string) $meta['description'], (string) $meta['code'],
-                $black, $white, (bool) $meta['baseDeck'], (int) $meta['weight']
+                $id,
+                (string) $meta["name"],
+                (string) $meta["description"],
+                (string) $meta["code"],
+                $black,
+                $white,
+                (bool) $meta["baseDeck"],
+                (int) $meta["weight"],
             );
         }
         return $catalog;

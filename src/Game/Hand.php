@@ -13,7 +13,7 @@ final class Hand
     public function add(WhiteCard $card): void
     {
         if (isset($this->cards[$card->id])) {
-            throw new \LogicException('A card cannot appear in a hand twice.');
+            throw new \LogicException("A card cannot appear in a hand twice.");
         }
         $this->cards[$card->id] = $card;
     }
@@ -55,6 +55,9 @@ final class Hand
     /** @return list<array{cid:int,T:string,C:string,wi:bool}> */
     public function toArray(): array
     {
-        return array_map(static fn (WhiteCard $card): array => $card->toArray(), $this->cards());
+        return array_map(
+            static fn(WhiteCard $card): array => $card->toArray(),
+            $this->cards(),
+        );
     }
 }

@@ -15,10 +15,14 @@ final readonly class BlackCard
         public string $code,
     ) {
         if ($pick < 1 || $pick > 3) {
-            throw new InvalidArgumentException('A black card PICK value must be between 1 and 3.');
+            throw new InvalidArgumentException(
+                "A black card PICK value must be between 1 and 3.",
+            );
         }
         if ($draw < 0) {
-            throw new InvalidArgumentException('A black card DRAW value cannot be negative.');
+            throw new InvalidArgumentException(
+                "A black card DRAW value cannot be negative.",
+            );
         }
     }
 
@@ -26,11 +30,11 @@ final readonly class BlackCard
     public function toArray(): array
     {
         return [
-            'cid' => $this->id,
-            'T' => $this->text,
-            'PK' => $this->pick,
-            'D' => $this->draw,
-            'C' => $this->code,
+            "cid" => $this->id,
+            "T" => $this->text,
+            "PK" => $this->pick,
+            "D" => $this->draw,
+            "C" => $this->code,
         ];
     }
 }

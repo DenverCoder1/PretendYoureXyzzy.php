@@ -7,20 +7,21 @@ use Pyx\Deck\Code;
 
 final class DeckLoader
 {
-    private const BLANK = '________';
+    private const BLANK = "________";
 
     public static function cleanText(string $text): string
     {
         return html_entity_decode(
             $text,
             ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
-            'UTF-8',
+            "UTF-8",
         );
     }
 
     private static function formatBlanks(string $text): string
     {
-        return preg_replace('/_+/', self::BLANK, self::cleanText($text)) ?? $text;
+        return preg_replace("/_+/", self::BLANK, self::cleanText($text)) ??
+            $text;
     }
 
     /** @param list<string> $segments */
@@ -28,8 +29,12 @@ final class DeckLoader
     {
         $segments = array_map(self::formatBlanks(...), $segments);
         $last = array_key_last($segments);
-        if ($last !== null && $last > 0 && $segments[$last] === ''
-            && preg_match('/[?!.]$/', $segments[$last - 1]) === 1) {
+        if (
+            $last !== null &&
+            $last > 0 &&
+            $segments[$last] === "" &&
+            preg_match('/[?!.]$/', $segments[$last - 1]) === 1
+        ) {
             array_pop($segments);
             return implode(self::BLANK, $segments);
         }
@@ -40,49 +45,71 @@ final class DeckLoader
     public static function normalize(string $raw): array
     {
         $input = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($input) || !isset($input['name'], $input['code'], $input['calls'], $input['responses'])) {
-            throw new \InvalidArgumentException('Invalid deck shape.');
+        if (
+            !is_array($input) ||
+            !isset(
+                $input["name"],
+                $input["code"],
+                $input["calls"],
+                $input["responses"],
+            )
+        ) {
+            throw new \InvalidArgumentException("Invalid deck shape.");
         }
-        $name = trim((string) $input['name']);
-        $description = (string) ($input['description'] ?? '');
-        $code = $input['code'];
-        if ($name === '' || !is_string($code) || !Code::isValid($code)
-            || !is_array($input['calls']) || !is_array($input['responses'])) {
-            throw new \InvalidArgumentException('Invalid deck metadata.');
+        $name = trim((string) $input["name"]);
+        $description = (string) ($input["description"] ?? "");
+        $code = $input["code"];
+        if (
+            $name === "" ||
+            !is_string($code) ||
+            !Code::isValid($code) ||
+            !is_array($input["calls"]) ||
+            !is_array($input["responses"])
+        ) {
+            throw new \InvalidArgumentException("Invalid deck metadata.");
         }
 
         $calls = [];
-        foreach ($input['calls'] as $call) {
-            $parts = is_array($call) ? ($call['text'] ?? null) : null;
+        foreach ($input["calls"] as $call) {
+            $parts = is_array($call) ? $call["text"] ?? null : null;
             if (!is_array($parts) || !array_is_list($parts)) {
                 continue;
             }
             if (count($parts) < 2 || count($parts) > 4) {
-                throw new \InvalidArgumentException('Black cards must have a PICK of 1, 2, or 3.');
+                throw new \InvalidArgumentException(
+                    "Black cards must have a PICK of 1, 2, or 3.",
+                );
             }
             $safe = [];
             foreach ($parts as $part) {
                 if (!is_string($part)) {
-                    throw new \InvalidArgumentException('Card text segments must be strings.');
+                    throw new \InvalidArgumentException(
+                        "Card text segments must be strings.",
+                    );
                 }
                 $safe[] = self::formatBlanks($part);
             }
-            $calls[] = ['text' => $safe];
+            $calls[] = ["text" => $safe];
         }
         $responses = [];
-        foreach ($input['responses'] as $response) {
-            $parts = is_array($response) ? ($response['text'] ?? null) : null;
-            if (!is_array($parts) || count($parts) !== 1 || !is_string($parts[0]) || $parts[0] === '') {
+        foreach ($input["responses"] as $response) {
+            $parts = is_array($response) ? $response["text"] ?? null : null;
+            if (
+                !is_array($parts) ||
+                count($parts) !== 1 ||
+                !is_string($parts[0]) ||
+                $parts[0] === ""
+            ) {
                 continue;
             }
-            $responses[] = ['text' => [self::cleanText($parts[0])]];
+            $responses[] = ["text" => [self::cleanText($parts[0])]];
         }
         return [
-            'name' => self::cleanText($name),
-            'description' => self::cleanText($description),
-            'code' => $code,
-            'calls' => $calls,
-            'responses' => $responses,
+            "name" => self::cleanText($name),
+            "description" => self::cleanText($description),
+            "code" => $code,
+            "calls" => $calls,
+            "responses" => $responses,
         ];
     }
 
@@ -99,13 +126,25 @@ final class DeckLoader
     private static function crcastCodeFromUrl(string $url): ?string
     {
         $parts = parse_url($url);
-        if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
-            || strtolower((string) ($parts['host'] ?? '')) !== 'api.crcast.cc'
-            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query'])
-            || isset($parts['fragment']) || isset($parts['port'])) {
+        if (
+            !is_array($parts) ||
+            strtolower((string) ($parts["scheme"] ?? "")) !== "https" ||
+            strtolower((string) ($parts["host"] ?? "")) !== "api.crcast.cc" ||
+            isset($parts["user"]) ||
+            isset($parts["pass"]) ||
+            isset($parts["query"]) ||
+            isset($parts["fragment"]) ||
+            isset($parts["port"])
+        ) {
             return null;
         }
-        if (preg_match('#\A/v1/cc/decks/([A-Za-z0-9]{1,20})(?:/cards)?/?\z#', (string) ($parts['path'] ?? ''), $matches) !== 1) {
+        if (
+            preg_match(
+                "#\A/v1/cc/decks/([A-Za-z0-9]{1,20})(?:/cards)?/?\z#",
+                (string) ($parts["path"] ?? ""),
+                $matches,
+            ) !== 1
+        ) {
             return null;
         }
         return $matches[1];
@@ -114,48 +153,85 @@ final class DeckLoader
     /** @return array<string,mixed> */
     public static function fetchCrcast(string $code, Config $config): array
     {
-        if (preg_match('/\A[A-Za-z0-9]{1,20}\z/', $code) !== 1) {
-            throw new \InvalidArgumentException('Invalid crcast code.');
+        if (preg_match("/\A[A-Za-z0-9]{1,20}\z/", $code) !== 1) {
+            throw new \InvalidArgumentException("Invalid crcast code.");
         }
-        $url = 'https://api.crcast.cc/v1/cc/decks/' . rawurlencode($code);
-        $metadata = json_decode(self::fetchBody($url, $config), true, 512, JSON_THROW_ON_ERROR);
-        $cards = json_decode(self::fetchBody($url . '/cards', $config), true, 512, JSON_THROW_ON_ERROR);
+        $url = "https://api.crcast.cc/v1/cc/decks/" . rawurlencode($code);
+        $metadata = json_decode(
+            self::fetchBody($url, $config),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+        $cards = json_decode(
+            self::fetchBody($url . "/cards", $config),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
         return self::normalizeCrcast($code, $metadata, $cards);
     }
 
     /** @return array<string,mixed> */
-    public static function normalizeCrcast(string $code, mixed $metadata, mixed $cards): array
-    {
-        $crcastCode = is_array($metadata) ? ($metadata['code'] ?? $metadata['watermark'] ?? null) : null;
-        if (!is_array($metadata) || !is_array($cards)
-            || ($metadata['error'] ?? null) !== 0 || ($cards['error'] ?? null) !== 0
-            || !is_string($crcastCode)
-            || strcasecmp($code, $crcastCode) !== 0
-            || !isset($cards['calls'], $cards['responses'])) {
-            throw new \InvalidArgumentException('Invalid crcast deck response.');
+    public static function normalizeCrcast(
+        string $code,
+        mixed $metadata,
+        mixed $cards,
+    ): array {
+        $crcastCode = is_array($metadata)
+            ? $metadata["code"] ?? ($metadata["watermark"] ?? null)
+            : null;
+        if (
+            !is_array($metadata) ||
+            !is_array($cards) ||
+            ($metadata["error"] ?? null) !== 0 ||
+            ($cards["error"] ?? null) !== 0 ||
+            !is_string($crcastCode) ||
+            strcasecmp($code, $crcastCode) !== 0 ||
+            !isset($cards["calls"], $cards["responses"])
+        ) {
+            throw new \InvalidArgumentException(
+                "Invalid crcast deck response.",
+            );
         }
-        return self::normalize(json_encode([
-            'name' => $metadata['name'] ?? null,
-            'description' => $metadata['description'] ?? '',
-            'code' => $crcastCode,
-            'calls' => $cards['calls'],
-            'responses' => $cards['responses'],
-        ], JSON_THROW_ON_ERROR));
+        return self::normalize(
+            json_encode(
+                [
+                    "name" => $metadata["name"] ?? null,
+                    "description" => $metadata["description"] ?? "",
+                    "code" => $crcastCode,
+                    "calls" => $cards["calls"],
+                    "responses" => $cards["responses"],
+                ],
+                JSON_THROW_ON_ERROR,
+            ),
+        );
     }
 
     private static function fetchBody(string $url, Config $config): string
     {
         $parts = parse_url($url);
-        if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) || !isset($parts['host']) || isset($parts['user'], $parts['pass'])) {
-            throw new \InvalidArgumentException('Invalid deck URL.');
+        if (
+            !is_array($parts) ||
+            !in_array(
+                strtolower((string) ($parts["scheme"] ?? "")),
+                ["http", "https"],
+                true,
+            ) ||
+            !isset($parts["host"]) ||
+            isset($parts["user"], $parts["pass"])
+        ) {
+            throw new \InvalidArgumentException("Invalid deck URL.");
         }
-        $host = strtolower((string) $parts['host']);
-        self::allowUrl($url, $config->list('ALLOWED_DECK_URLS', '*'));
+        $host = strtolower((string) $parts["host"]);
+        self::allowUrl($url, $config->list("ALLOWED_DECK_URLS", "*"));
         $addresses = self::resolve($host);
-        $address = $addresses[0] ?? throw new \RuntimeException('Deck host did not resolve.');
+        $address =
+            $addresses[0] ??
+            throw new \RuntimeException("Deck host did not resolve.");
         $ch = curl_init();
-        $limit = $config->int('MAX_DECK_BYTES', 1048576);
-        $body = '';
+        $limit = $config->int("MAX_DECK_BYTES", 1048576);
+        $body = "";
         curl_setopt_array($ch, [
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
@@ -164,13 +240,19 @@ final class DeckLoader
             CURLOPT_TIMEOUT => 3,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_RESOLVE => [sprintf(
-                '%s:%d:%s',
-                $host,
-                (int) ($parts['port'] ?? ($parts['scheme'] === 'https' ? 443 : 80)),
-                str_contains($address, ':') ? "[{$address}]" : $address
-            )],
-            CURLOPT_WRITEFUNCTION => static function ($ch, string $chunk) use (&$body, $limit): int {
+            CURLOPT_RESOLVE => [
+                sprintf(
+                    "%s:%d:%s",
+                    $host,
+                    (int) ($parts["port"] ??
+                        ($parts["scheme"] === "https" ? 443 : 80)),
+                    str_contains($address, ":") ? "[{$address}]" : $address,
+                ),
+            ],
+            CURLOPT_WRITEFUNCTION => static function ($ch, string $chunk) use (
+                &$body,
+                $limit,
+            ): int {
                 $body .= $chunk;
                 return strlen($body) > $limit ? 0 : strlen($chunk);
             },
@@ -179,8 +261,14 @@ final class DeckLoader
         $error = curl_error($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         curl_close($ch);
-        if ($response === false || $error !== '' || $status < 200 || $status >= 300 || strlen($body) > $limit) {
-            throw new \RuntimeException('Unable to fetch deck.');
+        if (
+            $response === false ||
+            $error !== "" ||
+            $status < 200 ||
+            $status >= 300 ||
+            strlen($body) > $limit
+        ) {
+            throw new \RuntimeException("Unable to fetch deck.");
         }
         return $body;
     }
@@ -191,8 +279,15 @@ final class DeckLoader
         $records = dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
         $ips = [];
         foreach ($records as $record) {
-            $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
-            if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            $ip = (string) ($record["ip"] ?? ($record["ipv6"] ?? ""));
+            if (
+                $ip !== "" &&
+                filter_var(
+                    $ip,
+                    FILTER_VALIDATE_IP,
+                    FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_RES_RANGE,
+                )
+            ) {
                 $ips[] = $ip;
             }
         }
@@ -203,10 +298,10 @@ final class DeckLoader
     private static function allowUrl(string $url, array $patterns): void
     {
         foreach ($patterns as $pattern) {
-            if ($pattern === '*' || fnmatch($pattern, $url, FNM_CASEFOLD)) {
+            if ($pattern === "*" || fnmatch($pattern, $url, FNM_CASEFOLD)) {
                 return;
             }
         }
-        throw new \InvalidArgumentException('Deck URL is not allowed.');
+        throw new \InvalidArgumentException("Deck URL is not allowed.");
     }
 }

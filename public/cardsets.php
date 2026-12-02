@@ -2,13 +2,13 @@
 declare(strict_types=1);
 
 $page = [
-    'name' => 'cardsets',
-    'active' => 'cardsets',
-    'titleKey' => 'cardSetsTitle',
-    'title' => "Card Sets · Pretend You're Xyzzy",
+    "name" => "cardsets",
+    "active" => "cardsets",
+    "titleKey" => "cardSetsTitle",
+    "title" => "Card Sets · Pretend You're Xyzzy",
 ];
-require dirname(__DIR__) . '/views/components/head.php';
-require dirname(__DIR__) . '/views/components/navigation.php';
+require dirname(__DIR__) . "/views/components/head.php";
+require dirname(__DIR__) . "/views/components/navigation.php";
 ?>
   <main class="container py-4" id="main">
     <div id="app-error"></div><div id="page-alert"></div>
@@ -16,4 +16,4 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     <label class="visually-hidden" for="cardset-search" data-i18n="searchCardSets">Search card sets</label><input class="form-control mb-4" id="cardset-search" type="search" placeholder="Search card sets" data-i18n-placeholder="searchCardSets" autocomplete="off">
     <section class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="cardset-list" aria-label="Available card sets" data-i18n-aria="availableGames"></section>
   </main>
-<?php require dirname(__DIR__) . '/views/components/footer.php'; ?>
+<?php require dirname(__DIR__) . "/views/components/footer.php"; ?>

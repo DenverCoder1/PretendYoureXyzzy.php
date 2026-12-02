@@ -2,21 +2,29 @@
 declare(strict_types=1);
 
 $page = [
-    'name' => 'game',
-    'titleKey' => 'gamePageTitle',
-    'title' => "Game · Pretend You're Xyzzy",
-    'registrationTitleKey' => 'registerToContinue',
-    'registrationTitle' => 'Register to continue',
+    "name" => "game",
+    "titleKey" => "gamePageTitle",
+    "title" => "Game · Pretend You're Xyzzy",
+    "registrationTitleKey" => "registerToContinue",
+    "registrationTitle" => "Register to continue",
 ];
-require dirname(__DIR__) . '/views/components/head.php';
-require dirname(__DIR__) . '/views/components/navigation.php';
+require dirname(__DIR__) . "/views/components/head.php";
+require dirname(__DIR__) . "/views/components/navigation.php";
 ?>
   <main id="main" class="container-fluid app-shell game-shell py-4">
     <div class="game-stage" id="game-stage">
       <div id="app-error"></div><div id="game-alert"></div>
       <header class="game-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div><p class="text-body-secondary mb-1"><span data-i18n="gameNumber">Game #</span><span id="game-id"></span> · <span data-i18n="hostedBy">Hosted by</span> <strong id="game-host"></strong></p><h1 class="h2 page-heading mb-0"><span id="round-label"></span></h1></div>
-        <div class="game-header-actions d-flex flex-wrap align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><button class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2" id="game-panel-toggle" type="button" aria-controls="game-side-panel" aria-expanded="false"><?= getIcon('comments') ?><span data-i18n="chatAndScores">Chat &amp; scores</span></button><div id="host-controls" hidden><button class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2" id="start-game" type="button" hidden><?= getIcon('play') ?><span data-i18n="startGame">Start game</span></button><button class="btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-2" id="stop-game" type="button" hidden><?= getIcon('stop') ?><span data-i18n="stopGame">Stop game</span></button></div><button class="btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-2" id="leave-game" type="button"><?= getIcon('right-from-bracket') ?><span data-i18n="leaveGame">Leave game</span></button></div>
+        <div class="game-header-actions d-flex flex-wrap align-items-center gap-2"><span class="badge text-bg-warning" id="round-timer" aria-live="polite"></span><button class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2" id="game-panel-toggle" type="button" aria-controls="game-side-panel" aria-expanded="false"><?= getIcon(
+            "comments",
+        ) ?><span data-i18n="chatAndScores">Chat &amp; scores</span></button><div id="host-controls" hidden><button class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2" id="start-game" type="button" hidden><?= getIcon(
+    "play",
+) ?><span data-i18n="startGame">Start game</span></button><button class="btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-2" id="stop-game" type="button" hidden><?= getIcon(
+    "stop",
+) ?><span data-i18n="stopGame">Stop game</span></button></div><button class="btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-2" id="leave-game" type="button"><?= getIcon(
+    "right-from-bracket",
+) ?><span data-i18n="leaveGame">Leave game</span></button></div>
       </header>
 
       <div class="game-activity-banner mb-3" id="game-activity-banner" data-tone="waiting" role="status" aria-live="polite" aria-atomic="true">
@@ -40,12 +48,24 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <p class="text-body-secondary mb-3" id="game-options-readonly-note" data-i18n="hostCanEditOptions" hidden>Only the host can change these options.</p>
           <div id="game-options-alert"></div>
           <form id="game-options-form" class="row g-3">
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-player-limit"><?= getIcon('users') ?><span data-i18n="playerLimit">Player limit</span></label><input class="form-control" id="edit-player-limit" name="playerLimit" type="number" min="3" max="20" required></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-spectator-limit"><?= getIcon('eye') ?><span data-i18n="spectatorLimit">Spectator limit</span></label><input class="form-control" id="edit-spectator-limit" name="spectatorLimit" type="number" min="0" max="20" required></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-score-goal"><?= getIcon('trophy') ?><span data-i18n="scoreGoal">Score goal</span></label><input class="form-control" id="edit-score-goal" name="scoreGoal" type="number" min="1" max="69" required></div>
-            <div class="col-sm-4" data-feature="blank-cards"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-blanks"><?= getIcon('pen-field') ?><span data-i18n="blankCards">Blank cards</span></label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-timer"><?= getIcon('clock') ?><span data-i18n="timerMultiplier">Timer multiplier</span></label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-password"><?= getIcon('lock') ?><span data-i18n="password">Password</span></label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
+            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-player-limit"><?= getIcon(
+                "users",
+            ) ?><span data-i18n="playerLimit">Player limit</span></label><input class="form-control" id="edit-player-limit" name="playerLimit" type="number" min="3" max="20" required></div>
+            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-spectator-limit"><?= getIcon(
+                "eye",
+            ) ?><span data-i18n="spectatorLimit">Spectator limit</span></label><input class="form-control" id="edit-spectator-limit" name="spectatorLimit" type="number" min="0" max="20" required></div>
+            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-score-goal"><?= getIcon(
+                "trophy",
+            ) ?><span data-i18n="scoreGoal">Score goal</span></label><input class="form-control" id="edit-score-goal" name="scoreGoal" type="number" min="1" max="69" required></div>
+            <div class="col-sm-4" data-feature="blank-cards"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-blanks"><?= getIcon(
+                "pen-field",
+            ) ?><span data-i18n="blankCards">Blank cards</span></label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
+            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-timer"><?= getIcon(
+                "clock",
+            ) ?><span data-i18n="timerMultiplier">Timer multiplier</span></label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
+            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-password"><?= getIcon(
+                "lock",
+            ) ?><span data-i18n="password">Password</span></label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
             <div class="col-12">
               <div class="form-check form-switch">
                 <input class="form-check-input" id="edit-allow-mid-game-join" name="allowMidGameJoin" type="checkbox">
@@ -57,7 +77,9 @@ require dirname(__DIR__) . '/views/components/navigation.php';
         </section>
 
         <section class="app-panel mt-4 p-3" id="deck-management" hidden aria-labelledby="decks-title">
-          <h2 class="h5 d-flex align-items-center gap-2" id="decks-title"><?= getIcon('cards-blank') ?><span data-i18n="gameCardSets">Game card sets</span></h2><p class="text-body-secondary" id="game-decks-readonly-note" data-i18n="hostCanEditCardSets" hidden>Only the host can add or remove card sets.</p><div id="deck-alert"></div>
+          <h2 class="h5 d-flex align-items-center gap-2" id="decks-title"><?= getIcon(
+              "cards-blank",
+          ) ?><span data-i18n="gameCardSets">Game card sets</span></h2><p class="text-body-secondary" id="game-decks-readonly-note" data-i18n="hostCanEditCardSets" hidden>Only the host can add or remove card sets.</p><div id="deck-alert"></div>
           <ul class="list-group mb-3" id="game-decks"></ul>
           <div id="deck-management-controls">
             <label class="form-label" for="add-deck-code" data-i18n="cardSetCode">Card set code</label>
@@ -66,8 +88,9 @@ require dirname(__DIR__) . '/views/components/navigation.php';
             </form>
             <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
               <form class="mt-3" id="add-custom-deck-form">
-                <?php $customDeckFieldPrefix = 'game-deck'; ?>
-                <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
+                <?php $customDeckFieldPrefix = "game-deck"; ?>
+                <?php require dirname(__DIR__) .
+                    "/views/components/custom-deck-fields.php"; ?>
                 <button class="btn btn-outline-primary mt-3" type="submit" data-i18n="validateAndAdd">Validate and add</button>
               </form>
             </details>
@@ -97,8 +120,11 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <div class="chat-log" id="game-chat-log" role="log" aria-live="polite"></div>
           <form class="p-3 border-top" id="game-chat-form">
             <label class="visually-hidden" for="game-message" data-i18n="message">Message</label>
-            <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><?= getIcon('paper-plane') ?><span data-i18n="send">Send</span></button></div>
-            <?php require dirname(__DIR__) . '/views/components/chat-reactions.php'; ?>
+            <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><?= getIcon(
+                "paper-plane",
+            ) ?><span data-i18n="send">Send</span></button></div>
+            <?php require dirname(__DIR__) .
+                "/views/components/chat-reactions.php"; ?>
           </form>
         </section>
       </div>
@@ -113,4 +139,4 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     </form></div>
   </div>
 
-<?php require dirname(__DIR__) . '/views/components/footer.php'; ?>
+<?php require dirname(__DIR__) . "/views/components/footer.php"; ?>

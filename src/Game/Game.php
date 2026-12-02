@@ -60,7 +60,7 @@ final class Game
         private readonly Clock $clock,
     ) {
         if ($id < 0) {
-            throw new \InvalidArgumentException('Game IDs cannot be negative.');
+            throw new \InvalidArgumentException("Game IDs cannot be negative.");
         }
         $this->createdAtMilliseconds = (int) ($clock->now() * 1000);
         $this->hostNickname = $hostNickname;
@@ -97,7 +97,10 @@ final class Game
     /** @return list<string> */
     public function spectatorNicknames(): array
     {
-        return array_map(static fn (Spectator $spectator): string => $spectator->nickname, $this->spectators);
+        return array_map(
+            static fn(Spectator $spectator): string => $spectator->nickname,
+            $this->spectators,
+        );
     }
 
     public function playerCount(): int
@@ -110,20 +113,29 @@ final class Game
         return count($this->spectators);
     }
 
-    public function hostJoin(string $nickname, string $password = ''): void
+    public function hostJoin(string $nickname, string $password = ""): void
     {
         $this->join($nickname, $password);
     }
 
-    public function join(string $nickname, string $password = ''): void
+    public function join(string $nickname, string $password = ""): void
     {
-        if ($this->options->password !== '' && !hash_equals($this->options->password, $password)) {
+        if (
+            $this->options->password !== "" &&
+            !hash_equals($this->options->password, $password)
+        ) {
             throw new GameException(ErrorCode::WRONG_PASSWORD);
         }
-        if (isset($this->players[$nickname]) || $this->hasSpectator($nickname)) {
+        if (
+            isset($this->players[$nickname]) ||
+            $this->hasSpectator($nickname)
+        ) {
             return;
         }
-        if ($this->state !== GameState::LOBBY && !$this->options->allowMidGameJoin) {
+        if (
+            $this->state !== GameState::LOBBY &&
+            !$this->options->allowMidGameJoin
+        ) {
             throw new GameException(ErrorCode::ALREADY_STARTED);
         }
         if (count($this->players) >= $this->options->playerLimit) {
@@ -135,32 +147,42 @@ final class Game
         if ($this->state !== GameState::LOBBY && $this->whiteDeck !== null) {
             $this->topUpHand($player, self::HAND_SIZE);
         }
-        $this->emit('game:playerJoin', ['nickname' => $nickname]);
+        $this->emit("game:playerJoin", ["nickname" => $nickname]);
     }
 
-    public function spectate(string $nickname, string $password = ''): void
+    public function spectate(string $nickname, string $password = ""): void
     {
-        if ($this->options->password !== '' && !hash_equals($this->options->password, $password)) {
+        if (
+            $this->options->password !== "" &&
+            !hash_equals($this->options->password, $password)
+        ) {
             throw new GameException(ErrorCode::WRONG_PASSWORD);
         }
-        if (isset($this->players[$nickname]) || $this->hasSpectator($nickname)) {
+        if (
+            isset($this->players[$nickname]) ||
+            $this->hasSpectator($nickname)
+        ) {
             return;
         }
         if (count($this->spectators) >= $this->options->spectatorLimit) {
             throw new GameException(ErrorCode::GAME_FULL);
         }
         $this->spectators[] = new Spectator($nickname);
-        $this->emit('game:spectatorJoin', ['nickname' => $nickname]);
+        $this->emit("game:spectatorJoin", ["nickname" => $nickname]);
     }
 
     public function leave(string $nickname): bool
     {
         if ($this->hasSpectator($nickname)) {
-            $this->spectators = array_values(array_filter(
-                $this->spectators,
-                static fn (Spectator $spectator): bool => $spectator->nickname !== $nickname,
-            ));
-            $this->emit('game:spectatorLeave', ['nickname' => $nickname]);
+            $this->spectators = array_values(
+                array_filter(
+                    $this->spectators,
+                    static fn(
+                        Spectator $spectator,
+                    ): bool => $spectator->nickname !== $nickname,
+                ),
+            );
+            $this->emit("game:spectatorLeave", ["nickname" => $nickname]);
             return false;
         }
         if (!isset($this->players[$nickname])) {
@@ -168,7 +190,7 @@ final class Game
         }
 
         $destroy = $this->removePlayer($nickname);
-        $this->emit('game:playerLeave', ['nickname' => $nickname]);
+        $this->emit("game:playerLeave", ["nickname" => $nickname]);
         return $destroy;
     }
 
@@ -177,7 +199,9 @@ final class Game
         $this->assertHost($nickname);
         $this->assertLobby();
         $this->options = $options;
-        $this->emit('game:optionsChanged', ['gameInfo' => $this->gameInfo(true)]);
+        $this->emit("game:optionsChanged", [
+            "gameInfo" => $this->gameInfo(true),
+        ]);
     }
 
     public function addDeck(string $nickname, CardSet $deck): void
@@ -197,7 +221,7 @@ final class Game
             );
         }
         $this->decks[$deck->id] = $deck;
-        $this->emit('deck:added', ['deckInfo' => $deck->toArray()]);
+        $this->emit("deck:added", ["deckInfo" => $deck->toArray()]);
     }
 
     public function removeDeck(string $nickname, int $deckId): void
@@ -212,13 +236,15 @@ final class Game
             $this->options->blanksInDeck,
             $this->options->password,
             $this->options->timerMultiplier,
-            array_values(array_filter(
-                $this->options->cardSetIds,
-                static fn (int $id): bool => $id !== $deckId,
-            )),
+            array_values(
+                array_filter(
+                    $this->options->cardSetIds,
+                    static fn(int $id): bool => $id !== $deckId,
+                ),
+            ),
             $this->options->allowMidGameJoin,
         );
-        $this->emit('deck:removed', ['deckId' => $deckId]);
+        $this->emit("deck:removed", ["deckId" => $deckId]);
     }
 
     public function start(string $nickname): void
@@ -229,14 +255,28 @@ final class Game
             throw new GameException(ErrorCode::NOT_ENOUGH_PLAYERS);
         }
         [$blackCards, $whiteCards] = $this->cardsForSelectedDecks();
-        if (count($blackCards) < 50 || count($whiteCards) + $this->options->blanksInDeck < 20 * $this->options->playerLimit) {
+        if (
+            count($blackCards) < 50 ||
+            count($whiteCards) + $this->options->blanksInDeck <
+                20 * $this->options->playerLimit
+        ) {
             throw new GameException(ErrorCode::NOT_ENOUGH_CARDS);
         }
         for ($index = 1; $index <= $this->options->blanksInDeck; $index++) {
             $lowestId = empty($whiteCards)
                 ? 0
-                : min(array_map(static fn (WhiteCard $card): int => $card->id, $whiteCards));
-            $whiteCards[] = new WhiteCard(min(0, $lowestId) - 1, '', 'BLANK', true);
+                : min(
+                    array_map(
+                        static fn(WhiteCard $card): int => $card->id,
+                        $whiteCards,
+                    ),
+                );
+            $whiteCards[] = new WhiteCard(
+                min(0, $lowestId) - 1,
+                "",
+                "BLANK",
+                true,
+            );
         }
         $this->whiteDeck = new WhiteDeck($whiteCards, $this->randomizer);
         $this->blackDeck = new BlackDeck($blackCards, $this->randomizer);
@@ -258,20 +298,33 @@ final class Game
         $this->reset(false);
     }
 
-    public function play(string $nickname, int $cardId, ?string $cardText = null): void
-    {
+    public function play(
+        string $nickname,
+        int $cardId,
+        ?string $cardText = null,
+    ): void {
         $player = $this->playerForAction($nickname);
-        if ($this->state !== GameState::PLAYING || $nickname === $this->judgeNickname()
-            || !in_array($nickname, $this->roundPlayers, true)) {
+        if (
+            $this->state !== GameState::PLAYING ||
+            $nickname === $this->judgeNickname() ||
+            !in_array($nickname, $this->roundPlayers, true)
+        ) {
             throw new GameException(ErrorCode::NOT_YOUR_TURN);
         }
-        if (count($this->playedCards[$nickname] ?? []) >= ($this->blackCard?->pick ?? 0)) {
+        if (
+            count($this->playedCards[$nickname] ?? []) >=
+            ($this->blackCard?->pick ?? 0)
+        ) {
             throw new GameException(ErrorCode::PLAYED_ALL_CARDS);
         }
 
         $card = $player->hand->take($cardId);
         if ($card->isWriteIn) {
-            if ($cardText === null || mb_strlen($cardText) < 1 || mb_strlen($cardText) > 200) {
+            if (
+                $cardText === null ||
+                mb_strlen($cardText) < 1 ||
+                mb_strlen($cardText) > 200
+            ) {
                 $player->hand->add($card);
                 throw new GameException(ErrorCode::INVALID_CARD);
             }
@@ -279,12 +332,20 @@ final class Game
                 \Pyx\Support\DeckLoader::cleanText($cardText),
             );
         }
-        $this->playedCards[$nickname] = [...($this->playedCards[$nickname] ?? []), $card];
+        $this->playedCards[$nickname] = [
+            ...$this->playedCards[$nickname] ?? [],
+            $card,
+        ];
         $player->skipCount = 0;
-        $this->emit('game:playerInfoChange', ['playerInfo' => $this->playerInfo($nickname)]);
+        $this->emit("game:playerInfoChange", [
+            "playerInfo" => $this->playerInfo($nickname),
+        ]);
 
         if (count($this->playedCards[$nickname]) === $this->blackCard?->pick) {
-            $this->emit('game:playerPlayed', ['nickname' => $nickname, 'cards' => count($this->playedCards[$nickname])]);
+            $this->emit("game:playerPlayed", [
+                "nickname" => $nickname,
+                "cards" => count($this->playedCards[$nickname]),
+            ]);
         }
         if ($this->allRoundPlayersPlayed()) {
             $this->enterJudging();
@@ -320,27 +381,35 @@ final class Game
         $this->roundWinner = $winner;
         $this->winningCardId = $winningCard?->id;
         $this->winningCardIds = array_map(
-            static fn (WhiteCard $card): int => $card->id,
+            static fn(WhiteCard $card): int => $card->id,
             $this->playedCards[$winner],
         );
         $this->completedBlackCard = $this->blackCard;
         $this->discardRoundCards();
         $this->discardCurrentBlackCard();
         $this->state = GameState::ROUND_OVER;
-        $this->emit('game:roundComplete', [
-            'roundWinner' => $winner,
-            'winningCard' => $winningCard->id,
-            'intermission' => (int) (self::ROUND_INTERMISSION_SECONDS * 1000),
+        $this->emit("game:roundComplete", [
+            "roundWinner" => $winner,
+            "winningCard" => $winningCard->id,
+            "intermission" => (int) (self::ROUND_INTERMISSION_SECONDS * 1000),
         ]);
-        $this->emit('game:stateChange', ['state' => $this->state->value]);
+        $this->emit("game:stateChange", ["state" => $this->state->value]);
         $round = $this->roundNumber;
-        $this->schedule(self::ROUND_INTERMISSION_SECONDS, function () use ($round): void {
-            if ($round !== $this->roundNumber || $this->state !== GameState::ROUND_OVER) {
+        $this->schedule(self::ROUND_INTERMISSION_SECONDS, function () use (
+            $round,
+        ): void {
+            if (
+                $round !== $this->roundNumber ||
+                $this->state !== GameState::ROUND_OVER
+            ) {
                 return;
             }
-            if ($this->roundWinner !== null
-                && isset($this->players[$this->roundWinner])
-                && $this->players[$this->roundWinner]->score >= $this->options->scoreGoal) {
+            if (
+                $this->roundWinner !== null &&
+                isset($this->players[$this->roundWinner]) &&
+                $this->players[$this->roundWinner]->score >=
+                    $this->options->scoreGoal
+            ) {
                 $this->reset(false);
                 return;
             }
@@ -356,38 +425,56 @@ final class Game
         $judge = $this->judgeNickname();
         $submitted = 0;
         foreach ($this->roundPlayers as $nickname) {
-            if (count($this->playedCards[$nickname] ?? []) === $this->blackCard->pick) {
+            if (
+                count($this->playedCards[$nickname] ?? []) ===
+                $this->blackCard->pick
+            ) {
                 $submitted++;
             }
         }
 
         foreach (array_values($this->roundPlayers) as $nickname) {
-            if (!isset($this->players[$nickname])
-                || count($this->playedCards[$nickname] ?? []) === $this->blackCard->pick) {
+            if (
+                !isset($this->players[$nickname]) ||
+                count($this->playedCards[$nickname] ?? []) ===
+                    $this->blackCard->pick
+            ) {
                 continue;
             }
             $player = $this->players[$nickname];
             $player->skipCount++;
-            if ($player->skipCount >= self::MAX_SKIPS_BEFORE_KICK || $submitted < 2) {
+            if (
+                $player->skipCount >= self::MAX_SKIPS_BEFORE_KICK ||
+                $submitted < 2
+            ) {
                 $this->discardPlayerHand($player);
                 $this->discardPlayedBy($nickname);
                 unset($this->players[$nickname], $this->playedCards[$nickname]);
-                if ($this->hostNickname === $nickname && $this->players !== []) {
+                if (
+                    $this->hostNickname === $nickname &&
+                    $this->players !== []
+                ) {
                     $this->hostNickname = array_key_first($this->players);
                 }
-                $this->roundPlayers = array_values(array_filter(
-                    $this->roundPlayers,
-                    static fn (string $member): bool => $member !== $nickname,
-                ));
-                $this->emit('game:playerKickedIdle', ['nickname' => $nickname]);
-                $this->emit('kickedFromGame', [], [$nickname]);
+                $this->roundPlayers = array_values(
+                    array_filter(
+                        $this->roundPlayers,
+                        static fn(string $member): bool => $member !==
+                            $nickname,
+                    ),
+                );
+                $this->emit("game:playerKickedIdle", ["nickname" => $nickname]);
+                $this->emit("kickedFromGame", [], [$nickname]);
             } else {
                 $this->returnPlayedCardsTo($nickname);
-                $this->roundPlayers = array_values(array_filter(
-                    $this->roundPlayers,
-                    static fn (string $member): bool => $member !== $nickname,
-                ));
-                $this->emit('game:playerSkipped', ['nickname' => $nickname]);
+                $this->roundPlayers = array_values(
+                    array_filter(
+                        $this->roundPlayers,
+                        static fn(string $member): bool => $member !==
+                            $nickname,
+                    ),
+                );
+                $this->emit("game:playerSkipped", ["nickname" => $nickname]);
             }
         }
 
@@ -407,24 +494,24 @@ final class Game
         if ($this->state !== GameState::JUDGING) {
             return;
         }
-        $this->cancelRoundForJudge('game:judgeSkipped', true);
+        $this->cancelRoundForJudge("game:judgeSkipped", true);
     }
 
     /** @return array{gid:int,gca:int,H:string,S:string,go:array,hp:bool,P:list<string>,V:list<string>,ccs:list<array>} */
     public function gameInfo(bool $includePasswordForMembers = false): array
     {
         return [
-            'gid' => $this->id,
-            'gca' => $this->createdAtMilliseconds,
-            'H' => $this->hostNickname,
-            'S' => $this->state->value,
-            'round' => $this->roundNumber,
-            'go' => $this->options->toWire($includePasswordForMembers),
-            'hp' => $this->options->password !== '',
-            'P' => $this->playerNicknames(),
-            'V' => $this->spectatorNicknames(),
-            'ccs' => array_map(
-                static fn (CardSet $deck): array => $deck->toArray(),
+            "gid" => $this->id,
+            "gca" => $this->createdAtMilliseconds,
+            "H" => $this->hostNickname,
+            "S" => $this->state->value,
+            "round" => $this->roundNumber,
+            "go" => $this->options->toWire($includePasswordForMembers),
+            "hp" => $this->options->password !== "",
+            "P" => $this->playerNicknames(),
+            "V" => $this->spectatorNicknames(),
+            "ccs" => array_map(
+                static fn(CardSet $deck): array => $deck->toArray(),
                 array_values($this->decks),
             ),
         ];
@@ -436,9 +523,10 @@ final class Game
         $scores = array_map(function (Player $player): array {
             $info = $this->playerInfo($player->nickname);
             if ($this->state === GameState::LOBBY) {
-                $info['sc'] = $this->previousGameScores[$player->nickname] ?? $info['sc'];
+                $info["sc"] =
+                    $this->previousGameScores[$player->nickname] ?? $info["sc"];
                 if ($player->nickname === $this->previousGameWinner) {
-                    $info['st'] = PlayerStatus::WINNER->value;
+                    $info["st"] = PlayerStatus::WINNER->value;
                 }
             }
             return $info;
@@ -460,18 +548,17 @@ final class Game
     {
         if ($this->state === GameState::ROUND_OVER) {
             return array_map(
-                static fn (array $set): array => array_map(
-                    static function (WhiteCard $card): array {
-                        $cardView = $card->toArray();
-                        $cardView['T'] = htmlspecialchars(
-                            $cardView['T'],
-                            ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
-                            'UTF-8',
-                        );
-                        return $cardView;
-                    },
-                    $set,
-                ),
+                static fn(array $set): array => array_map(static function (
+                    WhiteCard $card,
+                ): array {
+                    $cardView = $card->toArray();
+                    $cardView["T"] = htmlspecialchars(
+                        $cardView["T"],
+                        ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                        "UTF-8",
+                    );
+                    return $cardView;
+                }, $set),
                 $this->judgingCardSets,
             );
         }
@@ -479,8 +566,8 @@ final class Game
             return [];
         }
         return array_map(
-            static fn (array $set): array => array_map(
-                static fn (WhiteCard $card): array => $card->toArray(),
+            static fn(array $set): array => array_map(
+                static fn(WhiteCard $card): array => $card->toArray(),
                 $set,
             ),
             $this->judgingCardSets,
@@ -496,28 +583,41 @@ final class Game
             if ($this->state === GameState::JUDGING) {
                 $visible[$owner] = array_fill(0, count($cards), null);
             } else {
-                $visible[$owner] = $owner === $nickname
-                    ? array_map(static fn (WhiteCard $card): array => $card->toArray(), $cards)
-                    : array_fill(0, count($cards), null);
+                $visible[$owner] =
+                    $owner === $nickname
+                        ? array_map(
+                            static fn(
+                                WhiteCard $card,
+                            ): array => $card->toArray(),
+                            $cards,
+                        )
+                        : array_fill(0, count($cards), null);
             }
         }
         return [
-            'blackCard' => ($this->state === GameState::ROUND_OVER ? $this->completedBlackCard : $this->blackCard)?->toArray(),
-            'hand' => isset($this->players[$nickname]) ? $this->hand($nickname) : [],
-            'playedCards' => $visible,
-            'revealedCardSets' => $this->revealedCardSets(),
-            'winningCardId' => $this->winningCardId,
-            'winningCardIds' => $this->winningCardIds,
-            'waitingForNextRound' => isset($this->players[$nickname])
-                && $this->state !== GameState::LOBBY
-                && $nickname !== $this->judgeNickname()
-                && !in_array($nickname, $this->roundPlayers, true),
+            "blackCard" => ($this->state === GameState::ROUND_OVER
+                ? $this->completedBlackCard
+                : $this->blackCard
+            )?->toArray(),
+            "hand" => isset($this->players[$nickname])
+                ? $this->hand($nickname)
+                : [],
+            "playedCards" => $visible,
+            "revealedCardSets" => $this->revealedCardSets(),
+            "winningCardId" => $this->winningCardId,
+            "winningCardIds" => $this->winningCardIds,
+            "waitingForNextRound" =>
+                isset($this->players[$nickname]) &&
+                $this->state !== GameState::LOBBY &&
+                $nickname !== $this->judgeNickname() &&
+                !in_array($nickname, $this->roundPlayers, true),
         ];
     }
 
     public function isMember(string $nickname): bool
     {
-        return isset($this->players[$nickname]) || $this->hasSpectator($nickname);
+        return isset($this->players[$nickname]) ||
+            $this->hasSpectator($nickname);
     }
 
     private function startRound(bool $advanceJudge): void
@@ -534,27 +634,32 @@ final class Game
         $this->playedCards = [];
         $this->judgingCardSets = [];
         $judge = $this->judgeNickname();
-        $this->roundPlayers = array_values(array_filter(
-            array_keys($this->players),
-            static fn (string $nickname): bool => $nickname !== $judge,
-        ));
+        $this->roundPlayers = array_values(
+            array_filter(
+                array_keys($this->players),
+                static fn(string $nickname): bool => $nickname !== $judge,
+            ),
+        );
         if ($this->blackDeck === null || $this->whiteDeck === null) {
-            throw new \LogicException('The game decks have not been created.');
+            throw new \LogicException("The game decks have not been created.");
         }
         [$blackCard, $reshuffled] = $this->blackDeck->draw();
         if ($reshuffled) {
-            $this->emit('game:blackReshuffle');
+            $this->emit("game:blackReshuffle");
         }
         $this->blackCard = $blackCard;
 
         foreach ($this->roundPlayers as $nickname) {
-            $this->topUpHand($this->players[$nickname], self::HAND_SIZE + $blackCard->draw);
+            $this->topUpHand(
+                $this->players[$nickname],
+                self::HAND_SIZE + $blackCard->draw,
+            );
         }
         $this->state = GameState::PLAYING;
-        $this->emit('game:stateChange', [
-            'state' => $this->state->value,
-            'blackCard' => $blackCard->toArray(),
-            'playTimer' => $this->options->timerMultiplier->seconds(
+        $this->emit("game:stateChange", [
+            "state" => $this->state->value,
+            "blackCard" => $blackCard->toArray(),
+            "playTimer" => $this->options->timerMultiplier->seconds(
                 self::PLAY_TIMER_SECONDS + 15 * $blackCard->pick,
             ),
         ]);
@@ -568,10 +673,12 @@ final class Game
         }
         $this->cancelTimers();
         $this->state = GameState::JUDGING;
-        $this->judgingCardSets = $this->randomizer->shuffle(array_values($this->playedCards));
-        $this->emit('game:stateChange', [
-            'state' => $this->state->value,
-            'cardSets' => $this->revealedCardSets(),
+        $this->judgingCardSets = $this->randomizer->shuffle(
+            array_values($this->playedCards),
+        );
+        $this->emit("game:stateChange", [
+            "state" => $this->state->value,
+            "cardSets" => $this->revealedCardSets(),
         ]);
         $this->scheduleJudgeTimer();
     }
@@ -589,18 +696,31 @@ final class Game
         }
         $round = $this->roundNumber;
         if ($seconds > self::WARNING_SECONDS) {
-            $this->schedule($seconds - self::WARNING_SECONDS, function () use ($round): void {
-                if ($round === $this->roundNumber && $this->state === GameState::PLAYING) {
-                    $idlePlayers = array_values(array_filter(
-                        $this->roundPlayers,
-                        fn (string $nickname): bool => count($this->playedCards[$nickname] ?? []) < ($this->blackCard?->pick ?? 0),
-                    ));
-                    $this->emit('hurryUp', [], $idlePlayers);
+            $this->schedule($seconds - self::WARNING_SECONDS, function () use (
+                $round,
+            ): void {
+                if (
+                    $round === $this->roundNumber &&
+                    $this->state === GameState::PLAYING
+                ) {
+                    $idlePlayers = array_values(
+                        array_filter(
+                            $this->roundPlayers,
+                            fn(string $nickname): bool => count(
+                                $this->playedCards[$nickname] ?? [],
+                            ) <
+                                ($this->blackCard?->pick ?? 0),
+                        ),
+                    );
+                    $this->emit("hurryUp", [], $idlePlayers);
                 }
             });
         }
         $this->schedule($seconds, function () use ($round): void {
-            if ($round === $this->roundNumber && $this->state === GameState::PLAYING) {
+            if (
+                $round === $this->roundNumber &&
+                $this->state === GameState::PLAYING
+            ) {
                 $this->skipIdlePlayers();
             }
         });
@@ -608,22 +728,32 @@ final class Game
 
     private function scheduleJudgeTimer(): void
     {
-        $totalCards = array_sum(array_map('count', $this->playedCards));
-        $seconds = $this->options->timerMultiplier->seconds(self::JUDGE_TIMER_SECONDS + 7 * $totalCards);
+        $totalCards = array_sum(array_map("count", $this->playedCards));
+        $seconds = $this->options->timerMultiplier->seconds(
+            self::JUDGE_TIMER_SECONDS + 7 * $totalCards,
+        );
         if ($seconds === null) {
             return;
         }
         $round = $this->roundNumber;
         if ($seconds > self::WARNING_SECONDS) {
-            $this->schedule($seconds - self::WARNING_SECONDS, function () use ($round): void {
-                if ($round === $this->roundNumber && $this->state === GameState::JUDGING) {
+            $this->schedule($seconds - self::WARNING_SECONDS, function () use (
+                $round,
+            ): void {
+                if (
+                    $round === $this->roundNumber &&
+                    $this->state === GameState::JUDGING
+                ) {
                     $judge = $this->judgeNickname();
-                    $this->emit('hurryUp', [], $judge === null ? [] : [$judge]);
+                    $this->emit("hurryUp", [], $judge === null ? [] : [$judge]);
                 }
             });
         }
         $this->schedule($seconds, function () use ($round): void {
-            if ($round === $this->roundNumber && $this->state === GameState::JUDGING) {
+            if (
+                $round === $this->roundNumber &&
+                $this->state === GameState::JUDGING
+            ) {
                 $this->skipIdleJudge();
             }
         });
@@ -647,14 +777,18 @@ final class Game
         $newCards = [];
         while ($player->hand->count() < $target && $this->whiteDeck !== null) {
             $draw = $this->whiteDeck->draw();
-            if ($draw['reshuffled']) {
-                $this->emit('game:whiteReshuffle');
+            if ($draw["reshuffled"]) {
+                $this->emit("game:whiteReshuffle");
             }
-            $player->addCard($draw['card']);
-            $newCards[] = $draw['card']->toArray();
+            $player->addCard($draw["card"]);
+            $newCards[] = $draw["card"]->toArray();
         }
         if ($newCards !== []) {
-            $this->emit('game:cardDealt', ['hand' => $newCards], [$player->nickname]);
+            $this->emit(
+                "game:cardDealt",
+                ["hand" => $newCards],
+                [$player->nickname],
+            );
         }
     }
 
@@ -664,7 +798,10 @@ final class Game
             return false;
         }
         foreach ($this->roundPlayers as $nickname) {
-            if (count($this->playedCards[$nickname] ?? []) !== $this->blackCard->pick) {
+            if (
+                count($this->playedCards[$nickname] ?? []) !==
+                $this->blackCard->pick
+            ) {
                 return false;
             }
         }
@@ -683,14 +820,18 @@ final class Game
             }
             foreach ($this->decks[$id]->blackCards as $card) {
                 if (isset($cardIds["b:$card->id"])) {
-                    throw new \LogicException('A black card ID occurs in multiple selected decks.');
+                    throw new \LogicException(
+                        "A black card ID occurs in multiple selected decks.",
+                    );
                 }
                 $cardIds["b:$card->id"] = true;
                 $black[] = $card;
             }
             foreach ($this->decks[$id]->whiteCards as $card) {
                 if (isset($cardIds["w:$card->id"])) {
-                    throw new \LogicException('A white card ID occurs in multiple selected decks.');
+                    throw new \LogicException(
+                        "A white card ID occurs in multiple selected decks.",
+                    );
                 }
                 $cardIds["w:$card->id"] = true;
                 $white[] = $card;
@@ -702,7 +843,11 @@ final class Game
     /** @return bool Whether the game should be destroyed */
     private function removePlayer(string $nickname): bool
     {
-        $removedIndex = array_search($nickname, array_keys($this->players), true);
+        $removedIndex = array_search(
+            $nickname,
+            array_keys($this->players),
+            true,
+        );
         $wasJudge = $nickname === $this->judgeNickname();
         $player = $this->players[$nickname];
         if ($removedIndex === false) {
@@ -712,10 +857,12 @@ final class Game
         $this->discardPlayedBy($nickname);
         $this->discardPlayerHand($player);
         unset($this->players[$nickname]);
-        $this->roundPlayers = array_values(array_filter(
-            $this->roundPlayers,
-            static fn (string $member): bool => $member !== $nickname,
-        ));
+        $this->roundPlayers = array_values(
+            array_filter(
+                $this->roundPlayers,
+                static fn(string $member): bool => $member !== $nickname,
+            ),
+        );
         if ($this->hostNickname === $nickname && $this->players !== []) {
             $this->hostNickname = array_key_first($this->players);
         }
@@ -725,13 +872,22 @@ final class Game
         if ($this->state === GameState::LOBBY) {
             return false;
         }
-        if ($wasJudge && ($this->state === GameState::PLAYING || $this->state === GameState::JUDGING)) {
-            $this->judgeIndex = min($removedIndex, max(0, count($this->players) - 1));
+        if (
+            $wasJudge &&
+            ($this->state === GameState::PLAYING ||
+                $this->state === GameState::JUDGING)
+        ) {
+            $this->judgeIndex = min(
+                $removedIndex,
+                max(0, count($this->players) - 1),
+            );
             $this->returnAllPlayedCards();
             $this->discardCurrentBlackCard();
-            $this->scheduleCancelledRound('game:judgeLeft', false);
+            $this->scheduleCancelledRound("game:judgeLeft", false);
         } elseif ($wasJudge && $this->state === GameState::ROUND_OVER) {
-            $this->judgeIndex = ($removedIndex - 1 + count($this->players)) % count($this->players);
+            $this->judgeIndex =
+                ($removedIndex - 1 + count($this->players)) %
+                count($this->players);
         } elseif ($removedIndex < $this->judgeIndex) {
             $this->judgeIndex--;
         }
@@ -739,28 +895,45 @@ final class Game
             $this->reset(true);
             return false;
         }
-        if (!$wasJudge && $this->state === GameState::PLAYING && $this->allRoundPlayersPlayed()) {
+        if (
+            !$wasJudge &&
+            $this->state === GameState::PLAYING &&
+            $this->allRoundPlayersPlayed()
+        ) {
             $this->enterJudging();
         }
         return false;
     }
 
-    private function scheduleCancelledRound(string $event, bool $advanceJudge): void
-    {
+    private function scheduleCancelledRound(
+        string $event,
+        bool $advanceJudge,
+    ): void {
         $this->cancelTimers();
         $this->state = GameState::ROUND_OVER;
-        $this->emit($event, ['intermission' => (int) (self::ROUND_INTERMISSION_SECONDS * 1000)]);
-        $this->emit('game:stateChange', ['state' => $this->state->value]);
+        $this->emit($event, [
+            "intermission" => (int) (self::ROUND_INTERMISSION_SECONDS * 1000),
+        ]);
+        $this->emit("game:stateChange", ["state" => $this->state->value]);
         $round = $this->roundNumber;
-        $this->schedule(self::ROUND_INTERMISSION_SECONDS, function () use ($round, $advanceJudge): void {
-            if ($round === $this->roundNumber && $this->state === GameState::ROUND_OVER && count($this->players) >= 3) {
+        $this->schedule(self::ROUND_INTERMISSION_SECONDS, function () use (
+            $round,
+            $advanceJudge,
+        ): void {
+            if (
+                $round === $this->roundNumber &&
+                $this->state === GameState::ROUND_OVER &&
+                count($this->players) >= 3
+            ) {
                 $this->startRound($advanceJudge);
             }
         });
     }
 
-    private function cancelRoundForJudge(string $event, bool $advanceJudge): void
-    {
+    private function cancelRoundForJudge(
+        string $event,
+        bool $advanceJudge,
+    ): void {
         $this->returnAllPlayedCards();
         $this->discardCurrentBlackCard();
         $this->scheduleCancelledRound($event, $advanceJudge);
@@ -825,14 +998,16 @@ final class Game
     {
         $this->cancelTimers();
         $this->previousGameScores = array_map(
-            static fn (Player $player): int => $player->score,
+            static fn(Player $player): int => $player->score,
             $this->players,
         );
-        $this->previousGameWinner = $this->roundWinner !== null
-            && isset($this->players[$this->roundWinner])
-            && $this->players[$this->roundWinner]->score >= $this->options->scoreGoal
-            ? $this->roundWinner
-            : null;
+        $this->previousGameWinner =
+            $this->roundWinner !== null &&
+            isset($this->players[$this->roundWinner]) &&
+            $this->players[$this->roundWinner]->score >=
+                $this->options->scoreGoal
+                ? $this->roundWinner
+                : null;
         foreach ($this->players as $player) {
             $player->score = 0;
             $player->skipCount = 0;
@@ -851,8 +1026,8 @@ final class Game
         $this->blackCard = null;
         $this->whiteDeck = null;
         $this->blackDeck = null;
-        $this->emit('game:reset', ['lostPlayer' => $lostPlayer]);
-        $this->emit('game:stateChange', ['state' => $this->state->value]);
+        $this->emit("game:reset", ["lostPlayer" => $lostPlayer]);
+        $this->emit("game:stateChange", ["state" => $this->state->value]);
     }
 
     private function assertLobby(): void
@@ -871,8 +1046,8 @@ final class Game
 
     private function playerForAction(string $nickname): Player
     {
-        return $this->players[$nickname]
-            ?? throw new GameException(ErrorCode::NOT_IN_THAT_GAME);
+        return $this->players[$nickname] ??
+            throw new GameException(ErrorCode::NOT_IN_THAT_GAME);
     }
 
     private function requireMember(string $nickname): void
@@ -897,38 +1072,54 @@ final class Game
     {
         $player = $this->players[$nickname];
         return [
-            'N' => $nickname,
-            'sc' => $player->score,
-            'st' => $this->statusFor($nickname)->value,
+            "N" => $nickname,
+            "sc" => $player->score,
+            "st" => $this->statusFor($nickname)->value,
         ];
     }
 
     private function statusFor(string $nickname): PlayerStatus
     {
         if ($this->state === GameState::LOBBY) {
-            return $nickname === $this->hostNickname ? PlayerStatus::HOST : PlayerStatus::IDLE;
+            return $nickname === $this->hostNickname
+                ? PlayerStatus::HOST
+                : PlayerStatus::IDLE;
         }
-        if ($this->state === GameState::ROUND_OVER && $this->roundWinner === $nickname) {
+        if (
+            $this->state === GameState::ROUND_OVER &&
+            $this->roundWinner === $nickname
+        ) {
             return PlayerStatus::WINNER;
         }
         if ($nickname === $this->judgeNickname()) {
-            return $this->state === GameState::JUDGING ? PlayerStatus::JUDGING : PlayerStatus::JUDGE;
+            return $this->state === GameState::JUDGING
+                ? PlayerStatus::JUDGING
+                : PlayerStatus::JUDGE;
         }
-        if ($this->state === GameState::PLAYING && in_array($nickname, $this->roundPlayers, true)
-            && count($this->playedCards[$nickname] ?? []) < ($this->blackCard?->pick ?? 0)) {
+        if (
+            $this->state === GameState::PLAYING &&
+            in_array($nickname, $this->roundPlayers, true) &&
+            count($this->playedCards[$nickname] ?? []) <
+                ($this->blackCard?->pick ?? 0)
+        ) {
             return PlayerStatus::PLAYING;
         }
         return PlayerStatus::IDLE;
     }
 
     /** @param array<string,mixed> $data @param list<string>|null $recipients */
-    private function emit(string $name, array $data = [], ?array $recipients = null): void
-    {
-        $this->events->publish(new GameEvent(
-            $this->id,
-            $name,
-            array_merge(['gameId' => $this->id], $data),
-            $recipients,
-        ));
+    private function emit(
+        string $name,
+        array $data = [],
+        ?array $recipients = null,
+    ): void {
+        $this->events->publish(
+            new GameEvent(
+                $this->id,
+                $name,
+                array_merge(["gameId" => $this->id], $data),
+                $recipients,
+            ),
+        );
     }
 }

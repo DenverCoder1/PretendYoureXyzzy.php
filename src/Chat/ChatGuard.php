@@ -24,18 +24,38 @@ final class ChatGuard
         $limit = $game ? 5 : 3;
         $window = $game ? 30 : 25;
         $times = $game ? $session->gameChatTimes : $session->globalChatTimes;
-        $times = array_values(array_filter($times, static fn (int $time): bool => $time > time() - $window));
+        $times = array_values(
+            array_filter(
+                $times,
+                static fn(int $time): bool => $time > time() - $window,
+            ),
+        );
         if (count($times) >= $limit) {
             throw new PyxException(ErrorCode::TooFast);
         }
         if (!$game && $session->lastChat === $message) {
             throw new PyxException(ErrorCode::RepeatMessage);
         }
-        if (!$game && $length >= 80 && $message === mb_strtoupper($message) && preg_match('/[A-Z]/', $message)) {
+        if (
+            !$game &&
+            $length >= 80 &&
+            $message === mb_strtoupper($message) &&
+            preg_match("/[A-Z]/", $message)
+        ) {
             throw new PyxException(ErrorCode::Capslock);
         }
-        $words = preg_split('/\s+/', mb_strtolower($message), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        if (count($words) >= 8 && count(array_unique($words)) / count($words) < 0.2) {
+        $words =
+            preg_split(
+                "/\s+/",
+                mb_strtolower($message),
+                -1,
+                PREG_SPLIT_NO_EMPTY,
+            ) ?:
+            [];
+        if (
+            count($words) >= 8 &&
+            count(array_unique($words)) / count($words) < 0.2
+        ) {
             throw new PyxException(ErrorCode::TooFast);
         }
         $times[] = time();

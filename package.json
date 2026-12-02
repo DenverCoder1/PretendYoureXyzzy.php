@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "format": "prettier --write \"**/*.{php,html,js,css}\"",
+    "format:check": "prettier --check \"**/*.{php,html,js,css}\""
+  },
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.26.0",
+    "prettier": "^3.10.1"
+  }
+}

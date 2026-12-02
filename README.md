@@ -39,6 +39,12 @@ The daemon intentionally owns all live state in one process. Restarting it ends 
 
 Hosts can add card sets by code in the game lobby. A matching built-in set is used first; if none exists, the server looks up an alphanumeric code on crcast. crcast lookups require custom decks to be enabled and both crcast API URLs to match `ALLOWED_DECK_URLS`. Built-in codes must be unambiguous; resolve duplicate codes in the database before using them here.
 
+To run the formatter, install prettier, @prettier/plugin-php with npm or yarn, and then use the command below.
+
+```bash
+npm run format
+```
+
 ## Security boundary
 
 Only `public/` is web-accessible. Apache proxies `/ws` to the loopback-only Workerman daemon, PHP-FPM serves the HTTP APIs, and the application database account is read-only. Secrets and administrative credentials stay outside `public/`.
