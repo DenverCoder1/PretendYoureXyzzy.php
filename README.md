@@ -12,10 +12,12 @@ This is effectively a PHP port of ajanata's [Pretend You're Xyzzy](https://githu
 
 - Support for CrCast and ManyDecks custom deck lookups
 - Support for adding decks with custom JSON payloads
-- Allow players to join during the game
+- Core decks can be imported into the database using the provided import script
+- Preset decks URLs can be configured in the environment to be fetched when requested
+- Option to allow players to join during the game
 - Clear instructions for players at all stages of the game
-- Internationalization support for multiple languages
-- Emoji reaction buttons in the chat (replaces /me)
+- Added internationalization support for multiple languages
+- Added emoji reaction buttons in the chat (replaces /me emotes)
 
 ## Requirements
 
