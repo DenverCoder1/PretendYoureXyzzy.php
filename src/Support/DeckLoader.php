@@ -307,10 +307,13 @@ final class DeckLoader
 
         $responses = [];
         foreach ($deck["responses"] as $response) {
-            if (!is_string($response) || $response === "") {
+            if (!is_string($response)) {
                 throw new \InvalidArgumentException(
                     "Invalid ManyDecks white card.",
                 );
+            }
+            if ($response === "") {
+                continue;
             }
             $responses[] = ["text" => [$response]];
         }

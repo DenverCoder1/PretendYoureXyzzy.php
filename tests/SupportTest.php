@@ -176,7 +176,7 @@ final class SupportTest extends TestCase
                 [["Why is ", [], "?"]],
                 [["Choose ", [], " and ", []], ["Then wait."]],
             ],
-            "responses" => ["Tea &amp; biscuits"],
+            "responses" => ["Tea &amp; biscuits", ""],
         ]);
 
         self::assertSame("GR45Z", $deck["code"]);
