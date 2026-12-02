@@ -436,6 +436,9 @@ final class GameServer
         if (!array_key_exists('cardSetIds', $options) && !array_key_exists('css', $options)) {
             $options['cardSetIds'] = $game->options()->cardSetIds;
         }
+        if (!array_key_exists('allowMidGameJoin', $options) && !array_key_exists('aj', $options)) {
+            $options['allowMidGameJoin'] = $game->options()->allowMidGameJoin;
+        }
         try {
             $game->updateOptions($session->nickname, GameOptions::fromArray($options));
         } catch (\InvalidArgumentException) {

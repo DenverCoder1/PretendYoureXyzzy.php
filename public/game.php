@@ -46,6 +46,12 @@ require dirname(__DIR__) . '/views/components/navigation.php';
             <div class="col-sm-4" data-feature="blank-cards"><label class="form-label" for="edit-blanks" data-i18n="blankCards">Blank cards</label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
             <div class="col-sm-4"><label class="form-label" for="edit-timer" data-i18n="timerMultiplier">Timer multiplier</label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
             <div class="col-sm-4"><label class="form-label" for="edit-password" data-i18n="password">Password</label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" id="edit-allow-mid-game-join" name="allowMidGameJoin" type="checkbox">
+                <label class="form-check-label" for="edit-allow-mid-game-join" data-i18n="allowMidGameJoin">Allow players to join during the game</label>
+              </div>
+            </div>
             <div class="col-12" id="save-options-control"><button class="btn btn-primary" type="submit" data-i18n="saveOptions">Save options</button></div>
           </form>
         </section>

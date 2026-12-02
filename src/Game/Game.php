@@ -123,6 +123,9 @@ final class Game
         if (isset($this->players[$nickname]) || $this->hasSpectator($nickname)) {
             return;
         }
+        if ($this->state !== GameState::LOBBY && !$this->options->allowMidGameJoin) {
+            throw new GameException(ErrorCode::ALREADY_STARTED);
+        }
         if (count($this->players) >= $this->options->playerLimit) {
             throw new GameException(ErrorCode::GAME_FULL);
         }
@@ -190,6 +193,7 @@ final class Game
                 $this->options->password,
                 $this->options->timerMultiplier,
                 [...$this->options->cardSetIds, $deck->id],
+                $this->options->allowMidGameJoin,
             );
         }
         $this->decks[$deck->id] = $deck;
@@ -212,6 +216,7 @@ final class Game
                 $this->options->cardSetIds,
                 static fn (int $id): bool => $id !== $deckId,
             )),
+            $this->options->allowMidGameJoin,
         );
         $this->emit('deck:removed', ['deckId' => $deckId]);
     }
@@ -503,6 +508,10 @@ final class Game
             'revealedCardSets' => $this->revealedCardSets(),
             'winningCardId' => $this->winningCardId,
             'winningCardIds' => $this->winningCardIds,
+            'waitingForNextRound' => isset($this->players[$nickname])
+                && $this->state !== GameState::LOBBY
+                && $nickname !== $this->judgeNickname()
+                && !in_array($nickname, $this->roundPlayers, true),
         ];
     }
 

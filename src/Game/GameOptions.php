@@ -14,6 +14,7 @@ final readonly class GameOptions
         public string $password = '',
         public TimerMultiplier $timerMultiplier = TimerMultiplier::ONE,
         public array $cardSetIds = [],
+        public bool $allowMidGameJoin = true,
     ) {
         if ($playerLimit < 3 || $playerLimit > 20) {
             throw new \InvalidArgumentException('Player limit must be between 3 and 20.');
@@ -51,10 +52,11 @@ final readonly class GameOptions
                     ?? throw new \InvalidArgumentException('Unknown timer multiplier.')
                 : TimerMultiplier::ONE,
             self::ids($values),
+            self::boolean($values, 'allowMidGameJoin', 'aj', $defaults->allowMidGameJoin),
         );
     }
 
-    /** @return array{playerLimit:int,spectatorLimit:int,scoreGoal:int,blanksInDeck:int,password:string,timerMultiplier:string,cardSetIds:list<int>} */
+    /** @return array{playerLimit:int,spectatorLimit:int,scoreGoal:int,blanksInDeck:int,password:string,timerMultiplier:string,cardSetIds:list<int>,allowMidGameJoin:bool} */
     public function toArray(bool $includePassword = false): array
     {
         $values = [
@@ -64,6 +66,7 @@ final readonly class GameOptions
             'blanksInDeck' => $this->blanksInDeck,
             'timerMultiplier' => $this->timerMultiplier->value,
             'cardSetIds' => array_values($this->cardSetIds),
+            'allowMidGameJoin' => $this->allowMidGameJoin,
         ];
         if ($includePassword) {
             $values['password'] = $this->password;
@@ -71,7 +74,7 @@ final readonly class GameOptions
         return $values;
     }
 
-    /** @return array{pL:int,vL:int,sl:int,bl:int,tm:string,css:list<int>,pw?:string} */
+    /** @return array{pL:int,vL:int,sl:int,bl:int,tm:string,css:list<int>,aj:bool,pw?:string} */
     public function toWire(bool $includePassword = false): array
     {
         $values = [
@@ -81,6 +84,7 @@ final readonly class GameOptions
             'bl' => $this->blanksInDeck,
             'tm' => $this->timerMultiplier->value,
             'css' => array_values($this->cardSetIds),
+            'aj' => $this->allowMidGameJoin,
         ];
         if ($includePassword) {
             $values['pw'] = $this->password;
@@ -104,6 +108,16 @@ final readonly class GameOptions
         $value = $values[$key] ?? $values[$wireKey] ?? $default;
         if (!is_string($value)) {
             throw new \InvalidArgumentException("$key must be a string.");
+        }
+        return $value;
+    }
+
+    /** @param array<string,mixed> $values */
+    private static function boolean(array $values, string $key, string $wireKey, bool $default): bool
+    {
+        $value = $values[$key] ?? $values[$wireKey] ?? $default;
+        if (!is_bool($value)) {
+            throw new \InvalidArgumentException("$key must be a boolean.");
         }
         return $value;
     }

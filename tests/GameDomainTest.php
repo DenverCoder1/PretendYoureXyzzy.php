@@ -35,12 +35,16 @@ final class GameDomainTest extends TestCase
             'tm' => '0.5x',
             'pw' => 'secret',
             'css' => [4, -2],
+            'aj' => false,
         ]);
 
         self::assertSame(4, $options->playerLimit);
         self::assertSame(TimerMultiplier::HALF, $options->timerMultiplier);
+        self::assertFalse($options->allowMidGameJoin);
         self::assertArrayNotHasKey('password', $options->toArray());
         self::assertSame('secret', $options->toArray(true)['password']);
+        self::assertFalse($options->toArray()['allowMidGameJoin']);
+        self::assertFalse($options->toWire()['aj']);
 
         $this->expectException(\InvalidArgumentException::class);
         GameOptions::fromArray(['playerLimit' => 2]);
@@ -90,6 +94,49 @@ final class GameDomainTest extends TestCase
         $game->start('Host');
         self::assertSame(GameState::PLAYING, $game->state());
         self::assertSame([0, 0, 0], array_column($game->scores(), 'sc'));
+    }
+
+    public function testPlayerCanJoinMidGameAndStartsPlayingNextRound(): void
+    {
+        [$game, , $timer] = $this->game(scoreGoal: 2, playerLimit: 4);
+        $game->join('Bob');
+        $game->join('Cara');
+        $game->addDeck('Host', $this->deck());
+        $game->start('Host');
+
+        $game->join('Dan');
+
+        self::assertCount(10, $game->hand('Dan'));
+        self::assertSame(0, $game->scores()[3]['sc']);
+        self::assertTrue($game->cardView('Dan')['waitingForNextRound']);
+        try {
+            $game->play('Dan', $game->hand('Dan')[0]['cid']);
+            self::fail('A late player was allowed to play in the active round.');
+        } catch (GameException $exception) {
+            self::assertSame(ErrorCode::NOT_YOUR_TURN, $exception->errorCode);
+        }
+
+        $hostCard = $game->hand('Host')[0];
+        $game->play('Host', $hostCard['cid']);
+        $game->play('Cara', $game->hand('Cara')[0]['cid']);
+        $game->judge('Bob', $hostCard['cid']);
+        $timer->runNext();
+
+        self::assertFalse($game->cardView('Dan')['waitingForNextRound']);
+        self::assertSame(PlayerStatus::PLAYING->value, $game->scores()[3]['st']);
+        $game->play('Dan', $game->hand('Dan')[0]['cid']);
+    }
+
+    public function testMidGameJoiningCanBeDisabled(): void
+    {
+        [$game] = $this->game(playerLimit: 4, allowMidGameJoin: false);
+        $game->join('Bob');
+        $game->join('Cara');
+        $game->addDeck('Host', $this->deck());
+        $game->start('Host');
+
+        $this->expectExceptionObject(new GameException(ErrorCode::ALREADY_STARTED));
+        $game->join('Dan');
     }
 
     public function testPickTwoRequiresTheCorrectNumberAndPreservesOrder(): void
@@ -305,6 +352,7 @@ final class GameDomainTest extends TestCase
         int $playerLimit = 3,
         int $blanks = 0,
         TimerMultiplier $multiplier = TimerMultiplier::ONE,
+        bool $allowMidGameJoin = true,
     ): array {
         $events = new RecordingEvents();
         $timers = new ManualTimers();
@@ -318,6 +366,7 @@ final class GameDomainTest extends TestCase
                 blanksInDeck: $blanks,
                 timerMultiplier: $multiplier,
                 cardSetIds: [1],
+                allowMidGameJoin: $allowMidGameJoin,
             ),
             new IdentityRandomizer(),
             $events,

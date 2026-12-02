@@ -84,6 +84,12 @@ require dirname(__DIR__) . '/views/components/navigation.php';
               <div class="col-sm-6" data-feature="blank-cards"><label class="form-label" for="blank-cards" data-i18n="blankCards">Blank cards</label><input class="form-control" id="blank-cards" name="blanksInDeck" type="number" min="0" max="30" value="0" required></div>
               <div class="col-sm-6"><label class="form-label" for="timer-multiplier" data-i18n="timerMultiplier">Timer multiplier</label><select class="form-select" id="timer-multiplier" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option selected>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
               <div class="col-sm-6"><label class="form-label" for="game-password" data-i18n="password">Password</label><input class="form-control" id="game-password" name="password" type="password" autocomplete="new-password"></div>
+              <div class="col-12">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" id="allow-mid-game-join" name="allowMidGameJoin" type="checkbox" checked>
+                  <label class="form-check-label" for="allow-mid-game-join" data-i18n="allowMidGameJoin">Allow players to join during the game</label>
+                </div>
+              </div>
             </div>
             <fieldset class="mt-4">
               <legend class="fs-6" data-i18n="cardSetsLegend">Card sets</legend>

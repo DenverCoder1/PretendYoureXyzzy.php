@@ -14,6 +14,7 @@ function gameOptionsFromForm(form) {
     blanksInDeck: Number(form.elements.blanksInDeck.value),
     timerMultiplier: form.elements.timerMultiplier.value,
     password: form.elements.password.value,
+    allowMidGameJoin: form.elements.allowMidGameJoin.checked,
     cardSetIds: selectedDecks
   };
 }
@@ -152,7 +153,8 @@ export async function initLobby({ socket }) {
         const playerCount = game.playerCount ?? game.P?.length ?? 0;
         const playerLimit = game.playerLimit ?? game.go?.pL ?? 0;
         const state = game.state ?? game.S;
-        const joinable = state === 'l' && playerCount < playerLimit;
+        const allowMidGameJoin = game.go?.aj ?? game.go?.allowMidGameJoin ?? game.options?.allowMidGameJoin ?? true;
+        const joinable = playerCount < playerLimit && (state === 'l' || allowMidGameJoin);
         if (joinable) row.classList.add('game-table-row-joinable');
         const values = [
           { value: `#${game.gameId ?? game.gid}`, label: t('id'), isRowHeader: true },

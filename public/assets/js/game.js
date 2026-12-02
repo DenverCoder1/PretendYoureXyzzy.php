@@ -142,6 +142,10 @@ export async function initGame({ socket, state: appState }) {
     return scores.find((player) => player.st === 'sj' || player.st === 'sjj');
   }
 
+  function waitingForRoundMessage(state) {
+    return cards.waitingForNextRound && state !== 'l' ? t('waitingForRoundToFinish') : null;
+  }
+
   function renderActivity() {
     const state = info.S ?? info.state;
     const banner = qs('#game-activity-banner');
@@ -199,9 +203,10 @@ export async function initGame({ socket, state: appState }) {
       }
     }
 
-    target.textContent = message;
+    const displayedMessage = waitingForRoundMessage(state) ?? message;
+    target.textContent = displayedMessage;
     banner.dataset.tone = tone;
-    qs('#game-panel-activity').textContent = message;
+    qs('#game-panel-activity').textContent = displayedMessage;
     qs('#game-panel-activity-banner').dataset.tone = tone;
   }
 
@@ -446,6 +451,7 @@ export async function initGame({ socket, state: appState }) {
     form.elements.blanksInDeck.value = options.bl ?? options.blanksInDeck ?? 0;
     form.elements.timerMultiplier.value = options.tm ?? options.timerMultiplier ?? '1x';
     form.elements.password.value = options.pw ?? options.password ?? '';
+    form.elements.allowMidGameJoin.checked = options.aj ?? options.allowMidGameJoin ?? true;
     const readOnly = !isHost();
     // mark all elements as read-only and disabled
     for (const control of form.querySelectorAll('input')) {
@@ -576,7 +582,8 @@ export async function initGame({ socket, state: appState }) {
         scoreGoal: Number(form.elements.scoreGoal.value),
         blanksInDeck: Number(form.elements.blanksInDeck.value),
         timerMultiplier: form.elements.timerMultiplier.value,
-        password: form.elements.password.value
+        password: form.elements.password.value,
+        allowMidGameJoin: form.elements.allowMidGameJoin.checked
       };
       await socket.request('game:options', { gameId, options });
       await refresh();
