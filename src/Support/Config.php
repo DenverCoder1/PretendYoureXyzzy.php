@@ -89,6 +89,7 @@ final class Config
             'customDecksEnabled' => $this->bool('CUSTOM_DECKS_ENABLED', true),
             'customDecksShowUrl' => $this->bool('CUSTOM_DECKS_SHOW_URL', true),
             'customDecksShowJson' => $this->bool('CUSTOM_DECKS_SHOW_JSON', true),
+            'idCodeEnabled' => $this->bool('ID_CODE_ENABLED', true),
             'presetDecks' => $this->presetDecks(),
             'allowBlankCards' => $this->bool('ALLOW_BLANK_CARDS', true),
             'chatMaxLength' => $this->int('CHAT_MAX_LENGTH', 200),

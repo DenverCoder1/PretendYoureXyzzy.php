@@ -62,6 +62,11 @@ function applyConfig() {
   for (const node of document.querySelectorAll('[data-feature="global-chat"]')) node.hidden = state.config.globalChatEnabled === false;
   for (const node of document.querySelectorAll('[data-feature="game-chat"]')) node.hidden = state.config.gameChatEnabled === false;
   for (const node of document.querySelectorAll('[data-feature="blank-cards"]')) node.hidden = state.config.allowBlankCards === false;
+  for (const node of document.querySelectorAll('[data-feature="id-code"]')) {
+    const hidden = state.config.idCodeEnabled === false;
+    node.hidden = hidden;
+    for (const control of node.querySelectorAll('input, select, textarea, button')) control.disabled = hidden;
+  }
   const presetDecks = Array.isArray(state.config.presetDecks)
     ? state.config.presetDecks.filter((preset) => typeof preset?.name === 'string' && typeof preset?.url === 'string')
     : [];

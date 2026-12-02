@@ -139,7 +139,7 @@ The game engine in `src/Game/` must not depend on Workerman, PDO, or sockets. Ti
 | `sessionId` | Public, non-secret session identifier (never the cookie token) |
 | `cookieHash` | SHA-256 of the cookie token, used to match connections to sessions |
 | `persistentId` | Server-generated UUID stored client-side for reconnect. Secret: never sent to other users. |
-| `idCode` | Optional identification code (8–100 chars); hashed with HMAC-SHA256 and `ID_CODE_SALT`; results in a `+` sigil prefix |
+| `idCode` | Optional identification code (8–100 chars), when `ID_CODE_ENABLED` is true; hashed with HMAC-SHA256 and `ID_CODE_SALT`; results in a `+` sigil prefix |
 | `isAdmin` | Boolean, set after the allow-listed client enters the configured admin password |
 | `ip` | Real client IP (see [Section 15](#15-admin-controls)) |
 | `connectedAt` | Unix timestamp of connection |
@@ -1048,6 +1048,7 @@ Commit only `.env.example` and `.env.admin.example`. Restart the daemon after ch
 | `ALLOWED_DECK_URLS` | `*` | Allowed URL patterns for custom decks |
 | `MAX_DECK_BYTES` | `1048576` | Maximum custom deck size |
 | `ID_CODE_SALT` | `""` | Secret for hashing ID codes |
+| `ID_CODE_ENABLED` | `true` | Show the identification code field and accept identification codes |
 | `INCLUDE_INACTIVE_CARDSETS` | `true` | Include inactive card sets in listing |
 | `DEFAULT_PLAYER_LIMIT` | `10` | Default new-game player limit |
 | `MIN_PLAYER_LIMIT` | `3` | Minimum player limit |

@@ -193,8 +193,15 @@ export async function initGame({ socket, state: appState }) {
     qs('#host-controls').hidden = !(isHost() && !spectator());
     qs('#start-game').hidden = !lobby;
     qs('#stop-game').hidden = lobby;
-    qs('#game-options-section').hidden = !(lobby && isHost());
-    qs('#deck-management').hidden = !(lobby && isHost());
+    qs('#game-options-section').hidden = !lobby;
+    qs('#deck-management').hidden = !lobby;
+    qs('#game-options-readonly-note').hidden = isHost();
+    qs('#game-decks-readonly-note').hidden = isHost();
+    qs('#save-options-control').hidden = !isHost();
+    qs('#deck-management-controls').hidden = !isHost();
+    const optionsForm = qs('#game-options-form');
+    if (isHost()) optionsForm.removeAttribute('aria-describedby');
+    else optionsForm.setAttribute('aria-describedby', 'game-options-readonly-note');
     renderActivity();
   }
 
@@ -408,6 +415,9 @@ export async function initGame({ socket, state: appState }) {
     form.elements.blanksInDeck.value = options.bl ?? options.blanksInDeck ?? 0;
     form.elements.timerMultiplier.value = options.tm ?? options.timerMultiplier ?? '1x';
     form.elements.password.value = options.pw ?? options.password ?? '';
+    const readOnly = !isHost();
+    for (const control of form.querySelectorAll('input')) control.readOnly = readOnly;
+    form.elements.timerMultiplier.disabled = readOnly;
   }
 
   function renderDecks() {
@@ -521,6 +531,7 @@ export async function initGame({ socket, state: appState }) {
 
   qs('#game-options-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!isHost()) return;
     const form = event.currentTarget;
     setBusy(form, true);
     try {
@@ -544,6 +555,7 @@ export async function initGame({ socket, state: appState }) {
 
   qs('#add-deck-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!isHost()) return;
     const form = event.currentTarget;
     setBusy(form, true);
     try {
@@ -575,6 +587,7 @@ export async function initGame({ socket, state: appState }) {
 
   qs('#add-custom-deck-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!isHost()) return;
     const form = event.currentTarget;
     const payload = customDeckPayload(form);
     if (!payload) {

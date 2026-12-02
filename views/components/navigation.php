@@ -7,6 +7,10 @@ $links = [
     'cardsets' => ['href' => '/cardsets', 'i18n' => 'cardSets', 'label' => 'Card Sets'],
     'admin' => ['href' => '/admin', 'i18n' => 'admin', 'label' => 'Admin'],
 ];
+$locales = [
+    'en' => 'English',
+    'he' => 'עברית',
+];
 ?>
   <a class="skip-link btn btn-light" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header>
@@ -25,11 +29,18 @@ $links = [
               </li>
             <?php endforeach; ?>
           </ul>
-          <div class="d-flex align-items-center gap-2 text-light small">
+          <div class="d-flex flex-wrap align-items-center gap-2 text-light small">
             <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span>
             <span data-connection-label data-i18n="connecting">Connecting…</span>
             <span data-nickname class="fw-semibold"></span>
-            <button class="btn btn-sm btn-outline-light" type="button" data-locale-toggle aria-label="Switch to Hebrew">עברית</button>
+            <div class="locale-selector">
+              <label class="visually-hidden" for="site-locale" data-i18n="languageLabel">Language</label>
+              <select class="form-select form-select-sm locale-select" id="site-locale" name="lang" data-locale-select>
+                <?php foreach ($locales as $locale => $label): ?>
+                  <option value="<?= $locale ?>" lang="<?= $locale ?>"<?= $locale === ($documentLocale ?? 'en') ? ' selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
             <button class="btn btn-sm btn-outline-light" type="button" data-logout hidden id="registered-nav" data-i18n="logOut">Log out</button>
           </div>
         </div>

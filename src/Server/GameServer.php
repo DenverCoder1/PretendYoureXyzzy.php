@@ -221,7 +221,7 @@ final class GameServer
             || array_any($this->sessions, static fn (UserSession $s): bool => $s->nickname === $nickname)) {
             throw new PyxException(ErrorCode::NickInUse);
         }
-        $idCode = $data['idCode'] ?? '';
+        $idCode = $this->config->bool('ID_CODE_ENABLED', true) ? ($data['idCode'] ?? '') : '';
         if (!is_string($idCode) || ($idCode !== '' && (mb_strlen($idCode) < 8 || mb_strlen($idCode) > 100))) {
             throw new PyxException(ErrorCode::InvalidIdCode);
         }

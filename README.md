@@ -2,7 +2,7 @@
 
 An in-memory, single-process multiplayer CAH-compatible game server with a native WebSocket protocol, PHP-FPM HTTP endpoints, JavaScript client, and MySQL card storage.
 
-This is effectively a PHP-port of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and a native WebSocket protocol for real-time gameplay.
+This is effectively a PHP port of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and a native WebSocket protocol for real-time gameplay.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ Hosts can add card sets by code in the game lobby. A matching built-in set is us
 
 ## Language URLs
 
-Use `?lang=en` for English or `?lang=he` for Hebrew on any page, for example `http://localhost:8000/?lang=he`. The language toggle updates the URL, and subsequent in-site navigation keeps the selected language.
+Use `?lang=en` for English or `?lang=he` for Hebrew on any page, for example `http://localhost:8000/?lang=he`. The language selector updates the URL, and subsequent in-site navigation keeps the selected language.
 
 ## Security boundary
 

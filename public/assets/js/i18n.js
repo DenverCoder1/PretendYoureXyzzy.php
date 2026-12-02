@@ -4,8 +4,7 @@ const SUPPORTED_LOCALES = new Set(['en', 'he']);
 
 const translations = {
   en: {
-    languageToggle: 'עברית',
-    languageToggleLabel: 'Switch to Hebrew',
+    languageLabel: 'Language',
     skipToContent: 'Skip to content',
     primaryNavigation: 'Primary',
     brand: "Pretend You're Xyzzy",
@@ -148,7 +147,9 @@ const translations = {
     timerMultiplier: 'Timer multiplier',
     unlimited: 'Unlimited',
     saveOptions: 'Save options',
+    hostCanEditOptions: 'Only the host can change these options.',
     gameCardSets: 'Game card sets',
+    hostCanEditCardSets: 'Only the host can add or remove card sets.',
     builtInDeckId: 'Built-in deck ID',
     cardSetId: 'Card set ID',
     cardSetCode: 'Card set code',
@@ -277,8 +278,7 @@ const translations = {
     errorChooseCardSet: 'Choose a card set first.'
   },
   he: {
-    languageToggle: 'English',
-    languageToggleLabel: 'החלפה לאנגלית',
+    languageLabel: 'שפה',
     lobbyTitle: 'לובי · התחזה ל-Xyzzy',
     cardSetsTitle: 'חבילות קלפים · התחזה ל-Xyzzy',
     statsTitle: 'סטטיסטיקות שרת · התחזה ל-Xyzzy',
@@ -421,7 +421,9 @@ const translations = {
     timerMultiplier: 'מכפיל טיימר',
     unlimited: 'ללא הגבלה',
     saveOptions: 'שמור אפשרויות',
+    hostCanEditOptions: 'רק המארח/ת יכול/ה לשנות אפשרויות אלה.',
     gameCardSets: 'חבילות הקלפים במשחק',
+    hostCanEditCardSets: 'רק המארח/ת יכול/ה להוסיף או להסיר חבילות קלפים.',
     builtInDeckId: 'מזהה חבילה מובנית',
     cardSetId: 'מזהה חבילת קלפים',
     cardSetCode: 'קוד חבילת קלפים',
@@ -623,9 +625,8 @@ export function applyDocumentTranslations(root = document) {
       if (value !== undefined) node.setAttribute(attribute, value);
     }
   }
-  for (const node of root.querySelectorAll('[data-locale-toggle]')) {
-    node.textContent = t('languageToggle');
-    node.setAttribute('aria-label', t('languageToggleLabel'));
+  for (const node of root.querySelectorAll('[data-locale-select]')) {
+    node.value = currentLocale;
   }
   for (const node of root.querySelectorAll('[data-i18n-dynamic]')) {
     node.textContent = t(node.dataset.i18nDynamic);
@@ -666,17 +667,16 @@ export function setLocale(nextLocale, { persist = true } = {}) {
   return currentLocale;
 }
 
-export function toggleLocale() {
-  return setLocale(currentLocale === 'en' ? 'he' : 'en');
-}
-
 export function initI18n(root = document) {
   setLocale(detectedLocale());
-  root.addEventListener('click', (event) => {
-    if (event.target.closest('[data-locale-toggle]')) {
-      toggleLocale();
+  root.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-locale-select]');
+    if (select) {
+      setLocale(select.value);
       return;
     }
+  });
+  root.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
     if (link && !link.getAttribute('href').startsWith('#')) {
       link.setAttribute('href', localizedUrl(link.href));

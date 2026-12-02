@@ -36,7 +36,9 @@ require dirname(__DIR__) . '/views/components/navigation.php';
         </div>
 
         <section class="app-panel mt-4 p-3" id="game-options-section" hidden aria-labelledby="options-title">
-          <h2 class="h5" id="options-title" data-i18n="gameOptions">Game options</h2><div id="game-options-alert"></div>
+          <h2 class="h5" id="options-title" data-i18n="gameOptions">Game options</h2>
+          <p class="text-body-secondary mb-3" id="game-options-readonly-note" data-i18n="hostCanEditOptions" hidden>Only the host can change these options.</p>
+          <div id="game-options-alert"></div>
           <form id="game-options-form" class="row g-3">
             <div class="col-sm-4"><label class="form-label" for="edit-player-limit" data-i18n="playerLimit">Player limit</label><input class="form-control" id="edit-player-limit" name="playerLimit" type="number" min="3" max="20" required></div>
             <div class="col-sm-4"><label class="form-label" for="edit-spectator-limit" data-i18n="spectatorLimit">Spectator limit</label><input class="form-control" id="edit-spectator-limit" name="spectatorLimit" type="number" min="0" max="20" required></div>
@@ -44,24 +46,26 @@ require dirname(__DIR__) . '/views/components/navigation.php';
             <div class="col-sm-4" data-feature="blank-cards"><label class="form-label" for="edit-blanks" data-i18n="blankCards">Blank cards</label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
             <div class="col-sm-4"><label class="form-label" for="edit-timer" data-i18n="timerMultiplier">Timer multiplier</label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
             <div class="col-sm-4"><label class="form-label" for="edit-password" data-i18n="password">Password</label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
-            <div class="col-12"><button class="btn btn-primary" type="submit" data-i18n="saveOptions">Save options</button></div>
+            <div class="col-12" id="save-options-control"><button class="btn btn-primary" type="submit" data-i18n="saveOptions">Save options</button></div>
           </form>
         </section>
 
         <section class="app-panel mt-4 p-3" id="deck-management" hidden aria-labelledby="decks-title">
-          <h2 class="h5" id="decks-title" data-i18n="gameCardSets">Game card sets</h2><div id="deck-alert"></div>
+          <h2 class="h5" id="decks-title" data-i18n="gameCardSets">Game card sets</h2><p class="text-body-secondary" id="game-decks-readonly-note" data-i18n="hostCanEditCardSets" hidden>Only the host can add or remove card sets.</p><div id="deck-alert"></div>
           <ul class="list-group mb-3" id="game-decks"></ul>
-          <label class="form-label" for="add-deck-code" data-i18n="cardSetCode">Card set code</label>
-          <form class="input-group" id="add-deck-form">
-            <input class="form-control" id="add-deck-code" name="code" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
-          </form>
-          <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
-            <form class="mt-3" id="add-custom-deck-form">
-              <?php $customDeckFieldPrefix = 'game-deck'; ?>
-              <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
-              <button class="btn btn-outline-primary mt-3" type="submit" data-i18n="validateAndAdd">Validate and add</button>
+          <div id="deck-management-controls">
+            <label class="form-label" for="add-deck-code" data-i18n="cardSetCode">Card set code</label>
+            <form class="input-group" id="add-deck-form">
+              <input class="form-control" id="add-deck-code" name="code" type="text" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" required><button class="btn btn-outline-primary" type="submit" data-i18n="addSet">Add set</button>
             </form>
-          </details>
+            <details class="mt-3" data-feature="custom-decks"><summary class="fw-semibold" data-i18n="addCustomCardSet">Add custom card set</summary>
+              <form class="mt-3" id="add-custom-deck-form">
+                <?php $customDeckFieldPrefix = 'game-deck'; ?>
+                <?php require dirname(__DIR__) . '/views/components/custom-deck-fields.php'; ?>
+                <button class="btn btn-outline-primary mt-3" type="submit" data-i18n="validateAndAdd">Validate and add</button>
+              </form>
+            </details>
+          </div>
         </section>
       </section>
     </div>

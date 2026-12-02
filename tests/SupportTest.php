@@ -227,6 +227,25 @@ final class SupportTest extends TestCase
         }
     }
 
+    public function testPublicConfigCanDisableIdentificationCodes(): void
+    {
+        $key = 'ID_CODE_ENABLED';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'false';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertFalse($config->public()['idCodeEnabled']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
     public function testPublicConfigRejectsMalformedPresetDeckUrls(): void
     {
         $key = 'PRESET_DECK_URLS';
@@ -383,6 +402,41 @@ final class SupportTest extends TestCase
         self::assertSame($session->nickname, $result['nickname']);
         self::assertSame($session->persistentId, $result['persistentId']);
         self::assertSame([$connection], $session->connections());
+    }
+
+    public function testRegisterIgnoresIdentificationCodeWhenDisabled(): void
+    {
+        $key = 'ID_CODE_ENABLED';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'false';
+
+        try {
+            $server = new GameServer(Config::load(dirname(__DIR__), false), dirname(__DIR__));
+            $connection = $this->createStub(TcpConnection::class);
+            $connection->id = 42;
+
+            $cardsLoaded = new \ReflectionProperty($server, 'cardsLoaded');
+            $cardsLoaded->setValue($server, true);
+            $connections = new \ReflectionProperty($server, 'connections');
+            $connections->setValue($server, [
+                $connection->id => ['cookieHash' => 'cookie-hash', 'ip' => '127.0.0.1'],
+            ]);
+
+            $register = new \ReflectionMethod($server, 'register');
+            $result = $register->invoke($server, $connection, [
+                'nickname' => 'NoIdentification',
+                'idCode' => 'private-identification-code',
+            ]);
+
+            self::assertSame('', $result['sigil']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
     }
 
     public function testRegisterAllowsTheSameSessionFromDifferentTabs(): void
