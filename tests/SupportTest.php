@@ -313,6 +313,45 @@ final class SupportTest extends TestCase
         }
     }
 
+    public function testPublicConfigAcceptsNavbarBrandMode(): void
+    {
+        $key = 'NAV_BRAND_MODE';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'both';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertSame('both', $config->public()['navBrandMode']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
+    public function testPublicConfigRejectsInvalidNavbarBrandMode(): void
+    {
+        $key = 'NAV_BRAND_MODE';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'everything';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            $this->expectException(\RuntimeException::class);
+            $config->public();
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
     public function testPublicConfigRejectsUnsafeCallToActionUrls(): void
     {
         $key = 'CTA_URL';

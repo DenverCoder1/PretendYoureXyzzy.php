@@ -29,7 +29,7 @@ $locales = [
               </li>
             <?php endforeach; ?>
             <li class="nav-item" data-cta-container hidden>
-              <a class="btn btn-sm btn-outline-light navbar-cta" data-cta>
+              <a class="btn btn-sm btn-outline-light navbar-cta" target="_blank" data-cta>
                 <span data-cta-text></span>
                 <svg class="navbar-cta-icon" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M9 2h5v5M14 2 7 9M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>

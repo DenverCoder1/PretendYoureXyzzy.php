@@ -305,7 +305,14 @@ body.game-panel-modal-open {
 }
 
 .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
   letter-spacing: -.03em;
+}
+
+.navbar-brand-text {
+  min-inline-size: 0;
 }
 
 .navbar-brand-logo {

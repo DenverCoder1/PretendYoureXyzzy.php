@@ -47,9 +47,7 @@ function configuredBrandText(config) {
   return '';
 }
 
-function applyBrand(config) {
-  const logoPath = typeof config.logoPath === 'string' ? config.logoPath.trim() : '';
-  const brandText = configuredBrandText(config);
+function applyTitleBrand(brandText) {
   const pageTitle = document.querySelector('title[data-i18n]');
   if (pageTitle && brandText) {
     const localizedTitle = t(pageTitle.dataset.i18n);
@@ -58,16 +56,37 @@ function applyBrand(config) {
       ? `${localizedTitle.slice(0, -fallbackBrand.length)}${brandText}`
       : `${localizedTitle} · ${brandText}`;
   }
-  for (const brand of document.querySelectorAll('[data-i18n="brand"]')) {
-    if (logoPath === '') {
-      brand.textContent = brandText || t('brand');
-      continue;
-    }
+}
+
+function navbarBrandChildren(logoPath, displayText, mode) {
+  const children = [];
+  const showLogo = logoPath !== '' && mode !== 'text';
+  const showText = mode !== 'logo' || !showLogo;
+  if (showLogo) {
     const image = document.createElement('img');
     image.className = 'navbar-brand-logo';
     image.src = logoPath;
-    image.alt = t('brandLogoAlt');
-    brand.replaceChildren(image);
+    image.alt = showText ? '' : displayText;
+    children.push(image);
+  }
+  if (showText) {
+    const text = document.createElement('span');
+    text.className = 'navbar-brand-text';
+    text.textContent = displayText;
+    children.push(text);
+  }
+  return children;
+}
+
+function applyBrand(config) {
+  const logoPath = typeof config.logoPath === 'string' ? config.logoPath.trim() : '';
+  const brandText = configuredBrandText(config);
+  const displayText = brandText || t('brand');
+  let mode = config.navBrandMode;
+  if (!['text', 'logo', 'both'].includes(mode)) mode = logoPath ? 'logo' : 'text';
+  applyTitleBrand(brandText);
+  for (const brand of document.querySelectorAll('[data-i18n="brand"]')) {
+    brand.replaceChildren(...navbarBrandChildren(logoPath, displayText, mode));
   }
 }
 

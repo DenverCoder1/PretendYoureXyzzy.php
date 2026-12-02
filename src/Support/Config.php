@@ -101,6 +101,18 @@ final class Config
         return $url;
     }
 
+    private function navBrandMode(): string
+    {
+        $mode = strtolower(trim($this->string('NAV_BRAND_MODE')));
+        if ($mode === '') {
+            return $this->string('LOGO_PATH') === '' ? 'text' : 'logo';
+        }
+        if (!in_array($mode, ['text', 'logo', 'both'], true)) {
+            throw new \RuntimeException('NAV_BRAND_MODE must be text, logo, or both.');
+        }
+        return $mode;
+    }
+
     /** @return list<array{name:string,url:string}> */
     private function presetDecks(): array
     {
@@ -135,6 +147,7 @@ final class Config
             'wsUrl' => $this->string('WS_URL', '/ws'),
             'logoPath' => $this->string('LOGO_PATH'),
             'brandText' => $this->localized('BRAND_TEXT'),
+            'navBrandMode' => $this->navBrandMode(),
             'ctaText' => trim($this->string('CTA_TEXT')),
             'ctaUrl' => $this->ctaUrl(),
             'globalChatEnabled' => $this->bool('GLOBAL_CHAT_ENABLED', true),
