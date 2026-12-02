@@ -84,6 +84,11 @@ final class GameDomainTest extends TestCase
 
         $timer->runNext();
         self::assertSame(GameState::LOBBY, $game->state());
+        self::assertSame([1, 0, 0], array_column($game->scores(), 'sc'));
+        self::assertSame(PlayerStatus::WINNER->value, $game->scores()[0]['st']);
+
+        $game->start('Host');
+        self::assertSame(GameState::PLAYING, $game->state());
         self::assertSame([0, 0, 0], array_column($game->scores(), 'sc'));
     }
 

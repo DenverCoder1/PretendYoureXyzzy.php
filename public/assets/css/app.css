@@ -377,6 +377,19 @@ body.game-panel-modal-open {
   padding: .75rem 1rem;
 }
 
+.winner-crown {
+  width: 1.35em;
+  height: 1.35em;
+  padding: 1px;
+  margin-inline-start: .35rem;
+  color: #146c43;
+  background: #c4eec4;
+  border: 1px solid #198754;
+  border-radius: 4px;
+  fill: currentColor;
+  vertical-align: -.3em;
+}
+
 .game-side-panel-body .app-panel:last-child {
   margin-block-end: 0;
 }

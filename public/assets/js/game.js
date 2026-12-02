@@ -118,6 +118,21 @@ export async function initGame({ socket, state: appState }) {
     return scores.find((player) => player.N === nickname());
   }
 
+  function winnerCrown() {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const crown = document.createElementNS(namespace, 'svg');
+    crown.classList.add('winner-crown');
+    crown.setAttribute('viewBox', '0 0 24 24');
+    crown.setAttribute('aria-hidden', 'true');
+    crown.setAttribute('focusable', 'false');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('clip-rule', 'evenodd');
+    path.setAttribute('d', 'M2.5 6.09143L7.21997 10.8114L12.0005 6.03088L16.7811 10.8114L21.5 6.09245V14.9691C21.5 16.626 20.1569 17.9691 18.5 17.9691H5.5C3.84314 17.9691 2.5 16.626 2.5 14.9691V6.09143ZM19.5 10.9087V14.9691C19.5 15.5214 19.0523 15.9691 18.5 15.9691H5.5C4.94771 15.9691 4.5 15.5214 4.5 14.9691V10.9077L7.21997 13.6277L12.0005 8.84717L16.7811 13.6277L19.5 10.9087Z');
+    crown.append(path);
+    return crown;
+  }
+
   function isJudge() {
     const status = currentPlayer()?.st;
     return status === 'sj' || status === 'sjj';
@@ -134,6 +149,11 @@ export async function initGame({ socket, state: appState }) {
     const player = currentPlayer();
     const judge = judgePlayer();
     const winner = scores.find((item) => item.st === 'sw');
+    const options = info.go ?? info.options ?? {};
+    const scoreGoal = Number(options.sl ?? options.scoreGoal);
+    const gameWon = winner?.N
+      && Number.isFinite(scoreGoal)
+      && Number(winner.sc) >= scoreGoal;
     let tone = 'waiting';
     let message = t('loadingGameStatus');
 
@@ -168,7 +188,9 @@ export async function initGame({ socket, state: appState }) {
       }
     } else if (state === 'ro') {
       tone = 'complete';
-      if (winner?.N === nickname()) {
+      if (gameWon) {
+        message = t('activityPlayerWonGame', { nickname: winner.N });
+      } else if (winner?.N === nickname()) {
         message = t('activityYouWonWaiting');
       } else if (winner?.N) {
         message = t('activityPlayerWonWaiting', { nickname: winner.N });
@@ -211,10 +233,19 @@ export async function initGame({ socket, state: appState }) {
     const players = scores.length
       ? scores.filter((player) => player.st !== 'sv')
       : (info.P ?? []).map((name) => ({ N: name, sc: 0, st: 'si' }));
+    const state = info.S ?? info.state;
+    const options = info.go ?? info.options ?? {};
+    const scoreGoal = Number(options.sl ?? options.scoreGoal);
     for (const player of players) {
       const row = element('tr');
       if (player.N === nickname()) row.classList.add('table-active');
-      row.append(element('th', { attributes: { scope: 'row' }, text: player.N }));
+      const name = element('th', { attributes: { scope: 'row' }, text: player.N });
+      const wonGame = player.st === 'sw'
+        && (state === 'l' || (state === 'ro' && Number(player.sc) >= scoreGoal));
+      if (wonGame) {
+        name.append(winnerCrown());
+      }
+      row.append(name);
       row.append(element('td', { className: 'text-center', text: player.sc ?? 0 }));
       const status = element('td');
       status.append(element('span', { className: `badge text-bg-secondary status-badge-${player.st}`, text: t(STATUS_LABELS[player.st] ?? 'waiting') }));
@@ -416,7 +447,11 @@ export async function initGame({ socket, state: appState }) {
     form.elements.timerMultiplier.value = options.tm ?? options.timerMultiplier ?? '1x';
     form.elements.password.value = options.pw ?? options.password ?? '';
     const readOnly = !isHost();
-    for (const control of form.querySelectorAll('input')) control.readOnly = readOnly;
+    // mark all elements as read-only and disabled
+    for (const control of form.querySelectorAll('input')) {
+        control.readOnly = readOnly;
+        control.disabled = readOnly;
+      }
     form.elements.timerMultiplier.disabled = readOnly;
   }
 

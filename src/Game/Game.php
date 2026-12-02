@@ -32,6 +32,9 @@ final class Game
     private array $judgingCardSets = [];
     /** @var list<string> */
     private array $roundPlayers = [];
+    /** @var array<string,int> */
+    private array $previousGameScores = [];
+    private ?string $previousGameWinner = null;
     private GameState $state = GameState::LOBBY;
     private int $judgeIndex = 0;
     private int $roundNumber = 0;
@@ -232,6 +235,8 @@ final class Game
         }
         $this->whiteDeck = new WhiteDeck($whiteCards, $this->randomizer);
         $this->blackDeck = new BlackDeck($blackCards, $this->randomizer);
+        $this->previousGameScores = [];
+        $this->previousGameWinner = null;
         $this->roundWinner = null;
 
         $randomIndex = $this->randomizer->int(0, count($this->players) - 1);
@@ -423,7 +428,16 @@ final class Game
     /** @return list<array{N:string,sc:int,st:string}> */
     public function scores(): array
     {
-        $scores = array_map(fn (Player $player): array => $this->playerInfo($player->nickname), array_values($this->players));
+        $scores = array_map(function (Player $player): array {
+            $info = $this->playerInfo($player->nickname);
+            if ($this->state === GameState::LOBBY) {
+                $info['sc'] = $this->previousGameScores[$player->nickname] ?? $info['sc'];
+                if ($player->nickname === $this->previousGameWinner) {
+                    $info['st'] = PlayerStatus::WINNER->value;
+                }
+            }
+            return $info;
+        }, array_values($this->players));
         foreach ($this->spectators as $spectator) {
             $scores[] = $spectator->toPlayerInfo();
         }
@@ -801,6 +815,15 @@ final class Game
     private function reset(bool $lostPlayer): void
     {
         $this->cancelTimers();
+        $this->previousGameScores = array_map(
+            static fn (Player $player): int => $player->score,
+            $this->players,
+        );
+        $this->previousGameWinner = $this->roundWinner !== null
+            && isset($this->players[$this->roundWinner])
+            && $this->players[$this->roundWinner]->score >= $this->options->scoreGoal
+            ? $this->roundWinner
+            : null;
         foreach ($this->players as $player) {
             $player->score = 0;
             $player->skipCount = 0;
