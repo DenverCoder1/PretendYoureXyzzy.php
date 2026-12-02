@@ -109,6 +109,13 @@ final class GameDomainTest extends TestCase
             $game->play('Cara', $card['cid']);
         }
         self::assertSame(GameState::JUDGING, $game->state());
+
+        $game->judge('Bob', $second['cid']);
+        self::assertSame(
+            [$first['cid'], $second['cid']],
+            $game->cardView('Cara')['winningCardIds'],
+        );
+        self::assertCount(2, $game->revealedCardSets());
     }
 
     public function testBlankTextIsDecodedAndClearedWhenDiscarded(): void

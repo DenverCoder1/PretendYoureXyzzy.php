@@ -383,6 +383,12 @@ body.game-panel-modal-open {
   font-weight: 600;
 }
 
+.chat-message-emoji-only {
+  display: block;
+  font-size: 2em;
+  line-height: 1.2;
+}
+
 .chat-reactions {
   display: flex;
   flex-wrap: wrap;
@@ -557,6 +563,7 @@ button.playing-card:hover:not(:disabled) {
 
 .answer-grid {
   align-items: stretch;
+  grid-auto-flow: dense;
 }
 
 .answer-set {
@@ -570,10 +577,57 @@ button.playing-card:hover:not(:disabled) {
   min-height: 8rem;
 }
 
+.judging-played-section {
+  outline: .1rem solid rgb(18 97 160 / .55);
+  outline-offset: .15rem;
+  background: #fbfdff;
+  box-shadow: 0 .2rem .65rem rgb(18 97 160 / .12);
+}
+
+.judge-instruction {
+  padding: .55rem .75rem;
+  border-inline-start: .2rem solid #1261a0;
+  border-radius: .35rem;
+  background: #eaf3ff;
+  color: var(--pyx-navy);
+  font-weight: 700;
+}
+
 .multiple-answer-set {
-  padding: .5rem;
+  grid-column: span var(--answer-count);
+  grid-template-columns: repeat(var(--answer-count), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: .35rem;
+  padding: .35rem;
   border: 2px solid var(--pyx-blue);
   border-radius: .65rem;
+}
+
+.judging-answer-set {
+  cursor: pointer;
+  border-radius: .75rem;
+  background: #f0f6ff;
+  box-shadow: 0 .1rem .4rem rgb(18 97 160 / .12);
+}
+
+.judging-answer-set:hover,
+.judging-answer-set:focus-within {
+  box-shadow: 0 .3rem .8rem rgb(0 0 0 / .15);
+  transform: translateY(-2px);
+}
+
+.judging-answer-set button.playing-card:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+}
+
+.judging-answer-set:focus-within {
+  outline: .2rem solid var(--pyx-blue);
+  outline-offset: .15rem;
+}
+
+.judging-answer-set .playing-card:focus-visible {
+  outline: none;
 }
 
 .playing-card.winning-card {
@@ -595,6 +649,17 @@ button.playing-card:hover:not(:disabled) {
   text-transform: uppercase;
 }
 
+.multiple-answer-set > .winning-answer-label {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-block-end: 0;
+}
+
+.multiple-answer-set:has(> .winning-answer-label) {
+  border-color: #198754;
+  background: #eaf6ee;
+}
+
 .status-badge-j {
   background-color: #6f42c1 !important;
 }
@@ -611,8 +676,15 @@ button.playing-card:hover:not(:disabled) {
 .sticky-action {
   position: sticky;
   bottom: .5rem;
+  inline-size: fit-content;
+  margin-inline-start: auto;
   z-index: 5;
   text-align: end;
+  pointer-events: none;
+}
+
+.sticky-action > button {
+  pointer-events: auto;
 }
 
 .table-scroll {
@@ -729,6 +801,11 @@ button.playing-card:hover:not(:disabled) {
     flex: 1 1 auto;
   }
 
+  .multiple-answer-set {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .game-side-panel {
     position: fixed;
     inset: 0;
@@ -777,4 +854,10 @@ button.playing-card:hover:not(:disabled) {
     outline: .2rem solid Highlight;
     outline-offset: .1rem;
   }
+
+  .judging-played-section,
+  .judging-answer-set {
+    outline-color: Highlight;
+  }
+
 }

@@ -44,6 +44,14 @@ const ERROR_MESSAGES = {
   choose_card_set: 'errorChooseCardSet'
 };
 
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const emojiPattern = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3)/u;
+
+function isSingleEmoji(value) {
+  const segments = graphemeSegmenter.segment(value);
+  return [...segments].length === 1 && emojiPattern.test(value);
+}
+
 export function errorMessage(error) {
   if (error && typeof error === 'object') {
     error = error.error ?? error.message ?? error.code;
@@ -182,7 +190,12 @@ export function createChat(socket, { formId, logId, event = 'chat', payload = ()
     const line = element('div', { className: 'chat-line px-2 py-2 small' });
     if (data.wall) line.dataset.wall = 'true';
     const who = element('strong', { text: `${data.sigil ?? ''}${data.from ?? t('server')}` });
-    line.append(who, document.createTextNode(': '), document.createTextNode(String(data.message ?? '')));
+    const message = String(data.message ?? '');
+    const body = element('span', {
+      className: isSingleEmoji(message) ? 'chat-message chat-message-emoji-only' : 'chat-message',
+      text: message
+    });
+    line.append(who, document.createTextNode(': '), body);
     log.append(line);
     while (log.children.length > 150) log.firstElementChild.remove();
     log.scrollTop = log.scrollHeight;

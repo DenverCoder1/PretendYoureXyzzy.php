@@ -41,6 +41,8 @@ final class Game
     private ?BlackDeck $blackDeck = null;
     private ?string $roundWinner = null;
     private ?int $winningCardId = null;
+    /** @var list<int> */
+    private array $winningCardIds = [];
 
     public readonly int $createdAtMilliseconds;
     public string $hostNickname;
@@ -307,6 +309,10 @@ final class Game
         $this->players[$winner]->score++;
         $this->roundWinner = $winner;
         $this->winningCardId = $winningCard?->id;
+        $this->winningCardIds = array_map(
+            static fn (WhiteCard $card): int => $card->id,
+            $this->playedCards[$winner],
+        );
         $this->completedBlackCard = $this->blackCard;
         $this->discardRoundCards();
         $this->discardCurrentBlackCard();
@@ -482,6 +488,7 @@ final class Game
             'playedCards' => $visible,
             'revealedCardSets' => $this->revealedCardSets(),
             'winningCardId' => $this->winningCardId,
+            'winningCardIds' => $this->winningCardIds,
         ];
     }
 
@@ -499,6 +506,7 @@ final class Game
         $this->roundNumber++;
         $this->roundWinner = null;
         $this->winningCardId = null;
+        $this->winningCardIds = [];
         $this->completedBlackCard = null;
         $this->playedCards = [];
         $this->judgingCardSets = [];
@@ -806,6 +814,7 @@ final class Game
         $this->judgingCardSets = [];
         $this->roundWinner = null;
         $this->winningCardId = null;
+        $this->winningCardIds = [];
         $this->completedBlackCard = null;
         $this->blackCard = null;
         $this->whiteDeck = null;

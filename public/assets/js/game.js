@@ -247,29 +247,42 @@ export async function initGame({ socket, state: appState }) {
   function renderPlayed() {
     const target = qs('#played-area');
     target.replaceChildren();
+    const state = info.S ?? info.state;
+    const judging = isJudge() && state === 'j';
+    qs('#played-section').classList.toggle('judging-played-section', judging);
+    qs('#judge-instruction').hidden = !judging;
     const sets = playedSets();
     if (!sets.length) {
       target.append(element('p', { className: 'text-body-secondary', text: t('noAnswersSubmitted') }));
       return;
     }
-    const state = info.S ?? info.state;
     for (const cardSet of sets) {
       const wrapper = element('div', { className: 'answer-set' });
       wrapper.classList.toggle('multiple-answer-set', cardSet.length > 1);
-      const winningCardId = Number(cards.winningCardId);
-      const isWinningSet = state === 'ro' && winningCardId > 0
-        && cardSet.some((card) => Number(card?.cid ?? card?.id) === winningCardId);
+      wrapper.classList.toggle('judging-answer-set', judging);
+      if (cardSet.length > 1) wrapper.style.setProperty('--answer-count', cardSet.length);
+      const winningCardIds = new Set((cards.winningCardIds ?? [cards.winningCardId])
+        .filter((id) => id !== null && id !== undefined)
+        .map(Number));
+      const isWinningSet = state === 'ro'
+        && cardSet.some((card) => winningCardIds.has(Number(card?.cid ?? card?.id)));
+      if (isWinningSet && cardSet.length > 1) {
+        wrapper.append(element('span', { className: 'winning-answer-label', text: t('winningAnswer') }));
+      }
       const revealed = state === 'j' || state === 'ro' || ownSubmissionIs(cardSet[0]);
       for (const card of cardSet) {
         const interactive = isJudge() && state === 'j' && revealed;
         const node = renderCard(card, { back: !revealed, interactive, backText: nickname() || undefined });
         if (isWinningSet) {
           node.classList.add('winning-card');
-          if (card === cardSet[0]) {
+          if (cardSet.length === 1) {
             node.prepend(element('span', { className: 'winning-answer-label', text: t('winningAnswer') }));
           }
         }
-        if (interactive) node.addEventListener('click', () => judge(card.cid ?? card.id));
+        if (interactive) {
+          node.setAttribute('aria-describedby', 'judge-instruction');
+          node.addEventListener('click', () => judge(card.cid ?? card.id));
+        }
         wrapper.append(node);
       }
       target.append(wrapper);
