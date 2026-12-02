@@ -776,6 +776,7 @@ button.playing-card:hover:not(:disabled) {
   font-size: .75rem;
   font-weight: 800;
   letter-spacing: .04em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
