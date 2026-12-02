@@ -36,9 +36,11 @@ final class Game
     private int $judgeIndex = 0;
     private int $roundNumber = 0;
     private ?BlackCard $blackCard = null;
+    private ?BlackCard $completedBlackCard = null;
     private ?WhiteDeck $whiteDeck = null;
     private ?BlackDeck $blackDeck = null;
     private ?string $roundWinner = null;
+    private ?int $winningCardId = null;
 
     public readonly int $createdAtMilliseconds;
     public string $hostNickname;
@@ -304,6 +306,8 @@ final class Game
         $this->cancelTimers();
         $this->players[$winner]->score++;
         $this->roundWinner = $winner;
+        $this->winningCardId = $winningCard?->id;
+        $this->completedBlackCard = $this->blackCard;
         $this->discardRoundCards();
         $this->discardCurrentBlackCard();
         $this->state = GameState::ROUND_OVER;
@@ -398,6 +402,7 @@ final class Game
             'gca' => $this->createdAtMilliseconds,
             'H' => $this->hostNickname,
             'S' => $this->state->value,
+            'round' => $this->roundNumber,
             'go' => $this->options->toWire($includePasswordForMembers),
             'hp' => $this->options->password !== '',
             'P' => $this->playerNicknames(),
@@ -428,6 +433,23 @@ final class Game
     /** @return list<list<array{cid:int,T:string,W:string,wi:bool}>> */
     public function revealedCardSets(): array
     {
+        if ($this->state === GameState::ROUND_OVER) {
+            return array_map(
+                static fn (array $set): array => array_map(
+                    static function (WhiteCard $card): array {
+                        $cardView = $card->toArray();
+                        $cardView['T'] = htmlspecialchars(
+                            $cardView['T'],
+                            ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                            'UTF-8',
+                        );
+                        return $cardView;
+                    },
+                    $set,
+                ),
+                $this->judgingCardSets,
+            );
+        }
         if ($this->state !== GameState::JUDGING) {
             return [];
         }
@@ -455,10 +477,11 @@ final class Game
             }
         }
         return [
-            'blackCard' => $this->blackCard?->toArray(),
+            'blackCard' => ($this->state === GameState::ROUND_OVER ? $this->completedBlackCard : $this->blackCard)?->toArray(),
             'hand' => isset($this->players[$nickname]) ? $this->hand($nickname) : [],
             'playedCards' => $visible,
             'revealedCardSets' => $this->revealedCardSets(),
+            'winningCardId' => $this->winningCardId,
         ];
     }
 
@@ -475,6 +498,8 @@ final class Game
         }
         $this->roundNumber++;
         $this->roundWinner = null;
+        $this->winningCardId = null;
+        $this->completedBlackCard = null;
         $this->playedCards = [];
         $this->judgingCardSets = [];
         $judge = $this->judgeNickname();
@@ -780,6 +805,8 @@ final class Game
         $this->playedCards = [];
         $this->judgingCardSets = [];
         $this->roundWinner = null;
+        $this->winningCardId = null;
+        $this->completedBlackCard = null;
         $this->blackCard = null;
         $this->whiteDeck = null;
         $this->blackDeck = null;

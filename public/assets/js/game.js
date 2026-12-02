@@ -255,10 +255,20 @@ export async function initGame({ socket, state: appState }) {
     const state = info.S ?? info.state;
     for (const cardSet of sets) {
       const wrapper = element('div', { className: 'answer-set' });
+      wrapper.classList.toggle('multiple-answer-set', cardSet.length > 1);
+      const winningCardId = Number(cards.winningCardId);
+      const isWinningSet = state === 'ro' && winningCardId > 0
+        && cardSet.some((card) => Number(card?.cid ?? card?.id) === winningCardId);
       const revealed = state === 'j' || state === 'ro' || ownSubmissionIs(cardSet[0]);
       for (const card of cardSet) {
         const interactive = isJudge() && state === 'j' && revealed;
         const node = renderCard(card, { back: !revealed, interactive, backText: nickname() || undefined });
+        if (isWinningSet) {
+          node.classList.add('winning-card');
+          if (card === cardSet[0]) {
+            node.prepend(element('span', { className: 'winning-answer-label', text: t('winningAnswer') }));
+          }
+        }
         if (interactive) node.addEventListener('click', () => judge(card.cid ?? card.id));
         wrapper.append(node);
       }
@@ -294,7 +304,7 @@ export async function initGame({ socket, state: appState }) {
         if (requiredPick() > 1) {
           button.append(element('span', {
             className: 'selected-card-status',
-            text: `#${selectionIndex + 1} · ${t('notSubmitted')}`
+            text: `#${selectionIndex + 1}`
           }));
         }
       } else if (!played) {

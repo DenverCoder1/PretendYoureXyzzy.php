@@ -71,6 +71,16 @@ final class GameDomainTest extends TestCase
         self::assertSame(1, $game->scores()[0]['sc']);
         self::assertSame(PlayerStatus::WINNER->value, $game->scores()[0]['st']);
         self::assertTrue($events->contains('game:roundComplete'));
+        self::assertNotNull($game->cardView('Cara')['blackCard']);
+        self::assertCount(2, $game->revealedCardSets());
+        self::assertSame($hostCard['cid'], $game->cardView('Cara')['winningCardId']);
+        self::assertContains(
+            $hostCard['cid'],
+            array_merge(...array_map(
+                static fn (array $set): array => array_column($set, 'cid'),
+                $game->revealedCardSets(),
+            )),
+        );
 
         $timer->runNext();
         self::assertSame(GameState::LOBBY, $game->state());
