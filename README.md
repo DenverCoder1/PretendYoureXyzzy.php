@@ -8,6 +8,15 @@ This is effectively a PHP port of ajanata's [Pretend You're Xyzzy](https://githu
 
 <img width="1373" height="881" alt="image" src="https://github.com/user-attachments/assets/52fa4cbe-9403-42a4-a244-a074bd172653" />
 
+## Notable features
+
+- Support for CrCast and ManyDecks custom deck lookups
+- Support for adding decks with custom JSON payloads
+- Allow players to join during the game
+- Clear instructions for players at all stages of the game
+- Internationalization support for multiple languages
+- Emoji reaction buttons in the chat (replaces /me)
+
 ## Requirements
 
 - PHP 8.4 minimum with curl, mbstring, pcntl, PDO MySQL, and posix
