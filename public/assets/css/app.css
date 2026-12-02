@@ -159,6 +159,25 @@ body {
   background: rgb(208 226 255 / .14);
 }
 
+.navbar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: .25rem;
+  font-weight: 700;
+}
+
+.navbar-cta-icon {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 .locale-selector {
   display: flex;
   align-items: center;

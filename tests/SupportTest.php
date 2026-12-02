@@ -248,6 +248,91 @@ final class SupportTest extends TestCase
         }
     }
 
+    public function testPublicConfigIncludesCallToAction(): void
+    {
+        $previous = [
+            'CTA_TEXT' => $_ENV['CTA_TEXT'] ?? null,
+            'CTA_URL' => $_ENV['CTA_URL'] ?? null,
+        ];
+        $_ENV['CTA_TEXT'] = 'Buy the Game';
+        $_ENV['CTA_URL'] = 'https://example.com/game';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertSame('Buy the Game', $config->public()['ctaText']);
+            self::assertSame('https://example.com/game', $config->public()['ctaUrl']);
+        } finally {
+            foreach ($previous as $key => $value) {
+                if ($value === null) {
+                    unset($_ENV[$key]);
+                } else {
+                    $_ENV[$key] = $value;
+                }
+            }
+        }
+    }
+
+    public function testPublicConfigParsesLocalizedBrand(): void
+    {
+        $key = 'BRAND_TEXT';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'en,My Cards;he,קלפים שלי';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertSame([
+                'en' => 'My Cards',
+                'he' => 'קלפים שלי',
+            ], $config->public()['brandText']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
+    public function testPublicConfigAcceptsSingleBrandValue(): void
+    {
+        $key = 'BRAND_TEXT';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'My Cards';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            self::assertSame('My Cards', $config->public()['brandText']);
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
+    public function testPublicConfigRejectsUnsafeCallToActionUrls(): void
+    {
+        $key = 'CTA_URL';
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = 'javascript:alert(1)';
+
+        try {
+            $config = Config::load(dirname(__DIR__), false);
+            $this->expectException(\RuntimeException::class);
+            $config->public();
+        } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
     public function testPublicConfigCanDisableIdentificationCodes(): void
     {
         $key = 'ID_CODE_ENABLED';

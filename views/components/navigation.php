@@ -16,7 +16,7 @@ $locales = [
   <header>
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark border-bottom border-secondary" aria-label="Primary" data-i18n-aria="primaryNavigation">
       <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/" data-i18n="brand">Pretend You're Xyzzy</a>
+        <a class="navbar-brand fw-bold" href="/" data-i18n="brand"></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation" data-i18n-aria="toggleNavigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -28,6 +28,14 @@ $locales = [
                 <a class="nav-link<?= $isActive ? ' active' : '' ?>" href="<?= $link['href'] ?>"<?= $isActive ? ' aria-current="page"' : '' ?> data-i18n="<?= $link['i18n'] ?>"><?= $link['label'] ?></a>
               </li>
             <?php endforeach; ?>
+            <li class="nav-item" data-cta-container hidden>
+              <a class="btn btn-sm btn-outline-light navbar-cta" data-cta>
+                <span data-cta-text></span>
+                <svg class="navbar-cta-icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M9 2h5v5M14 2 7 9M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>
+                </svg>
+              </a>
+            </li>
           </ul>
           <div class="d-flex flex-wrap align-items-center gap-2 text-light small">
             <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span>

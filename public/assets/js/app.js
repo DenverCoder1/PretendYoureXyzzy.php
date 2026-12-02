@@ -3,7 +3,7 @@ import { errorMessage, qs, setBusy, showAlert, showToast } from 'pyx/ui';
 import { initLobby } from 'pyx/lobby';
 import { initGame } from 'pyx/game';
 import { initPages } from 'pyx/pages';
-import { initI18n, localizedUrl, t } from 'pyx/i18n';
+import { initI18n, locale, localizedUrl, t } from 'pyx/i18n';
 import { clearSession, savedSession, saveSession } from 'pyx/session';
 
 const state = {
@@ -36,11 +36,31 @@ async function initialiseSession() {
   await jsonRequest('/api/session.php', { method: 'POST' });
 }
 
-function applyConfig() {
-  const logoPath = typeof state.config.logoPath === 'string' ? state.config.logoPath.trim() : '';
+function configuredBrandText(config) {
+  const configuredBrand = config.brandText;
+  if (typeof configuredBrand === 'string') {
+    return configuredBrand.trim();
+  }
+  if (configuredBrand && typeof configuredBrand === 'object') {
+    return configuredBrand[locale()] ?? configuredBrand.en ?? '';
+  }
+  return '';
+}
+
+function applyBrand(config) {
+  const logoPath = typeof config.logoPath === 'string' ? config.logoPath.trim() : '';
+  const brandText = configuredBrandText(config);
+  const pageTitle = document.querySelector('title[data-i18n]');
+  if (pageTitle && brandText) {
+    const localizedTitle = t(pageTitle.dataset.i18n);
+    const fallbackBrand = t('brand');
+    pageTitle.textContent = localizedTitle.endsWith(fallbackBrand)
+      ? `${localizedTitle.slice(0, -fallbackBrand.length)}${brandText}`
+      : `${localizedTitle} · ${brandText}`;
+  }
   for (const brand of document.querySelectorAll('[data-i18n="brand"]')) {
     if (logoPath === '') {
-      brand.textContent = t('brand');
+      brand.textContent = brandText || t('brand');
       continue;
     }
     const image = document.createElement('img');
@@ -49,6 +69,30 @@ function applyConfig() {
     image.alt = t('brandLogoAlt');
     brand.replaceChildren(image);
   }
+}
+
+function applyCallToAction(config) {
+  const ctaText = typeof config.ctaText === 'string' ? config.ctaText.trim() : '';
+  const ctaUrl = typeof config.ctaUrl === 'string' ? config.ctaUrl.trim() : '';
+  for (const container of document.querySelectorAll('[data-cta-container]')) {
+    const link = container.querySelector('[data-cta]');
+    const text = container.querySelector('[data-cta-text]');
+    const visible = ctaText !== '' && ctaUrl !== '';
+    container.hidden = !visible;
+    if (!link || !text) continue;
+    if (visible) {
+      link.href = ctaUrl;
+      text.textContent = ctaText;
+    } else {
+      link.removeAttribute('href');
+      text.textContent = '';
+    }
+  }
+}
+
+function applyConfig() {
+  applyBrand(state.config);
+  applyCallToAction(state.config);
   const customEnabled = state.config.customDecksEnabled ?? state.config.customDecks ?? true;
   for (const node of document.querySelectorAll('[data-feature="custom-decks"]')) node.hidden = !customEnabled;
   for (const node of document.querySelectorAll('[data-feature="custom-deck-url"]')) node.hidden = state.config.customDecksShowUrl === false;

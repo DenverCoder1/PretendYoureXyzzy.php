@@ -44,11 +44,61 @@ final class Config
         return in_array($raw, ['1', 'true', 'yes', 'on'], true);
     }
 
+    /** @return string|array<string,string> */
+    private function localized(string $key): string|array
+    {
+        $raw = trim($this->string($key));
+        if ($raw === '') {
+            return '';
+        }
+
+        $entries = explode(';', $raw);
+        if (count($entries) === 1) {
+            $parts = explode(',', $entries[0], 2);
+            if (count($parts) !== 2 || preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/i', trim($parts[0])) !== 1) {
+                return $raw;
+            }
+            $entries = [$entries[0]];
+        }
+
+        $localized = [];
+        foreach ($entries as $entry) {
+            $parts = explode(',', $entry, 2);
+            $locale = strtolower(trim($parts[0]));
+            $text = trim($parts[1] ?? '');
+            if (count($parts) !== 2
+                || preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/', $locale) !== 1
+                || $text === '') {
+                throw new \RuntimeException($key . ' entries must use LOCALE,TEXT format.');
+            }
+            $localized[$locale] = $text;
+        }
+        return $localized;
+    }
+
     /** @return list<string> */
     public function list(string $key, string $default = ''): array
     {
         $parts = array_map('trim', explode(',', $this->string($key, $default)));
         return array_values(array_filter($parts, static fn (string $v): bool => $v !== ''));
+    }
+
+    private function ctaUrl(): string
+    {
+        $url = trim($this->string('CTA_URL'));
+        if ($url === '') {
+            return '';
+        }
+
+        $urlParts = parse_url($url);
+        if (!is_array($urlParts)
+            || !in_array(strtolower((string) ($urlParts['scheme'] ?? '')), ['http', 'https'], true)
+            || !isset($urlParts['host'])
+            || isset($urlParts['user']) || isset($urlParts['pass'])) {
+            throw new \RuntimeException('CTA_URL must use an HTTP or HTTPS URL without credentials.');
+        }
+
+        return $url;
     }
 
     /** @return list<array{name:string,url:string}> */
@@ -84,6 +134,9 @@ final class Config
         return [
             'wsUrl' => $this->string('WS_URL', '/ws'),
             'logoPath' => $this->string('LOGO_PATH'),
+            'brandText' => $this->localized('BRAND_TEXT'),
+            'ctaText' => trim($this->string('CTA_TEXT')),
+            'ctaUrl' => $this->ctaUrl(),
             'globalChatEnabled' => $this->bool('GLOBAL_CHAT_ENABLED', true),
             'gameChatEnabled' => $this->bool('GAME_CHAT_ENABLED', true),
             'customDecksEnabled' => $this->bool('CUSTOM_DECKS_ENABLED', true),
