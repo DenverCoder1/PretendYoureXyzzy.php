@@ -4,9 +4,9 @@ An in-memory, single-process multiplayer CAH-compatible game server with a nativ
 
 This is effectively a PHP port of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and a native WebSocket protocol for real-time gameplay.
 
-<img width="1399" height="892" alt="image" src="https://github.com/user-attachments/assets/d5b4ba06-55d1-4877-ae7b-32aa696fa5cc" />
+<img width="1327" height="862" alt="image" src="https://github.com/user-attachments/assets/99275312-f1fe-4ca4-9abf-2d13a21c393b" />
 
-<img width="1426" height="889" alt="image" src="https://github.com/user-attachments/assets/8c6b88ef-71fe-40e1-acb3-662e769e56ee" />
+<img width="1373" height="881" alt="image" src="https://github.com/user-attachments/assets/52fa4cbe-9403-42a4-a244-a074bd172653" />
 
 ## Requirements
 
