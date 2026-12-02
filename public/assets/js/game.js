@@ -188,6 +188,8 @@ export async function initGame({ socket, state: appState }) {
     qs('#game-host').textContent = info.H ?? info.host ?? '—';
     qs('#round-label').textContent = info.round ? t('round', { round: info.round }) : '';
     const lobby = (info.S ?? info.state) === 'l';
+    qs('#prompt-section').hidden = lobby;
+    qs('#played-section').hidden = lobby;
     qs('#host-controls').hidden = !(isHost() && !spectator());
     qs('#start-game').hidden = !lobby;
     qs('#stop-game').hidden = lobby;

@@ -24,9 +24,9 @@ require dirname(__DIR__) . '/views/components/navigation.php';
       </div>
       <section class="game-play-area">
         <div class="row g-4">
-          <div class="col-lg-4"><div class="app-panel p-3"><h2 class="h5" data-i18n="prompt">Prompt</h2><div id="black-card-area"></div></div></div>
+          <div class="col-lg-4" id="prompt-section" hidden><div class="app-panel p-3"><h2 class="h5" data-i18n="prompt">Prompt</h2><div id="black-card-area"></div></div></div>
           <div class="col-lg-8">
-            <section class="app-panel p-3 mb-4" aria-labelledby="played-title"><h2 class="h5" id="played-title" data-i18n="playedAnswers">Played answers</h2><div class="answer-grid" id="played-area"></div></section>
+            <section class="app-panel p-3 mb-4" id="played-section" hidden aria-labelledby="played-title"><h2 class="h5" id="played-title" data-i18n="playedAnswers">Played answers</h2><div class="answer-grid" id="played-area"></div></section>
             <section class="app-panel p-3" id="hand-section" aria-labelledby="hand-title">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h2 class="h5 mb-0" id="hand-title" data-i18n="yourHand">Your hand</h2><small id="pick-instruction" class="text-body-secondary"></small></div>
               <div class="hand-grid" id="hand-area"></div>

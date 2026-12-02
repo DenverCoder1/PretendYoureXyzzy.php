@@ -1,10 +1,12 @@
 # Pretend You're Xyzzy — PHP
 
-An in-memory, single-process multiplayer CAH-compatible game server with a native WebSocket protocol, PHP-FPM HTTP endpoints, a vanilla JavaScript client, and MySQL card storage.
+An in-memory, single-process multiplayer CAH-compatible game server with a native WebSocket protocol, PHP-FPM HTTP endpoints, JavaScript client, and MySQL card storage.
+
+This is effectively a PHP-port of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and a native WebSocket protocol for real-time gameplay.
 
 ## Requirements
 
-- PHP 8.4 (8.4 minimum) with curl, mbstring, pcntl, PDO MySQL, and posix
+- PHP 8.4 minimum with curl, mbstring, pcntl, PDO MySQL, and posix
 - Composer
 - MySQL 8.4
 - Apache 2.4 for production
