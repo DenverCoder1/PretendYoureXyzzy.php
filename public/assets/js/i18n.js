@@ -8,7 +8,7 @@ const translations = {
     skipToContent: 'Skip to content',
     primaryNavigation: 'Primary',
     brand: "Pretend You're Xyzzy",
-    brandLogoAlt: 'Bitul Torah home',
+    brandLogoAlt: 'Home',
     connecting: 'Connecting…',
     connected: 'Connected',
     reconnecting: 'Reconnecting…',
