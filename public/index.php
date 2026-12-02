@@ -41,7 +41,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <div class="app-panel">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
               <h2 class="h5 mb-0" id="games-title" data-i18n="games">Games</h2>
-              <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#users-modal" id="users-count">0 online</button>
+              <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#users-modal" id="users-count"><?= getIcon('users') ?><span data-users-count-text>0 online</span></button>
             </div>
             <div class="table-scroll lobby-table-scroll" tabindex="0" role="region" aria-label="Available games table" data-i18n-aria="availableGamesTable">
               <table class="table table-hover align-middle mb-0 lobby-game-table">
@@ -78,12 +78,12 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <form id="create-game-form">
             <div id="create-game-alert"></div>
             <div class="row g-3">
-              <div class="col-sm-6"><label class="form-label" for="player-limit" data-i18n="playerLimit">Player limit</label><input class="form-control" id="player-limit" name="playerLimit" type="number" min="3" max="20" value="10" required></div>
-              <div class="col-sm-6"><label class="form-label" for="spectator-limit" data-i18n="spectatorLimit">Spectator limit</label><input class="form-control" id="spectator-limit" name="spectatorLimit" type="number" min="0" max="20" value="10" required></div>
-              <div class="col-sm-6"><label class="form-label" for="score-goal" data-i18n="scoreGoal">Score goal</label><input class="form-control" id="score-goal" name="scoreGoal" type="number" min="1" max="69" value="8" required></div>
-              <div class="col-sm-6" data-feature="blank-cards"><label class="form-label" for="blank-cards" data-i18n="blankCards">Blank cards</label><input class="form-control" id="blank-cards" name="blanksInDeck" type="number" min="0" max="30" value="0" required></div>
-              <div class="col-sm-6"><label class="form-label" for="timer-multiplier" data-i18n="timerMultiplier">Timer multiplier</label><select class="form-select" id="timer-multiplier" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option selected>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
-              <div class="col-sm-6"><label class="form-label" for="game-password" data-i18n="password">Password</label><input class="form-control" id="game-password" name="password" type="password" autocomplete="new-password"></div>
+              <div class="col-sm-6"><label class="form-label d-inline-flex align-items-center gap-2" for="player-limit"><?= getIcon('users') ?><span data-i18n="playerLimit">Player limit</span></label><input class="form-control" id="player-limit" name="playerLimit" type="number" min="3" max="20" value="10" required></div>
+              <div class="col-sm-6"><label class="form-label d-inline-flex align-items-center gap-2" for="spectator-limit"><?= getIcon('eye') ?><span data-i18n="spectatorLimit">Spectator limit</span></label><input class="form-control" id="spectator-limit" name="spectatorLimit" type="number" min="0" max="20" value="10" required></div>
+              <div class="col-sm-6"><label class="form-label d-inline-flex align-items-center gap-2" for="score-goal"><?= getIcon('trophy') ?><span data-i18n="scoreGoal">Score goal</span></label><input class="form-control" id="score-goal" name="scoreGoal" type="number" min="1" max="69" value="8" required></div>
+              <div class="col-sm-6" data-feature="blank-cards"><label class="form-label d-inline-flex align-items-center gap-2" for="blank-cards"><?= getIcon('pen-field') ?><span data-i18n="blankCards">Blank cards</span></label><input class="form-control" id="blank-cards" name="blanksInDeck" type="number" min="0" max="30" value="0" required></div>
+              <div class="col-sm-6"><label class="form-label d-inline-flex align-items-center gap-2" for="timer-multiplier"><?= getIcon('clock') ?><span data-i18n="timerMultiplier">Timer multiplier</span></label><select class="form-select" id="timer-multiplier" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option selected>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
+              <div class="col-sm-6"><label class="form-label d-inline-flex align-items-center gap-2" for="game-password"><?= getIcon('lock') ?><span data-i18n="password">Password</span></label><input class="form-control" id="game-password" name="password" type="password" autocomplete="new-password"></div>
               <div class="col-12">
                 <div class="form-check form-switch">
                   <input class="form-check-input" id="allow-mid-game-join" name="allowMidGameJoin" type="checkbox" checked>
@@ -92,7 +92,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
               </div>
             </div>
             <fieldset class="mt-4">
-              <legend class="fs-6" data-i18n="cardSetsLegend">Card sets</legend>
+              <legend class="fs-6 d-flex align-items-center gap-2"><?= getIcon('cards-blank') ?><span data-i18n="cardSetsLegend">Card sets</span></legend>
               <label class="visually-hidden" for="deck-search" data-i18n="searchCardSets">Search card sets</label>
               <input class="form-control mb-2" type="search" id="deck-search" placeholder="Search card sets" data-i18n-placeholder="searchCardSets">
               <div class="list-group overflow-auto" id="deck-selector" style="max-height: 14rem"></div>

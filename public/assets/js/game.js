@@ -214,12 +214,14 @@ export async function initGame({ socket, state: appState }) {
     qs('#game-id').textContent = String(gameId);
     qs('#game-host').textContent = info.H ?? info.host ?? '—';
     qs('#round-label').textContent = info.round ? t('round', { round: info.round }) : '';
-    const lobby = (info.S ?? info.state) === 'l';
+    const state = info.S ?? info.state;
+    const lobby = state === 'l';
+    const stateKnown = ['l', 'p', 'j', 'ro'].includes(state);
     qs('#prompt-section').hidden = lobby;
     qs('#played-section').hidden = lobby;
-    qs('#host-controls').hidden = !(isHost() && !spectator());
-    qs('#start-game').hidden = !lobby;
-    qs('#stop-game').hidden = lobby;
+    qs('#host-controls').hidden = !(isHost() && !spectator() && stateKnown);
+    qs('#start-game').hidden = !stateKnown || !lobby;
+    qs('#stop-game').hidden = !stateKnown || lobby;
     qs('#game-options-section').hidden = !lobby;
     qs('#deck-management').hidden = !lobby;
     qs('#game-options-readonly-note').hidden = isHost();

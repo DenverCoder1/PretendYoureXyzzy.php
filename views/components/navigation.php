@@ -40,16 +40,19 @@ $locales = [
           <div class="navbar-actions d-flex flex-wrap align-items-center gap-2 text-light small">
             <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span>
             <span data-connection-label data-i18n="connecting">Connecting…</span>
-            <span data-nickname class="fw-semibold"></span>
+            <span class="badge text-bg-light text-dark d-inline-flex align-items-center gap-2 fw-semibold" data-nickname-badge hidden aria-hidden="true">
+              <?= getIcon('user') ?>
+              <span data-nickname></span>
+            </span>
             <div class="locale-selector">
               <label class="visually-hidden" for="site-locale" data-i18n="languageLabel">Language</label>
+              <button class="btn btn-sm p-1 border-0" type="button" data-logout hidden id="registered-nav" aria-label="Log out" data-i18n-aria="logOut"><?= getIcon('right-from-bracket', '1.25em') ?></button>
               <select class="form-select form-select-sm locale-select" id="site-locale" name="lang" data-locale-select>
                 <?php foreach ($locales as $locale => $label): ?>
                   <option value="<?= $locale ?>" lang="<?= $locale ?>"<?= $locale === ($documentLocale ?? 'en') ? ' selected' : '' ?>><?= $label ?></option>
                 <?php endforeach; ?>
               </select>
             </div>
-            <button class="btn btn-sm btn-outline-light" type="button" data-logout hidden id="registered-nav" data-i18n="logOut">Log out</button>
           </div>
         </div>
       </div>

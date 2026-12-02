@@ -213,6 +213,10 @@ function showRegistration(socket) {
   state.registered = null;
   document.querySelectorAll('[data-requires-registration]').forEach((node) => { node.hidden = true; });
   document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = ''; });
+  document.querySelectorAll('[data-nickname-badge]').forEach((node) => {
+    node.hidden = true;
+    node.setAttribute('aria-hidden', 'true');
+  });
   qs('#registered-nav')?.setAttribute('hidden', '');
   const inline = qs('#registration-panel');
   const modal = qs('#registration-modal');
@@ -222,9 +226,18 @@ function showRegistration(socket) {
 
 function bindRegisteredView(socket) {
   socket.on('registered', (result) => {
+    const nickname = String(result?.nickname ?? '').trim();
+    if (!nickname) {
+      showRegistration(socket);
+      return;
+    }
     state.registered = result;
     saveSession(result);
-    document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = `${result?.sigil ?? ''}${result?.nickname ?? ''}`; });
+    document.querySelectorAll('[data-nickname]').forEach((node) => { node.textContent = `${result?.sigil ?? ''}${nickname}`; });
+    document.querySelectorAll('[data-nickname-badge]').forEach((node) => {
+      node.hidden = false;
+      node.removeAttribute('aria-hidden');
+    });
     document.querySelectorAll('[data-requires-registration]').forEach((node) => { node.hidden = false; });
     qs('#registration-panel')?.setAttribute('hidden', '');
     qs('#registered-nav')?.removeAttribute('hidden');

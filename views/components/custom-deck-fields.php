@@ -28,7 +28,7 @@ $fieldPrefix = htmlspecialchars((string) $customDeckFieldPrefix, ENT_QUOTES, 'UT
     <div class="tab-content">
         <div class="tab-pane fade show active" id="<?= $fieldPrefix ?>-code-panel" role="tabpanel" aria-labelledby="<?= $fieldPrefix ?>-code-tab" data-deck-source="code">
             <label class="form-label" for="<?= $fieldPrefix ?>-crcast-code">
-                <span data-i18n="crcastCode">CRCAST code</span>
+                <span data-i18n="crcastCode">CrCast code</span>
                 (<a href="https://cast.clrtd.com/" target="_blank" rel="noopener noreferrer">cast.clrtd.com</a>)
             </label>
             <input class="form-control" id="<?= $fieldPrefix ?>-crcast-code" name="code" type="text" maxlength="20" pattern="[A-Za-z0-9]{1,20}" placeholder="KWRQ0" autocapitalize="characters" autocorrect="off" spellcheck="false">

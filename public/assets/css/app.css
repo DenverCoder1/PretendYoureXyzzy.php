@@ -159,6 +159,38 @@ body {
   background: rgb(208 226 255 / .14);
 }
 
+[data-nickname-badge][hidden] {
+  display: none !important;
+}
+
+#registered-nav {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: .375rem;
+}
+
+#registered-nav:hover,
+#registered-nav:active {
+  color: #fff;
+  background: rgb(255 255 255 / .14);
+  border: 0;
+}
+
+#registered-nav:focus-visible {
+  color: #fff;
+  box-shadow: 0 0 0 .2rem rgb(255 255 255 / .35);
+}
+
+[hidden],
+.game-header-actions [hidden] {
+  display: none !important;
+}
+
 .navbar-cta {
   display: inline-flex;
   align-items: center;
