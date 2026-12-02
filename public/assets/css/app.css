@@ -167,6 +167,18 @@ body {
   font-weight: 700;
 }
 
+@media (max-width: 991.98px) {
+  .navbar .nav-link {
+    padding-inline: .5rem;
+  }
+
+  .navbar-actions {
+    margin-block-start: .5rem;
+    padding-block-start: .75rem;
+    border-block-start: 1px solid rgb(255 255 255 / .25);
+  }
+}
+
 .navbar-cta-icon {
   inline-size: 1em;
   block-size: 1em;
@@ -176,6 +188,10 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+[dir="rtl"] .icon-directional {
+  transform: scaleX(-1);
 }
 
 .locale-selector {
@@ -784,7 +800,13 @@ button.playing-card:hover:not(:disabled) {
 }
 
 .game-table-actions {
+  text-align: end;
   white-space: nowrap;
+}
+
+.game-table-action-buttons {
+  display: inline-flex;
+  gap: .25rem;
 }
 
 @container games-table (width < 700px) {
@@ -851,7 +873,6 @@ button.playing-card:hover:not(:disabled) {
     grid-column: 1 / -1;
     flex-direction: row;
     align-items: center;
-    gap: .5rem;
     min-block-size: 0;
     padding: .625rem;
     border-block-end: 0;
@@ -868,6 +889,11 @@ button.playing-card:hover:not(:disabled) {
 
   .lobby-game-table tbody td.game-table-actions::before {
     content: none;
+  }
+
+  .game-table-action-buttons {
+    inline-size: 100%;
+    gap: .5rem;
   }
 
   .game-table-actions .btn {
@@ -929,10 +955,6 @@ button.playing-card:hover:not(:disabled) {
 
   .game-side-panel .chat-log {
     max-height: 40dvh;
-  }
-
-  .navbar .nav-link {
-    padding-block: .5rem;
   }
 }
 

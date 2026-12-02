@@ -23,6 +23,18 @@ use Workerman\Connection\TcpConnection;
 
 final class SupportTest extends TestCase
 {
+    public function testIconFormattingUsesCurrentColorAndRequestedSize(): void
+    {
+        require_once dirname(__DIR__) . '/views/components/icons.php';
+
+        $prefix = '<svg aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" stroke-width="0"';
+        $svg = '<svg viewBox="0 0 1 1"><path d="M0 0h1v1H0z"/></svg>';
+
+        self::assertStringStartsWith($prefix . ' height="1em" width="1em"', formatIcon($svg));
+        self::assertStringStartsWith($prefix . ' height="2rem" width="2rem"', formatIcon($svg, '2rem'));
+        self::assertStringContainsString('class="icon-directional"', formatIcon($svg, '1em', true));
+    }
+
     public function testAssetUrlsAreContentVersioned(): void
     {
         $root = sys_get_temp_dir() . '/pyx-assets-' . bin2hex(random_bytes(6));

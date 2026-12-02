@@ -36,7 +36,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     </section>
     <div id="admin-content" hidden>
       <section class="mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h4 mb-1" data-i18n="serverStats">Server stats</h2><p class="text-body-secondary mb-0" data-i18n="liveActivity">Live process and multiplayer activity.</p></div><form id="stats-refresh"><button class="btn btn-outline-primary" type="submit" data-realtime-control data-i18n="refresh">Refresh</button></form></div>
+        <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h4 mb-1" data-i18n="serverStats">Server stats</h2><p class="text-body-secondary mb-0" data-i18n="liveActivity">Live process and multiplayer activity.</p></div><form id="stats-refresh"><button class="btn btn-outline-primary d-inline-flex align-items-center gap-2" type="submit" data-realtime-control><?= getIcon('arrows-rotate') ?><span data-i18n="refresh">Refresh</span></button></form></div>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3" aria-label="Server statistics" data-i18n-aria="serverStatistics">
           <div class="col"><div class="app-panel p-4"><div class="text-body-secondary" data-i18n="users">Users</div><strong class="display-6" data-stat="users">0</strong></div></div>
           <div class="col"><div class="app-panel p-4"><div class="text-body-secondary" data-i18n="games">Games</div><strong class="display-6" data-stat="games">0</strong></div></div>

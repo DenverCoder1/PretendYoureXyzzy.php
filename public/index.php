@@ -31,8 +31,8 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <p class="text-body-secondary mb-0" id="game-count">0 games available</p>
         </div>
         <div class="d-flex gap-2">
-          <button class="btn btn-outline-secondary" type="button" id="refresh-games" data-i18n="refresh">Refresh</button>
-          <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#create-game-modal" data-realtime-control data-i18n="createGame">Create game</button>
+          <button class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" type="button" id="refresh-games"><?= getIcon('arrows-rotate') ?><span data-i18n="refresh">Refresh</span></button>
+          <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#create-game-modal" data-realtime-control><?= getIcon('circle-plus') ?><span data-i18n="createGame">Create game</span></button>
         </div>
       </div>
       <div id="lobby-alert"></div>
@@ -60,7 +60,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
               <label class="visually-hidden" for="global-message" data-i18n="message">Message</label>
               <div class="input-group">
                 <input class="form-control" id="global-message" name="message" maxlength="200" required autocomplete="off" placeholder="Message…" data-i18n-placeholder="message">
-                <button class="btn btn-primary" type="submit" data-i18n="send">Send</button>
+                <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><?= getIcon('paper-plane') ?><span data-i18n="send">Send</span></button>
               </div>
               <?php require dirname(__DIR__) . '/views/components/chat-reactions.php'; ?>
             </form>
@@ -110,7 +110,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
             </details>
           </div>
         </div>
-        <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button><button class="btn btn-primary" type="submit" form="create-game-form" data-realtime-control data-i18n="createGame">Create game</button></div>
+        <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button><button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit" form="create-game-form" data-realtime-control><?= getIcon('circle-plus') ?><span data-i18n="createGame">Create game</span></button></div>
       </div>
     </div>
   </div>
@@ -119,7 +119,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
     <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content">
       <div class="modal-header"><h2 class="modal-title fs-5" id="users-title" data-i18n="connectedUsers">Connected users</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close" data-i18n-aria="close"></button></div>
       <div class="modal-body"><ul class="list-group list-group-flush" id="users-list"></ul></div>
-      <div class="modal-footer"><button class="btn btn-outline-secondary" id="refresh-users" type="button" data-i18n="refresh">Refresh</button></div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" id="refresh-users" type="button"><?= getIcon('arrows-rotate') ?><span data-i18n="refresh">Refresh</span></button></div>
     </div></div>
   </div>
 

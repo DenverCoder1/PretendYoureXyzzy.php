@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/icons.php';
+
 $activePage = (string) ($page['active'] ?? $page['name'] ?? '');
 $links = [
     'lobby' => ['href' => '/', 'i18n' => 'lobby', 'label' => 'Lobby'],
@@ -31,13 +33,11 @@ $locales = [
             <li class="nav-item" data-cta-container hidden>
               <a class="btn btn-sm btn-outline-light navbar-cta" target="_blank" data-cta>
                 <span data-cta-text></span>
-                <svg class="navbar-cta-icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M9 2h5v5M14 2 7 9M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>
-                </svg>
+                <?= getIcon("arrow-up-right-from-square") ?>
               </a>
             </li>
           </ul>
-          <div class="d-flex flex-wrap align-items-center gap-2 text-light small">
+          <div class="navbar-actions d-flex flex-wrap align-items-center gap-2 text-light small">
             <span class="connection-indicator" data-connection-indicator aria-hidden="true"></span>
             <span data-connection-label data-i18n="connecting">Connecting…</span>
             <span data-nickname class="fw-semibold"></span>

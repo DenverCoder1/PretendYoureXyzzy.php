@@ -177,12 +177,14 @@ export async function initLobby({ socket }) {
             attributes
           }));
         }
-        const actions = element('td', { className: 'text-end text-nowrap game-table-actions', attributes: { 'data-label': t('actions') } });
-        const join = element('button', { className: 'btn btn-sm btn-primary me-1', text: t('join'), attributes: { type: 'button', disabled: !joinable } });
+        const actions = element('td', { className: 'text-nowrap game-table-actions', attributes: { 'data-label': t('actions') } });
+        const actionButtons = element('div', { className: 'game-table-action-buttons' });
+        const join = element('button', { className: 'btn btn-sm btn-primary', text: t('join'), attributes: { type: 'button', disabled: !joinable } });
         join.addEventListener('click', () => joinGame(Number(game.gameId ?? game.gid), '', false));
         const spectate = element('button', { className: 'btn btn-sm btn-outline-secondary', text: t('watch'), attributes: { type: 'button' } });
         spectate.addEventListener('click', () => joinGame(Number(game.gameId ?? game.gid), '', true));
-        actions.append(join, spectate);
+        actionButtons.append(join, spectate);
+        actions.append(actionButtons);
         row.append(actions);
         gamesBody.append(row);
       }

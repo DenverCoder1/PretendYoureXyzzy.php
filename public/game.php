@@ -97,7 +97,7 @@ require dirname(__DIR__) . '/views/components/navigation.php';
           <div class="chat-log" id="game-chat-log" role="log" aria-live="polite"></div>
           <form class="p-3 border-top" id="game-chat-form">
             <label class="visually-hidden" for="game-message" data-i18n="message">Message</label>
-            <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary" type="submit" data-i18n="send">Send</button></div>
+            <div class="input-group"><input class="form-control" id="game-message" name="message" maxlength="200" required autocomplete="off"><button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><?= getIcon('paper-plane') ?><span data-i18n="send">Send</span></button></div>
             <?php require dirname(__DIR__) . '/views/components/chat-reactions.php'; ?>
           </form>
         </section>
