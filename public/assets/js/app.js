@@ -1,5 +1,12 @@
 import { SocketClient } from "pyx/socket";
-import { errorMessage, qs, setBusy, showAlert, showToast } from "pyx/ui";
+import {
+  errorMessage,
+  presetDeckCode,
+  qs,
+  setBusy,
+  showAlert,
+  showToast,
+} from "pyx/ui";
 import { initLobby } from "pyx/lobby";
 import { initGame } from "pyx/game";
 import { initPages } from "pyx/pages";
@@ -172,6 +179,11 @@ function applyConfig() {
   )) {
     const select = container.querySelector("[data-preset-deck-select]");
     if (!select) continue;
+    const unavailableUrls = new Set(
+      [...select.options]
+        .filter((option) => option.value && option.hidden)
+        .map((option) => option.value),
+    );
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = t("selectPresetCardSet");
@@ -180,9 +192,14 @@ function applyConfig() {
       const option = document.createElement("option");
       option.value = preset.url;
       option.textContent = preset.name;
+      option.dataset.presetCode = presetDeckCode(preset.url);
+      option.hidden = unavailableUrls.has(preset.url);
+      option.disabled = option.hidden;
       select.append(option);
     }
-    container.hidden = presetDecks.length === 0;
+    container.hidden = presetDecks.every((preset) =>
+      unavailableUrls.has(preset.url),
+    );
   }
   const limits = state.config.limits ?? {};
   for (const [field, values] of Object.entries(limits)) {
@@ -388,10 +405,12 @@ function initSettingHints() {
   initialise();
   window.addEventListener("localechange", () => {
     const translatedTitles = new Map();
-    document.querySelectorAll("[data-bs-toggle='tooltip']").forEach((trigger) => {
-      translatedTitles.set(trigger, trigger.getAttribute("title"));
-      window.bootstrap.Tooltip.getInstance(trigger)?.dispose();
-    });
+    document
+      .querySelectorAll("[data-bs-toggle='tooltip']")
+      .forEach((trigger) => {
+        translatedTitles.set(trigger, trigger.getAttribute("title"));
+        window.bootstrap.Tooltip.getInstance(trigger)?.dispose();
+      });
     for (const [trigger, title] of translatedTitles) {
       if (title !== null) trigger.setAttribute("title", title);
     }

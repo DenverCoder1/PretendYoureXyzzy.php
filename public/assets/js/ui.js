@@ -147,6 +147,54 @@ export function showAlert(container, message, type = "danger") {
   container.append(alert);
 }
 
+export function presetDeckCode(url) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return "";
+  }
+  if (parsed.protocol !== "https:" || parsed.search || parsed.hash) return "";
+  const path =
+    parsed.hostname === "api.crcast.cc"
+      ? parsed.pathname.match(
+          /^\/v1\/cc\/decks\/([A-Za-z0-9]{1,20})(?:\/cards)?\/?$/,
+        )
+      : parsed.hostname === "decks.rereadgames.com"
+        ? parsed.pathname.match(/^\/api\/decks\/([A-Za-z0-9]{1,20})\/?$/)
+        : null;
+  return path?.[1].toLocaleUpperCase() ?? "";
+}
+
+export function syncPresetDeckOptions(root, selectedDecks) {
+  const codes = new Set();
+  const urls = new Set();
+  for (const deck of selectedDecks ?? []) {
+    if (deck?.code != null)
+      codes.add(String(deck.code).trim().toLocaleUpperCase());
+    if (typeof deck?.sourceUrl === "string") urls.add(deck.sourceUrl);
+  }
+  const containers = root?.matches?.('[data-feature="preset-decks"]')
+    ? [root]
+    : [...(root?.querySelectorAll?.('[data-feature="preset-decks"]') ?? [])];
+  for (const container of containers) {
+    const select = container.querySelector("[data-preset-deck-select]");
+    if (!select) continue;
+    let available = 0;
+    for (const option of select.options) {
+      if (!option.value) continue;
+      const code = option.dataset.presetCode ?? "";
+      const selected =
+        urls.has(option.value) || (code !== "" && codes.has(code));
+      option.hidden = selected;
+      option.disabled = selected;
+      if (!selected) available++;
+    }
+    if (select.selectedOptions[0]?.hidden) select.value = "";
+    container.hidden = available === 0;
+  }
+}
+
 export function bindPresetDeck(form, alert) {
   const button = form?.querySelector("[data-preset-deck-load]");
   const select = form?.querySelector("[data-preset-deck-select]");

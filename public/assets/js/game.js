@@ -10,6 +10,7 @@ import {
   setBusy,
   showAlert,
   showToast,
+  syncPresetDeckOptions,
 } from "pyx/ui";
 import { localizedUrl, t } from "pyx/i18n";
 import { savedSession } from "pyx/session";
@@ -578,6 +579,7 @@ export async function initGame({ socket, state: appState }) {
   function renderDecks() {
     deckList.replaceChildren();
     const names = info.cardSets ?? info.ccs ?? [];
+    syncPresetDeckOptions(qs("#add-custom-deck-form"), names);
     renderCoreDeckOptions(names);
     if (!names.length) {
       deckList.append(

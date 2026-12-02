@@ -9,6 +9,7 @@ import {
   setBusy,
   showAlert,
   showToast,
+  syncPresetDeckOptions,
 } from "pyx/ui";
 import { localizedUrl, t } from "pyx/i18n";
 
@@ -64,8 +65,16 @@ export async function initLobby({ socket }) {
     logId: "#global-chat-log",
   });
 
+  function selectedDecks() {
+    return [
+      ...decks.filter((deck) => selectedBuiltInDecks.has(deck.id)),
+      ...customDecks.filter((deck) => deck.selected),
+    ];
+  }
+
   function renderDecks(filter = "") {
     if (!deckList) return;
+    syncPresetDeckOptions(createForm, selectedDecks());
     deckList.replaceChildren();
     const query = filter.trim().toLocaleLowerCase();
     const filtered = [
@@ -130,6 +139,7 @@ export async function initLobby({ socket }) {
         } else {
           selectedBuiltInDecks.delete(deck.id);
         }
+        syncPresetDeckOptions(createForm, selectedDecks());
       });
       label.append(input, content);
       deckList.append(label);
@@ -377,11 +387,13 @@ export async function initLobby({ socket }) {
       );
       if (existing) {
         existing.selected = true;
+        if (payload.url) existing.sourceUrl = payload.url;
       } else {
         customDecks.push({
           ...body.deckInfo,
           token: body.deckToken,
           selected: true,
+          sourceUrl: payload.url,
         });
       }
       if (deckSearch) deckSearch.value = "";
