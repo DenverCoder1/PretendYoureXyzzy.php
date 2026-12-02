@@ -371,7 +371,36 @@ function bindSessionRecovery() {
   );
 }
 
+function initSettingHints() {
+  if (!window.bootstrap?.Tooltip) return;
+  const initialise = () => {
+    document
+      .querySelectorAll("[data-bs-toggle='tooltip']")
+      .forEach((trigger) => {
+        window.bootstrap.Tooltip.getOrCreateInstance(trigger, {
+          trigger: "hover focus",
+          placement: "top",
+          container: "body",
+          customClass: "setting-tooltip",
+        });
+      });
+  };
+  initialise();
+  window.addEventListener("localechange", () => {
+    const translatedTitles = new Map();
+    document.querySelectorAll("[data-bs-toggle='tooltip']").forEach((trigger) => {
+      translatedTitles.set(trigger, trigger.getAttribute("title"));
+      window.bootstrap.Tooltip.getInstance(trigger)?.dispose();
+    });
+    for (const [trigger, title] of translatedTitles) {
+      if (title !== null) trigger.setAttribute("title", title);
+    }
+    initialise();
+  });
+}
+
 async function boot() {
+  initSettingHints();
   const rootError = qs("#app-error");
   try {
     await initialiseSession();

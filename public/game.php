@@ -57,15 +57,24 @@ require dirname(__DIR__) . "/views/components/navigation.php";
             <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-score-goal"><?= getIcon(
                 "trophy",
             ) ?><span data-i18n="scoreGoal">Score goal</span></label><input class="form-control" id="edit-score-goal" name="scoreGoal" type="number" min="1" max="69" required></div>
-            <div class="col-sm-4" data-feature="blank-cards"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-blanks"><?= getIcon(
-                "pen-field",
-            ) ?><span data-i18n="blankCards">Blank cards</span></label><input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-timer"><?= getIcon(
-                "clock",
-            ) ?><span data-i18n="timerMultiplier">Timer multiplier</span></label><select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select></div>
-            <div class="col-sm-4"><label class="form-label d-inline-flex align-items-center gap-2" for="edit-password"><?= getIcon(
-                "lock",
-            ) ?><span data-i18n="password">Password</span></label><input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password"></div>
+            <div class="col-sm-4" data-feature="blank-cards">
+              <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="edit-blanks"><?= getIcon(
+                  "pen-field",
+              ) ?><span data-i18n="blankCards">Blank cards</span></label><button class="setting-hint" type="button" aria-label="About blank cards" data-i18n-aria="blankCardsHintLabel" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="blankCardsHint" title="Let players submit custom written answers.">?</button></div>
+              <input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required>
+            </div>
+            <div class="col-sm-4">
+              <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="edit-timer"><?= getIcon(
+                  "clock",
+              ) ?><span data-i18n="timerMultiplier">Timer multiplier</span></label><button class="setting-hint" type="button" aria-label="About timer multiplier" data-i18n-aria="timerMultiplierHintLabel" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="timerMultiplierHint" title="1x means 60 seconds per round.">?</button></div>
+              <select class="form-select" id="edit-timer" name="timerMultiplier"><option>0.25x</option><option>0.5x</option><option>0.75x</option><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>4x</option><option>5x</option><option>10x</option><option data-i18n="unlimited">Unlimited</option></select>
+            </div>
+            <div class="col-sm-4">
+              <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="edit-password"><?= getIcon(
+                  "lock",
+              ) ?><span data-i18n="password">Password</span></label><button class="setting-hint" type="button" aria-label="About game password" data-i18n-aria="passwordHintLabel" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="passwordHint" title="Leave blank to let anyone join.">?</button></div>
+              <input class="form-control" id="edit-password" name="password" type="password" autocomplete="new-password">
+            </div>
             <div class="col-12">
               <div class="form-check form-switch">
                 <input class="form-check-input" id="edit-allow-mid-game-join" name="allowMidGameJoin" type="checkbox">

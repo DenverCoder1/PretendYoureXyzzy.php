@@ -136,6 +136,42 @@ body {
   box-shadow: 0 0 0 0.2rem rgb(39 70 119 / 0.2);
 }
 
+.setting-hint {
+  display: inline-grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 1.25rem;
+  place-items: center;
+  padding: 0;
+  color: #65748b;
+  background: rgb(101 116 139 / 0.1);
+  border: 1px solid rgb(101 116 139 / 0.35);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.setting-hint:hover,
+.setting-hint:focus-visible {
+  color: var(--pyx-blue);
+  background: rgb(39 70 119 / 0.12);
+  border-color: rgb(39 70 119 / 0.5);
+}
+
+.setting-hint:focus-visible {
+  outline: 0.2rem solid rgb(39 70 119 / 0.25);
+  outline-offset: 0.15rem;
+}
+
+.tooltip.setting-tooltip {
+  --bs-tooltip-bg: var(--pyx-navy);
+  --bs-tooltip-opacity: 1;
+  max-width: 16rem;
+  font-size: 0.82rem;
+}
+
 .navbar.bg-dark {
   background-color: var(--pyx-navy) !important;
   border-color: var(--pyx-blue) !important;
