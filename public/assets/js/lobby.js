@@ -59,6 +59,7 @@ export async function initLobby({ socket }) {
   const deckSearch = qs("#deck-search");
   const deckList = qs("#deck-selector");
   const createForm = qs("#create-game-form");
+  const customDeckForm = qs("#custom-deck-form");
 
   createChat(socket, {
     formId: "#global-chat-form",
@@ -74,7 +75,7 @@ export async function initLobby({ socket }) {
 
   function renderDecks(filter = "") {
     if (!deckList) return;
-    syncPresetDeckOptions(createForm, selectedDecks());
+    syncPresetDeckOptions(customDeckForm, selectedDecks());
     deckList.replaceChildren();
     const query = filter.trim().toLocaleLowerCase();
     const filtered = [
@@ -139,7 +140,7 @@ export async function initLobby({ socket }) {
         } else {
           selectedBuiltInDecks.delete(deck.id);
         }
-        syncPresetDeckOptions(createForm, selectedDecks());
+        syncPresetDeckOptions(customDeckForm, selectedDecks());
       });
       label.append(input, content);
       deckList.append(label);
