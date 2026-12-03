@@ -9,3 +9,5 @@
 !storage/**/.gitkeep
 /.phpunit.cache/
 /public/assets/branding/
+
+/decks/

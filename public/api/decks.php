@@ -61,10 +61,12 @@ $source =
         ? "url:" . $body["url"]
         : (isset($body["json"]) && is_string($body["json"])
             ? "json:" . hash("sha256", $body["json"])
-            : (isset($body["code"]) && is_string($body["code"])
-                ? ($codeSource === "manydecks" ? "manydecks:" : "crcast:") .
-                    strtoupper($body["code"])
-                : ""));
+            : (isset($body["preset"]) && is_string($body["preset"])
+                ? "preset:" . $body["preset"]
+                : (isset($body["code"]) && is_string($body["code"])
+                    ? ($codeSource === "manydecks" ? "manydecks:" : "crcast:") .
+                        strtoupper($body["code"])
+                    : "")));
 $cachePath =
     $source === ""
         ? ""
@@ -105,11 +107,16 @@ try {
             ? DeckLoader::fetch($body["url"], $config)
             : (isset($body["json"]) && is_string($body["json"])
                 ? DeckLoader::normalize($body["json"])
-                : (isset($body["code"]) && is_string($body["code"])
-                    ? ($codeSource === "manydecks"
-                        ? DeckLoader::fetchManyDecks($body["code"], $config)
-                        : DeckLoader::fetchCrcast($body["code"], $config))
-                    : throw new InvalidArgumentException()));
+                : (isset($body["preset"]) && is_string($body["preset"])
+                    ? DeckLoader::loadLocalPreset(
+                        dirname(__DIR__, 2),
+                        $body["preset"],
+                    )
+                    : (isset($body["code"]) && is_string($body["code"])
+                        ? ($codeSource === "manydecks"
+                            ? DeckLoader::fetchManyDecks($body["code"], $config)
+                            : DeckLoader::fetchCrcast($body["code"], $config))
+                        : throw new InvalidArgumentException())));
     if (
         strlen(json_encode($normalized, JSON_UNESCAPED_UNICODE) ?: "") >
         $config->int("MAX_DECK_BYTES", 1048576)

@@ -169,10 +169,20 @@ function applyConfig() {
       control.disabled = hidden;
   }
   const presetDecks = Array.isArray(state.config.presetDecks)
-    ? state.config.presetDecks.filter(
-        (preset) =>
-          typeof preset?.name === "string" && typeof preset?.url === "string",
-      )
+    ? state.config.presetDecks
+        .filter(
+          (preset) =>
+            typeof preset?.name === "string" &&
+            (typeof preset?.url === "string" ||
+              typeof preset?.file === "string"),
+        )
+        .slice()
+        .sort((left, right) =>
+          left.name.localeCompare(right.name, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          }),
+        )
     : [];
   for (const container of document.querySelectorAll(
     '[data-feature="preset-decks"]',
@@ -189,16 +199,19 @@ function applyConfig() {
     placeholder.textContent = t("selectPresetCardSet");
     select.replaceChildren(placeholder);
     for (const preset of presetDecks) {
+      const identifier = preset.url ?? preset.file;
       const option = document.createElement("option");
-      option.value = preset.url;
+      option.value = identifier;
       option.textContent = preset.name;
-      option.dataset.presetCode = presetDeckCode(preset.url);
-      option.hidden = unavailableUrls.has(preset.url);
+      option.dataset.presetCode =
+        preset.code ?? (preset.url ? presetDeckCode(preset.url) : "");
+      if (preset.file) option.dataset.presetFile = preset.file;
+      option.hidden = unavailableUrls.has(identifier);
       option.disabled = option.hidden;
       select.append(option);
     }
     container.hidden = presetDecks.every((preset) =>
-      unavailableUrls.has(preset.url),
+      unavailableUrls.has(preset.url ?? preset.file),
     );
   }
   const limits = state.config.limits ?? {};

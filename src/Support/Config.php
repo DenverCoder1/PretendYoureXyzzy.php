@@ -8,7 +8,10 @@ use Dotenv\Dotenv;
 final class Config
 {
     /** @param array<string,string> $values */
-    private function __construct(private readonly array $values) {}
+    private function __construct(
+        private readonly array $values,
+        private readonly string $root,
+    ) {}
 
     public static function load(string $root, bool $requireSecrets = true): self
     {
@@ -21,7 +24,7 @@ final class Config
                 $values[$key] = $value;
             }
         }
-        $config = new self($values);
+        $config = new self($values, $root);
         if ($requireSecrets && strlen($config->string("APP_SECRET")) < 32) {
             throw new \RuntimeException(
                 "APP_SECRET must contain at least 32 characters.",
@@ -135,14 +138,10 @@ final class Config
         return $mode;
     }
 
-    /** @return list<array{name:string,url:string}> */
+    /** @return list<array{name:string,url:string}|array{name:string,file:string,code:string}> */
     private function presetDecks(): array
     {
         $raw = trim($this->string("PRESET_DECK_URLS"));
-        if ($raw === "") {
-            return [];
-        }
-
         $presets = [];
         foreach (explode(";", $raw) as $entry) {
             if (trim($entry) === "") {
@@ -169,7 +168,7 @@ final class Config
             }
             $presets[] = ["name" => $name, "url" => $url];
         }
-        return $presets;
+        return [...$presets, ...DeckLoader::localPresets($this->root)];
     }
 
     /** @return array<string,mixed> */

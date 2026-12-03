@@ -690,7 +690,7 @@ final class GameServer
             $cardId = $id * 1000000 - 1;
             foreach ($data["calls"] as $call) {
                 $segments = $call["text"];
-                $pick = count($segments) - 1;
+                $pick = (int) ($call["pick"] ?? count($segments) - 1);
                 $black[] = new BlackCard(
                     $cardId--,
                     \Pyx\Support\DeckLoader::callText($segments),

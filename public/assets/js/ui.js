@@ -205,6 +205,13 @@ export function bindPresetDeck(form, alert) {
       showAlert(alert, t("selectPresetRequired"), "warning");
       return;
     }
+    const file = select.selectedOptions[0]?.dataset.presetFile;
+    if (file) {
+      form.dataset.pendingPreset = file;
+      form.requestSubmit();
+      delete form.dataset.pendingPreset;
+      return;
+    }
     form.querySelector('[data-deck-source-tab="url"]')?.click();
     form.elements.url.value = select.value;
     if (form.elements.json) form.elements.json.value = "";
@@ -213,6 +220,8 @@ export function bindPresetDeck(form, alert) {
 }
 
 export function customDeckPayload(form) {
+  if (form?.dataset.pendingPreset)
+    return { preset: form.dataset.pendingPreset };
   const activePanel = form?.querySelector(".tab-pane.active[data-deck-source]");
   if (!activePanel) return null;
   const source = activePanel.dataset.deckSource;

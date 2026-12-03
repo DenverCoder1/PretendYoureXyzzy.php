@@ -95,6 +95,27 @@ final class SupportTest extends TestCase
         );
     }
 
+    public function testNormalizeKeepsPickForStaticBlackCards(): void
+    {
+        $deck = DeckLoader::normalize(
+            json_encode(
+                [
+                    "name" => "Static",
+                    "code" => "STATIC",
+                    "calls" => [["text" => ["A question with no blank"]]],
+                    "responses" => [],
+                ],
+                JSON_THROW_ON_ERROR,
+            ),
+        );
+
+        self::assertSame(1, $deck["calls"][0]["pick"]);
+        self::assertSame(
+            "A question with no blank",
+            DeckLoader::callText($deck["calls"][0]["text"]),
+        );
+    }
+
     public function testCrcastMetadataAndCardsAreNormalizedTogether(): void
     {
         $deck = DeckLoader::normalizeCrcast(
@@ -329,7 +350,10 @@ final class SupportTest extends TestCase
 
     public function testNormalizeAcceptsMultilingualCodesUpToTwentyCharacters(): void
     {
-        foreach (["Café — Amis", "我的卡组", "हिन्दी कार्ड!", "KWRQ0"] as $code) {
+        foreach (
+            ["Café — Amis", "我的卡组", "हिन्दी कार्ड!", "KWRQ0", ".", "❄️"]
+            as $code
+        ) {
             $deck = DeckLoader::normalize(
                 json_encode(
                     [
@@ -344,6 +368,23 @@ final class SupportTest extends TestCase
 
             self::assertSame($code, $deck["code"]);
         }
+    }
+
+    public function testNormalizeAcceptsLegacyWatermarks(): void
+    {
+        $deck = DeckLoader::normalize(
+            json_encode(
+                [
+                    "name" => "Period Pack",
+                    "watermark" => ".",
+                    "calls" => [],
+                    "responses" => [],
+                ],
+                JSON_THROW_ON_ERROR,
+            ),
+        );
+
+        self::assertSame(".", $deck["code"]);
     }
 
     #[DataProvider("invalidCodes")]
@@ -401,9 +442,57 @@ final class SupportTest extends TestCase
                         "url" => "https://example.com/he.json",
                     ],
                 ],
-                $config->public()["presetDecks"],
+                array_slice($config->public()["presetDecks"], 0, 2),
             );
         } finally {
+            if ($hadValue) {
+                $_ENV[$key] = $previousValue;
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
+    }
+
+    public function testLocalPresetDecksUseEmbeddedNamesAndLoadOnDemand(): void
+    {
+        $key = "PRESET_DECK_URLS";
+        $hadValue = array_key_exists($key, $_ENV);
+        $previousValue = $_ENV[$key] ?? null;
+        $_ENV[$key] = "";
+        $root = sys_get_temp_dir() . "/pyx-presets-" . bin2hex(random_bytes(6));
+        self::assertTrue(mkdir($root . "/decks", 0777, true));
+        $deck = json_encode(
+            [
+                "name" => "A Local Deck",
+                "watermark" => "❄️2012",
+                "calls" => [["text" => ["Prompt", "."]]],
+                "responses" => [["text" => ["Answer"]]],
+            ],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+        );
+        file_put_contents($root . "/decks/holiday.json", $deck);
+
+        try {
+            self::assertSame(
+                [
+                    [
+                        "name" => "A Local Deck",
+                        "file" => "holiday.json",
+                        "code" => "❄️2012",
+                    ],
+                ],
+                Config::load($root, false)->public()["presetDecks"],
+            );
+            self::assertSame(
+                "A Local Deck",
+                DeckLoader::loadLocalPreset($root, "holiday.json")["name"],
+            );
+            $this->expectException(\InvalidArgumentException::class);
+            DeckLoader::loadLocalPreset($root, "../.env.local");
+        } finally {
+            unlink($root . "/decks/holiday.json");
+            rmdir($root . "/decks");
+            rmdir($root);
             if ($hadValue) {
                 $_ENV[$key] = $previousValue;
             } else {

@@ -13,7 +13,7 @@ This is effectively a PHP port of all features of ajanata's [Pretend You're Xyzz
 - Support for CrCast and ManyDecks custom deck lookups
 - Support for adding decks with custom JSON payloads
 - Core decks can be imported into the database using the provided import script
-- Preset decks URLs can be configured in the environment to be fetched when requested
+- Preset decks can be configured as URLs in the environment or placed as JSON files in `decks/` and are fetched when requested
 - Option to allow players to join during the game
 - Clear instructions for players at all stages of the game
 - Added internationalization support for multiple languages

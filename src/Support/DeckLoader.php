@@ -47,18 +47,13 @@ final class DeckLoader
         $input = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         if (
             !is_array($input) ||
-            !isset(
-                $input["name"],
-                $input["code"],
-                $input["calls"],
-                $input["responses"],
-            )
+            !isset($input["name"], $input["calls"], $input["responses"])
         ) {
             throw new \InvalidArgumentException("Invalid deck shape.");
         }
         $name = trim((string) $input["name"]);
         $description = (string) ($input["description"] ?? "");
-        $code = $input["code"];
+        $code = $input["code"] ?? ($input["watermark"] ?? null);
         if (
             $name === "" ||
             !is_string($code) ||
@@ -75,7 +70,7 @@ final class DeckLoader
             if (!is_array($parts) || !array_is_list($parts)) {
                 continue;
             }
-            if (count($parts) < 2 || count($parts) > 4) {
+            if (count($parts) < 1 || count($parts) > 4) {
                 throw new \InvalidArgumentException(
                     "Black cards must have a PICK of 1, 2, or 3.",
                 );
@@ -89,7 +84,10 @@ final class DeckLoader
                 }
                 $safe[] = self::formatBlanks($part);
             }
-            $calls[] = ["text" => $safe];
+            $calls[] =
+                count($safe) === 1
+                    ? ["text" => $safe, "pick" => 1]
+                    : ["text" => $safe];
         }
         $responses = [];
         foreach ($input["responses"] as $response) {
@@ -111,6 +109,86 @@ final class DeckLoader
             "calls" => $calls,
             "responses" => $responses,
         ];
+    }
+
+    /**
+     * @return list<array{name:string,file:string,code:string}>
+     */
+    public static function localPresets(string $root): array
+    {
+        $directory = $root . "/decks";
+        if (!is_dir($directory)) {
+            return [];
+        }
+        $paths = glob($directory . "/*.json");
+        if ($paths === false) {
+            throw new \RuntimeException("Unable to scan local preset decks.");
+        }
+        usort(
+            $paths,
+            static fn(string $left, string $right): int => strnatcasecmp(
+                basename($left),
+                basename($right),
+            ),
+        );
+
+        $presets = [];
+        foreach ($paths as $path) {
+            if (!is_file($path)) {
+                continue;
+            }
+            $input = json_decode(
+                (string) file_get_contents($path),
+                true,
+                512,
+                JSON_THROW_ON_ERROR,
+            );
+            $name = is_array($input)
+                ? trim((string) ($input["name"] ?? ""))
+                : "";
+            $code = is_array($input)
+                ? $input["code"] ?? ($input["watermark"] ?? null)
+                : null;
+            if ($name === "" || !is_string($code) || !Code::isValid($code)) {
+                throw new \RuntimeException(
+                    "Invalid metadata in local preset deck " .
+                        basename($path) .
+                        ".",
+                );
+            }
+            $presets[] = [
+                "name" => self::cleanText($name),
+                "file" => basename($path),
+                "code" => $code,
+            ];
+        }
+        return $presets;
+    }
+
+    /** @return array<string,mixed> */
+    public static function loadLocalPreset(
+        string $root,
+        string $filename,
+    ): array {
+        $directory = realpath($root . "/decks");
+        if (
+            $directory === false ||
+            $filename === "" ||
+            $filename !== basename($filename) ||
+            str_contains($filename, "\\") ||
+            pathinfo($filename, PATHINFO_EXTENSION) !== "json"
+        ) {
+            throw new \InvalidArgumentException("Invalid local preset deck.");
+        }
+        $path = realpath($directory . DIRECTORY_SEPARATOR . $filename);
+        if (
+            $path === false ||
+            dirname($path) !== $directory ||
+            !is_file($path)
+        ) {
+            throw new \InvalidArgumentException("Local preset deck not found.");
+        }
+        return self::normalize((string) file_get_contents($path));
     }
 
     /** @return array<string,mixed> */
