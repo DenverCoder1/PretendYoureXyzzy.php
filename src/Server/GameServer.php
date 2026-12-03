@@ -713,6 +713,9 @@ final class GameServer
                 $data["code"],
                 $black,
                 $white,
+                false,
+                0,
+                $token,
             );
             $this->customDecks[$token] = [
                 "expires" => (int) filemtime($path),

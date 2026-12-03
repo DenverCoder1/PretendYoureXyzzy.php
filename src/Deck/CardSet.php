@@ -17,6 +17,7 @@ final readonly class CardSet
         public array $whiteCards,
         public bool $isBaseDeck = false,
         public int $weight = 0,
+        public ?string $deckToken = null,
     ) {
         if ($name === "") {
             throw new InvalidArgumentException("A card set name is required.");
@@ -42,10 +43,10 @@ final readonly class CardSet
         }
     }
 
-    /** @return array{id:int,name:string,description:string,code:string,blackCardsInDeck:int,whiteCardsInDeck:int,isBaseDeck:bool,weight:int} */
+    /** @return array{id:int,name:string,description:string,code:string,blackCardsInDeck:int,whiteCardsInDeck:int,isBaseDeck:bool,weight:int,deckToken?:string} */
     public function toArray(): array
     {
-        return [
+        $result = [
             "id" => $this->id,
             "name" => $this->name,
             "description" => $this->description,
@@ -55,5 +56,9 @@ final readonly class CardSet
             "isBaseDeck" => $this->isBaseDeck,
             "weight" => $this->weight,
         ];
+        if ($this->deckToken !== null) {
+            $result["deckToken"] = $this->deckToken;
+        }
+        return $result;
     }
 }

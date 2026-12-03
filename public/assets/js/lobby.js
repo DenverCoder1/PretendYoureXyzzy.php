@@ -4,6 +4,7 @@ import {
   customDeckPayload,
   element,
   errorMessage,
+  eyeIcon,
   formatNumber,
   qs,
   setBusy,
@@ -111,17 +112,39 @@ export async function initLobby({ socket }) {
         },
       });
       const content = element("span");
-      const heading = element("strong", {
-        className: "d-block",
-        text: deck.name,
+      const heading = element("span", {
+        className: "d-flex align-items-center gap-2",
       });
-      if (deck.custom)
+      const title = element("strong", { text: deck.name });
+      heading.append(title);
+      if (deck.custom) {
         heading.append(
           element("span", {
             className: "badge text-bg-secondary custom-deck-badge",
             text: t("customDeck"),
           }),
         );
+      }
+      const link = element("a", {
+        className:
+          "btn btn-sm border-0 p-1 d-inline-flex align-items-center justify-content-center",
+        attributes: {
+          href: deck.custom
+            ? `/api/deck.php?deckToken=${encodeURIComponent(deck.token)}`
+            : localizedUrl(
+                `/viewcards?cardSetId=${encodeURIComponent(deck.id)}`,
+              ),
+          target: "_blank",
+          rel: "noopener noreferrer",
+          "aria-label": deck.custom
+            ? t("openCustomDeckJson")
+            : t("openCardSet"),
+          title: deck.custom ? t("openCustomDeckJson") : t("openCardSet"),
+        },
+      });
+      link.append(eyeIcon());
+      link.addEventListener("click", (event) => event.stopPropagation());
+      heading.append(link);
       content.append(
         heading,
         element("small", {

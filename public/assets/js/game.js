@@ -4,6 +4,7 @@ import {
   customDeckPayload,
   element,
   errorMessage,
+  eyeIcon,
   getGameId,
   qs,
   renderCard,
@@ -595,8 +596,28 @@ export async function initGame({ socket, state: appState }) {
         className:
           "list-group-item d-flex justify-content-between align-items-center gap-2",
       });
-      item.append(element("span", { text: deck.name ?? String(deck) }));
+      const title = element("span", {
+        className: "d-flex align-items-center gap-2",
+      });
+      title.append(element("span", { text: deck.name ?? String(deck) }));
+      const token = typeof deck?.deckToken === "string" ? deck.deckToken : "";
       const id = deck.id ?? deck;
+      const link = element("a", {
+        className:
+          "btn btn-sm border-0 p-1 d-inline-flex align-items-center justify-content-center",
+        attributes: {
+          href: token
+            ? `/api/deck.php?deckToken=${encodeURIComponent(token)}`
+            : localizedUrl(`/viewcards?cardSetId=${encodeURIComponent(id)}`),
+          target: "_blank",
+          rel: "noopener noreferrer",
+          "aria-label": token ? t("openCustomDeckJson") : t("openCardSet"),
+          title: token ? t("openCustomDeckJson") : t("openCardSet"),
+        },
+      });
+      link.append(eyeIcon());
+      title.append(link);
+      item.append(title);
       if (
         isHost() &&
         (info.S ?? info.state) === "l" &&
