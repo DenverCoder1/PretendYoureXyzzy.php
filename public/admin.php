@@ -17,7 +17,7 @@ $page = [
     "name" => "admin",
     "active" => "admin",
     "titleKey" => "adminTitle",
-    "title" => "Admin · Pretend You're Xyzzy",
+    "title" => "Admin · Pretty Horrible People",
 ];
 require dirname(__DIR__) . "/views/components/head.php";
 require dirname(__DIR__) . "/views/components/navigation.php";

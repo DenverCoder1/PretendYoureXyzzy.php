@@ -5,7 +5,7 @@ $page = [
     "name" => "lobby",
     "active" => "lobby",
     "titleKey" => "lobbyTitle",
-    "title" => "Lobby · Pretend You're Xyzzy",
+    "title" => "Lobby · Pretty Horrible People",
     "registrationModal" => false,
 ];
 require dirname(__DIR__) . "/views/components/head.php";

@@ -14,7 +14,7 @@ $titleKey = htmlspecialchars(
     "UTF-8",
 );
 $title = htmlspecialchars(
-    (string) ($page["title"] ?? "Pretend You're Xyzzy"),
+    (string) ($page["title"] ?? "Pretty Horrible People"),
     ENT_QUOTES,
     "UTF-8",
 );

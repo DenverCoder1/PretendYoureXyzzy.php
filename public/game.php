@@ -4,7 +4,7 @@ declare(strict_types=1);
 $page = [
     "name" => "game",
     "titleKey" => "gamePageTitle",
-    "title" => "Game · Pretend You're Xyzzy",
+    "title" => "Game · Pretty Horrible People",
     "registrationTitleKey" => "registerToContinue",
     "registrationTitle" => "Register to continue",
 ];

@@ -1,4 +1,4 @@
-# Deploying PYX on a DigitalOcean Droplet
+# Deploying Pretty Horrible People on a DigitalOcean Droplet
 
 This guide assumes a new Ubuntu 26.04 LTS server and no existing deployment. Replace these placeholders everywhere; list them here once:
 
@@ -129,7 +129,7 @@ DB_ADMIN_USER=pyx_admin
 DB_ADMIN_PASSWORD=<admin-password>
 ```
 
-Backups run daily with a limited retention and point-in-time recovery. Restoring creates a new cluster: add the Droplet as a trusted source, update `DB_HOST`, install/check the restored cluster's CA, verify both accounts, and restart PYX. Destroying a cluster destroys its backups, so keep periodic external exports:
+Backups run daily with a limited retention and point-in-time recovery. Restoring creates a new cluster: add the Droplet as a trusted source, update `DB_HOST`, install/check the restored cluster's CA, verify both accounts, and restart the game server. Destroying a cluster destroys its backups, so keep periodic external exports:
 
 ```bash
 mysqldump -u pyx_admin -p -h <db-private-host> -P 25060 \
@@ -280,7 +280,7 @@ Static CSS and JavaScript URLs are versioned from their contents. The refreshed
 HTML therefore points browsers and CDNs at the new assets automatically; do not
 purge the CDN or ask players to hard-refresh after an update.
 
-Restarting PYX ends all games and sessions. Never use Workerman's reload command.
+Restarting the game server ends all games and sessions. Never use Workerman's reload command.
 
 ## 16. Rollback
 

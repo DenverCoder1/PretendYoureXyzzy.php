@@ -1,12 +1,12 @@
-# Pretend You're Xyzzy — PHP
+# Pretty Horrible People (PHP)
 
 An in-memory, single-process multiplayer CAH-compatible game server with a native WebSocket protocol, PHP-FPM HTTP endpoints, JavaScript client, and MySQL card storage.
 
-This is effectively a PHP port of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and a native WebSocket protocol for real-time gameplay.
+This is effectively a PHP port of all features of ajanata's [Pretend You're Xyzzy](https://github.com/ajanata/PretendYoureXyzzy) with more modern styling, internationalization support, and enhanced custom deck support, among other improvements.
 
-<img width="1327" height="862" alt="image" src="https://github.com/user-attachments/assets/99275312-f1fe-4ca4-9abf-2d13a21c393b" />
+<img width="1000" alt="image" src="https://github.com/user-attachments/assets/1e7ebaec-83fc-4fcd-a683-d608c6c7a6e3" />
 
-<img width="1373" height="881" alt="image" src="https://github.com/user-attachments/assets/52fa4cbe-9403-42a4-a244-a074bd172653" />
+<img width="1000" alt="image" src="https://github.com/user-attachments/assets/79f0eaf8-aff2-44cb-9702-33a3b971d676" />
 
 ## Notable features
 

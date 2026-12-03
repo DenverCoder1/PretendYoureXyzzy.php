@@ -1,5 +1,5 @@
 [Unit]
-Description=PYX game server
+Description=Pretty Horrible People game server
 After=network-online.target mysql.service
 Wants=network-online.target
 

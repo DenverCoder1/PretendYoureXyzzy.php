@@ -5,7 +5,7 @@ $page = [
     "name" => "cardsets",
     "active" => "cardsets",
     "titleKey" => "cardSetsTitle",
-    "title" => "Card Sets · Pretend You're Xyzzy",
+    "title" => "Card Sets · Pretty Horrible People",
 ];
 require dirname(__DIR__) . "/views/components/head.php";
 require dirname(__DIR__) . "/views/components/navigation.php";
