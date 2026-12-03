@@ -255,10 +255,13 @@ final class Game
             throw new GameException(ErrorCode::NOT_ENOUGH_PLAYERS);
         }
         [$blackCards, $whiteCards] = $this->cardsForSelectedDecks();
+        $requiredWhiteCards =
+            (10 + min($this->options->scoreGoal, 8)) *
+            min($this->options->playerLimit, 10);
         if (
             count($blackCards) < 50 ||
             count($whiteCards) + $this->options->blanksInDeck <
-                20 * $this->options->playerLimit
+                $requiredWhiteCards
         ) {
             throw new GameException(ErrorCode::NOT_ENOUGH_CARDS);
         }

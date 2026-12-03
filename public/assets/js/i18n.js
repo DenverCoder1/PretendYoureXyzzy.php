@@ -277,7 +277,8 @@ const translations = {
     errorMessageTooLong: "Message cannot exceed 200 characters.",
     errorNickInUse: "That nickname is already in use.",
     errorNoCardSpecified: "No card was specified.",
-    errorNotEnoughCards: "The selected card sets do not contain enough cards.",
+    errorNotEnoughCards:
+      "The selected card sets do not contain enough cards. Try adding cards or reducing the score goal or player limit.",
     errorNotEnoughPlayers: "At least three players are required to start.",
     errorNotGameHost: "Only the host can do that.",
     errorNotInThatGame: "You are not in that game.",
@@ -568,7 +569,8 @@ const translations = {
     errorMessageTooLong: "ההודעה אינה יכולה להכיל יותר מ-200 תווים.",
     errorNickInUse: "כינוי זה כבר תפוס.",
     errorNoCardSpecified: "לא צוין קלף.",
-    errorNotEnoughCards: "חבילות הקלפים שנבחרו אינן מכילות מספיק קלפים.",
+    errorNotEnoughCards:
+      "חבילות הקלפים שנבחרו אינן מכילות מספיק קלפים. נסה/י להוסיף קלפים או להפחית את יעד הניקוד או את מספר השחקנים.",
     errorNotEnoughPlayers: "נדרשים לפחות שלושה שחקנים כדי להתחיל.",
     errorNotGameHost: "רק מארח/ת המשחק יכול/ה לעשות זאת.",
     errorNotInThatGame: "אינך נמצא/ת במשחק זה.",

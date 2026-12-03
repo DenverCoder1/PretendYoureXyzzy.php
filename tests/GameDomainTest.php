@@ -260,7 +260,7 @@ final class GameDomainTest extends TestCase
         [$game] = $this->game();
         $game->join("Bob");
         $game->join("Cara");
-        $game->addDeck("Host", $this->deck(whiteCount: 59));
+        $game->addDeck("Host", $this->deck(whiteCount: 32));
 
         try {
             $game->start("Host");
@@ -276,6 +276,30 @@ final class GameDomainTest extends TestCase
             new GameException(ErrorCode::NOT_GAME_HOST),
         );
         $game->addDeck("Bob", $this->deck());
+    }
+
+    public function testWhiteCardRequirementUsesScoreGoalAndPlayerLimit(): void
+    {
+        [$game] = $this->game(scoreGoal: 2, playerLimit: 4);
+        $game->join("Bob");
+        $game->join("Cara");
+        $game->addDeck("Host", $this->deck(whiteCount: 47));
+
+        try {
+            $game->start("Host");
+            self::fail("A deck below the calculated white card requirement was accepted.");
+        } catch (GameException $exception) {
+            self::assertSame(
+                ErrorCode::NOT_ENOUGH_CARDS,
+                $exception->errorCode,
+            );
+        }
+
+        [$game] = $this->game(scoreGoal: 2, playerLimit: 4);
+        $game->join("Bob");
+        $game->join("Cara");
+        $game->addDeck("Host", $this->deck(whiteCount: 48));
+        $game->start("Host");
     }
 
     public function testLeavingJudgeCancelsRoundReturnsCardsAndSelectsRemainingPlayer(): void
