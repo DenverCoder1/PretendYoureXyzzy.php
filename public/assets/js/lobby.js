@@ -4,7 +4,7 @@ import {
   customDeckPayload,
   element,
   errorMessage,
-  eyeIcon,
+  externalLinkIcon,
   formatNumber,
   qs,
   setBusy,
@@ -142,7 +142,7 @@ export async function initLobby({ socket }) {
           title: deck.custom ? t("openCustomDeckJson") : t("openCardSet"),
         },
       });
-      link.append(eyeIcon());
+      link.append(externalLinkIcon());
       link.addEventListener("click", (event) => event.stopPropagation());
       heading.append(link);
       content.append(

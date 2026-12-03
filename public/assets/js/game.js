@@ -5,7 +5,7 @@ import {
   customDeckPayload,
   element,
   errorMessage,
-  eyeIcon,
+  externalLinkIcon,
   getGameId,
   qs,
   renderCard,
@@ -627,7 +627,7 @@ export async function initGame({ socket, state: appState }) {
           title: token ? t("openCustomDeckJson") : t("openCardSet"),
         },
       });
-      link.append(eyeIcon());
+      link.append(externalLinkIcon());
       title.append(link);
       item.append(title);
       if (
