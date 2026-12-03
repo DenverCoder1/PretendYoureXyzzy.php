@@ -61,7 +61,7 @@ require dirname(__DIR__) . "/views/components/navigation.php";
               <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="edit-blanks"><?= getIcon(
                   "pen-field",
               ) ?><span data-i18n="blankCards">Blank cards</span></label><button class="setting-hint" type="button" aria-label="About blank cards" data-i18n-aria="blankCardsHintLabel" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="blankCardsHint" title="Let players submit custom written answers.">?</button></div>
-              <input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="30" required>
+              <input class="form-control" id="edit-blanks" name="blanksInDeck" type="number" min="0" max="500" required>
             </div>
             <div class="col-sm-4">
               <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="edit-timer"><?= getIcon(

@@ -50,6 +50,14 @@ final class GameDomainTest extends TestCase
         GameOptions::fromArray(["playerLimit" => 2]);
     }
 
+    public function testBlankCardLimitIs500(): void
+    {
+        self::assertSame(500, (new GameOptions(blanksInDeck: 500))->blanksInDeck);
+
+        $this->expectException(\InvalidArgumentException::class);
+        new GameOptions(blanksInDeck: 501);
+    }
+
     public function testGameCanRunAPickOneRoundScoreAndReset(): void
     {
         [$game, $events, $timer] = $this->game();

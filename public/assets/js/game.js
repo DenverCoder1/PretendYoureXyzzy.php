@@ -845,6 +845,9 @@ export async function initGame({ socket, state: appState }) {
   });
   optionsForm?.addEventListener("focusout", (event) => {
     const control = event.target;
+    const nextTarget = event.relatedTarget;
+    if (nextTarget instanceof Element && nextTarget.closest(".setting-hint"))
+      return;
     if (
       control.matches('input:not([type="checkbox"])') &&
       dirtyOptions.has(control.name)

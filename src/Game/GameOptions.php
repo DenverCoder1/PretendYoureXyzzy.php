@@ -31,9 +31,9 @@ final readonly class GameOptions
                 "Score goal must be between 1 and 69.",
             );
         }
-        if ($blanksInDeck < 0 || $blanksInDeck > 30) {
+        if ($blanksInDeck < 0 || $blanksInDeck > 500) {
             throw new \InvalidArgumentException(
-                "Blank card count must be between 0 and 30.",
+                "Blank card count must be between 0 and 500.",
             );
         }
         $seen = [];
