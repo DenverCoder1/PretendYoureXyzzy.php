@@ -113,7 +113,15 @@ require dirname(__DIR__) . "/views/components/navigation.php";
                 <div class="d-flex align-items-center gap-2 mb-2"><label class="form-label d-inline-flex align-items-center gap-2 mb-0" for="game-password"><?= getIcon(
                     "lock",
                 ) ?><span data-i18n="password">Password</span></label><button class="setting-hint" type="button" aria-label="About game password" data-i18n-aria="passwordHintLabel" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="passwordHint" title="Leave blank to let anyone join.">?</button></div>
-                <input class="form-control" id="game-password" name="password" type="password" autocomplete="new-password">
+                <div class="input-group">
+                  <input class="form-control" id="game-password" name="password" type="password" autocomplete="new-password" spellcheck="false">
+                  <button class="btn btn-outline-secondary" type="button" data-password-toggle aria-controls="game-password" aria-pressed="false" aria-label="Show password" data-i18n-aria="showPassword">
+                    <span data-password-show><?= getIcon("eye") ?></span>
+                    <span data-password-hide hidden><?= getIcon(
+                        "eye-slash",
+                    ) ?></span>
+                  </button>
+                </div>
               </div>
               <div class="col-12">
                 <div class="form-check form-switch">

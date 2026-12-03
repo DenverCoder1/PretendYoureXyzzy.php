@@ -846,7 +846,10 @@ export async function initGame({ socket, state: appState }) {
   optionsForm?.addEventListener("focusout", (event) => {
     const control = event.target;
     const nextTarget = event.relatedTarget;
-    if (nextTarget instanceof Element && nextTarget.closest(".setting-hint"))
+    if (
+      nextTarget instanceof Element &&
+      nextTarget.closest(".setting-hint, [data-password-toggle]")
+    )
       return;
     if (
       control.matches('input:not([type="checkbox"])') &&

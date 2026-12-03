@@ -401,6 +401,19 @@ function bindSessionRecovery() {
   );
 }
 
+function initPasswordToggles() {
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      button.setAttribute("aria-pressed", String(visible));
+      button.querySelector("[data-password-show]").hidden = visible;
+      button.querySelector("[data-password-hide]").hidden = !visible;
+    });
+  });
+}
+
 function initSettingHints() {
   if (!window.bootstrap?.Tooltip) return;
   const initialise = () => {
@@ -432,6 +445,7 @@ function initSettingHints() {
 }
 
 async function boot() {
+  initPasswordToggles();
   initSettingHints();
   const rootError = qs("#app-error");
   try {
