@@ -81,7 +81,6 @@ require dirname(__DIR__) . "/views/components/navigation.php";
                 <label class="form-check-label" for="edit-allow-mid-game-join" data-i18n="allowMidGameJoin">Allow players to join during the game</label>
               </div>
             </div>
-            <div class="col-12" id="save-options-control"><button class="btn btn-primary" type="submit" data-i18n="saveOptions">Save options</button></div>
           </form>
         </section>
 

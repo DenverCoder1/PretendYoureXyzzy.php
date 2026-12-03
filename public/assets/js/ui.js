@@ -156,11 +156,25 @@ export function showAlert(container, message, type = "danger") {
   container.replaceChildren();
   const alert = element("div", {
     className: `alert alert-${type} py-2 mb-2`,
-    text: message,
     attributes: { role: type === "danger" ? "alert" : "status" },
   });
+  const content = element("span", { text: message });
   const key = translationKey(message);
-  if (key) alert.dataset.i18nDynamic = key;
+  if (key) content.dataset.i18nDynamic = key;
+  alert.append(content);
+  if (type === "success") {
+    alert.classList.add("d-flex", "align-items-center", "gap-2");
+    const close = element("button", {
+      className: "btn-close ms-auto flex-shrink-0",
+      attributes: {
+        type: "button",
+        "aria-label": t("close"),
+        "data-i18n-aria": "close",
+      },
+    });
+    close.addEventListener("click", () => alert.remove());
+    alert.append(close);
+  }
   container.append(alert);
 }
 

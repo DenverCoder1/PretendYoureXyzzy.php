@@ -1,4 +1,5 @@
 import {
+  announce,
   bindPresetDeck,
   createChat,
   customDeckPayload,
@@ -43,6 +44,11 @@ export async function initGame({ socket, state: appState }) {
   let blankQueue = [];
   let blankTexts = {};
   let coreDecks = [];
+  let savedOptions = null;
+  let optionSaves = Promise.resolve();
+  let pendingOptionSaves = 0;
+  let startingGame = false;
+  const dirtyOptions = new Map();
   const deckList = qs("#game-decks");
   const gameShell = qs(".game-shell");
   const gameStage = qs("#game-stage");
@@ -264,7 +270,6 @@ export async function initGame({ socket, state: appState }) {
     qs("#deck-management").hidden = !lobby;
     qs("#game-options-readonly-note").hidden = isHost();
     qs("#game-decks-readonly-note").hidden = isHost();
-    qs("#save-options-control").hidden = !isHost();
     qs("#deck-management-controls").hidden = !isHost();
     const optionsForm = qs("#game-options-form");
     if (isHost()) optionsForm.removeAttribute("aria-describedby");
@@ -558,16 +563,23 @@ export async function initGame({ socket, state: appState }) {
     const form = qs("#game-options-form");
     if (!form) return;
     const options = info.go ?? info.options ?? {};
-    form.elements.playerLimit.value = options.pL ?? options.playerLimit ?? 10;
-    form.elements.spectatorLimit.value =
-      options.vL ?? options.spectatorLimit ?? 10;
-    form.elements.scoreGoal.value = options.sl ?? options.scoreGoal ?? 8;
-    form.elements.blanksInDeck.value = options.bl ?? options.blanksInDeck ?? 0;
-    form.elements.timerMultiplier.value =
-      options.tm ?? options.timerMultiplier ?? "1x";
-    form.elements.password.value = options.pw ?? options.password ?? "";
-    form.elements.allowMidGameJoin.checked =
-      options.aj ?? options.allowMidGameJoin ?? true;
+    const values = {
+      playerLimit: options.pL ?? options.playerLimit ?? 10,
+      spectatorLimit: options.vL ?? options.spectatorLimit ?? 10,
+      scoreGoal: options.sl ?? options.scoreGoal ?? 8,
+      blanksInDeck: options.bl ?? options.blanksInDeck ?? 0,
+      timerMultiplier: options.tm ?? options.timerMultiplier ?? "1x",
+      password: options.pw ?? options.password ?? "",
+      allowMidGameJoin: options.aj ?? options.allowMidGameJoin ?? true,
+    };
+    if (!pendingOptionSaves && !dirtyOptions.size) savedOptions = values;
+    for (const [name, value] of Object.entries(values)) {
+      const control = form.elements[name];
+      if (dirtyOptions.has(name) || control === document.activeElement)
+        continue;
+      if (control.type === "checkbox") control.checked = value;
+      else control.value = value;
+    }
     const readOnly = !isHost();
     // mark all elements as read-only and disabled
     for (const control of form.querySelectorAll("input")) {
@@ -759,11 +771,18 @@ export async function initGame({ socket, state: appState }) {
     }
   });
   qs("#start-game")?.addEventListener("click", async () => {
+    if (startingGame) return;
+    startingGame = true;
     try {
+      while (pendingOptionSaves) await optionSaves;
+      const form = qs("#game-options-form");
+      if (!form.reportValidity() || dirtyOptions.size) return;
       await socket.request("game:start", { gameId });
       await refresh();
     } catch (error) {
       showToast(errorMessage(error), "danger");
+    } finally {
+      startingGame = false;
     }
   });
   qs("#stop-game")?.addEventListener("click", async () => {
@@ -775,29 +794,62 @@ export async function initGame({ socket, state: appState }) {
     }
   });
 
-  qs("#game-options-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!isHost()) return;
-    const form = event.currentTarget;
-    setBusy(form, true);
-    try {
-      const options = {
-        playerLimit: Number(form.elements.playerLimit.value),
-        spectatorLimit: Number(form.elements.spectatorLimit.value),
-        scoreGoal: Number(form.elements.scoreGoal.value),
-        blanksInDeck: Number(form.elements.blanksInDeck.value),
-        timerMultiplier: form.elements.timerMultiplier.value,
-        password: form.elements.password.value,
-        allowMidGameJoin: form.elements.allowMidGameJoin.checked,
-      };
-      await socket.request("game:options", { gameId, options });
-      await refresh();
-      showToast(t("gameOptionsUpdated"), "success");
-    } catch (error) {
-      showAlert(qs("#game-options-alert"), errorMessage(error));
-    } finally {
-      setBusy(form, false);
+  const optionsForm = qs("#game-options-form");
+  function markOptionDirty(control) {
+    dirtyOptions.set(control.name, (dirtyOptions.get(control.name) ?? 0) + 1);
+  }
+
+  function saveOption(control) {
+    if (!isHost() || !savedOptions || !control.reportValidity()) return;
+    const name = control.name;
+    const revision = dirtyOptions.get(name);
+    const value =
+      control.type === "checkbox"
+        ? control.checked
+        : control.type === "number"
+          ? Number(control.value)
+          : control.value;
+    pendingOptionSaves++;
+    optionSaves = optionSaves.then(async () => {
+      try {
+        const options = { ...savedOptions, [name]: value };
+        await socket.request("game:options", { gameId, options });
+        savedOptions = options;
+        if (dirtyOptions.get(name) === revision) dirtyOptions.delete(name);
+        if (!dirtyOptions.size) {
+          qs("#game-options-alert").replaceChildren();
+          announce(t("gameOptionsUpdated"));
+        }
+      } catch (error) {
+        showAlert(qs("#game-options-alert"), errorMessage(error));
+      } finally {
+        pendingOptionSaves--;
+      }
+    });
+  }
+
+  optionsForm?.addEventListener("submit", (event) => event.preventDefault());
+  optionsForm?.addEventListener("input", (event) => {
+    const control = event.target;
+    if (control.matches('input:not([type="checkbox"])'))
+      markOptionDirty(control);
+  });
+  optionsForm?.addEventListener("change", (event) => {
+    const control = event.target;
+    if (control.matches('select, input[type="checkbox"]')) {
+      markOptionDirty(control);
+      saveOption(control);
+    } else if (control.matches("input") && !dirtyOptions.has(control.name)) {
+      markOptionDirty(control);
     }
+  });
+  optionsForm?.addEventListener("focusout", (event) => {
+    const control = event.target;
+    if (
+      control.matches('input:not([type="checkbox"])') &&
+      dirtyOptions.has(control.name)
+    )
+      saveOption(control);
   });
 
   qs("#add-deck-form")?.addEventListener("submit", async (event) => {
