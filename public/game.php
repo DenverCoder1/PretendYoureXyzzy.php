@@ -12,6 +12,7 @@ require dirname(__DIR__) . "/views/components/head.php";
 require dirname(__DIR__) . "/views/components/navigation.php";
 ?>
   <main id="main" class="container-fluid app-shell game-shell py-4">
+    <template id="winner-crown-icon"><?= getIcon("crown") ?></template>
     <div class="game-stage" id="game-stage">
       <div id="app-error"></div><div id="game-alert"></div>
       <header class="game-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">

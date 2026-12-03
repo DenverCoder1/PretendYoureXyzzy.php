@@ -491,7 +491,7 @@ body.game-panel-modal-open {
 .winner-crown {
   width: 1.35em;
   height: 1.35em;
-  padding: 1px;
+  padding: 3px;
   margin-inline-start: 0.35rem;
   color: #146c43;
   background: #c4eec4;
